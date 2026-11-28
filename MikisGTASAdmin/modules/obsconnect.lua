@@ -225,6 +225,7 @@ local function runOBSRequest(requestType, successCallback, startMessage)
 end
 
 function __MGSAObsConnect__.toggle()
+    MGSARender.loading(2)
     if not MGSA_OBS then
         sendErrorMessage("Onemogucili ste SAMP-OBS konekciju!")
         return
@@ -273,6 +274,7 @@ function __MGSAObsConnect__.toggle()
 end
 
 function __MGSAObsConnect__.toggleModule()
+    MGSARender.loading(2)
     MGSA_OBS = not MGSA_OBS
     if MGSA_OBS then
         sendSuccessMessage("Uspjesno ste omogucili SAMP-OBS modul.")
@@ -282,6 +284,7 @@ function __MGSAObsConnect__.toggleModule()
 end
 
 function __MGSAObsConnect__.status()
+    MGSARender.loading(2)
     if not MGSA_OBS then
         sendErrorMessage("Onemogucili ste SAMP-OBS konekciju!")
         return

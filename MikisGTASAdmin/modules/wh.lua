@@ -265,6 +265,7 @@ end
 function __MGSAWallhack__.toggle()
     --MGSA_TRACE("WALLHACK ENTER")
 
+    MGSARender.loading(2)
     MGSA_WALLHACK = not MGSA_WALLHACK
 
     if MGSA_WALLHACK then

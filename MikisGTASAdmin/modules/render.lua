@@ -144,17 +144,17 @@ function __MGSARender__.drawCirclePartWithThickness(x, y, radius, color, segment
     local maxa = math.rad(max_angle)
     local angular_offset = math.rad(angle)
     for i = 0, segments - 1 do
-        local a1 = (i / segments) * math.pi * 2 + angular_offset
-        local a2 = ((i + 1) / segments) * math.pi * 2 + angular_offset
+        local a1 = (i / segments) * math.pi * 2
+        local a2 = ((i + 1) / segments) * math.pi * 2
 
         if a1 >= maxa then return end
         if a2 > maxa then a2 = maxa end
 
-        local x1 = x + math.cos(a1) * radius
-        local y1 = y + math.sin(a1) * radius
+        local x1 = x + math.cos(a1 + angular_offset) * radius
+        local y1 = y + math.sin(a1 + angular_offset) * radius
 
-        local x2 = x + math.cos(a2) * radius
-        local y2 = y + math.sin(a2) * radius
+        local x2 = x + math.cos(a2 + angular_offset) * radius
+        local y2 = y + math.sin(a2 + angular_offset) * radius
 
         renderDrawLine(x1, y1, x2, y2, thickness, color)
     end
@@ -304,16 +304,27 @@ local LOADING_SCREEN_INFO = {
     render = false,
     angle = 0,
     dim = {
-        height = 60,
+        height = 100,
         width = 350
     },
-    timer2 = nil
+    timer2 = nil,
+    arc = {
+        avglen = 160,
+        mode = 1,
+        max_offset = 100,
+        len = 0
+    }
 }
 
 local function closeLoadingScreen()
     if LOADING_SCREEN_INFO.timer ~= nil then
         MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer)
         LOADING_SCREEN_INFO.timer = nil
+    end
+
+    if LOADING_SCREEN_INFO.timer2 ~= nil then
+        MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer2)
+        LOADING_SCREEN_INFO.timer2 = nil
     end
 
     LOADING_SCREEN_INFO.timer = MGSA_CHRONO.task(
@@ -371,8 +382,27 @@ end
 ------------------------------------------------------------loop
 function __MGSARender__.loop()
     if LOADING_SCREEN_INFO.render then
-        LOADING_SCREEN_INFO.angle = LOADING_SCREEN_INFO.angle + 1
+        LOADING_SCREEN_INFO.angle = LOADING_SCREEN_INFO.angle + 4
         if LOADING_SCREEN_INFO.angle >= 361 then LOADING_SCREEN_INFO.angle = 0 end
+
+        if (
+            LOADING_SCREEN_INFO.arc.len < LOADING_SCREEN_INFO.arc.avglen - LOADING_SCREEN_INFO.arc.max_offset
+            or LOADING_SCREEN_INFO.arc.len > LOADING_SCREEN_INFO.arc.avglen + LOADING_SCREEN_INFO.arc.max_offset
+        ) then
+            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.avglen
+        end
+        if LOADING_SCREEN_INFO.arc.mode == 0 then
+            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.len - 1
+        else
+            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.len + 1
+        end
+
+        if LOADING_SCREEN_INFO.arc.len >= LOADING_SCREEN_INFO.arc.avglen + LOADING_SCREEN_INFO.arc.max_offset then
+            LOADING_SCREEN_INFO.arc.mode = 0
+        elseif LOADING_SCREEN_INFO.arc.len <= LOADING_SCREEN_INFO.arc.avglen - LOADING_SCREEN_INFO.arc.max_offset then
+            LOADING_SCREEN_INFO.arc.mode = 1
+        end
+
         local screenW, screenH = getScreenResolution()
 
         local x = math.floor((screenW - LOADING_SCREEN_INFO.dim.width) / 2) + LOADING_SCREEN_INFO.pos.x
@@ -382,22 +412,22 @@ function __MGSARender__.loop()
             x, y,
             LOADING_SCREEN_INFO.dim.width, LOADING_SCREEN_INFO.dim.height,
             __MGSARender__.setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_SCREEN_INFO.opacity - 25),
-            0.5,
+            1.5,
             __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity - 10)
         )
 
-        local cx = screenW / 2
-        local cy = screenH / 2
+        local cx = screenW / 2 + LOADING_SCREEN_INFO.pos.x
+        local cy = screenH / 2 + LOADING_SCREEN_INFO.pos.y
 
         __MGSARender__.renderCenteredText(
             MGSA_FONT,
             "Ucitavanje, molimo pricekajte...",
-            cx,cy + 10,__MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_SCREEN_INFO.opacity)
+            cx,cy + 16,__MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_SCREEN_INFO.opacity)
         )
 
         __MGSARender__.drawCirclePartWithThickness(
-            x,y - 14,10, __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity),
-            32,2.0,160,LOADING_SCREEN_INFO.angle
+            cx,cy - 16,20, __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity),
+            32,4.0,LOADING_SCREEN_INFO.arc.len,LOADING_SCREEN_INFO.angle
         )
     end
 end

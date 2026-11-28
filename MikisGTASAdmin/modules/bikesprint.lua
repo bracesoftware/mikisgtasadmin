@@ -27,6 +27,7 @@ local function isInVehicle()
 end
 
 function __MGSAutoBikeSprint__.toggle()
+    MGSARender.loading(2)
     MGSA_BIKE_TWEAKS = not MGSA_BIKE_TWEAKS
     sendWarningMessage("Bike Tweaks modul je izmijenjen!")
     if MGSA_BIKE_TWEAKS then

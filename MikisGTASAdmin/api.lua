@@ -15,9 +15,9 @@ function __MGSAAPI__.isSampLoaded()
         return false
     end
 
-    local ok, base = pcall(MGSA_SAMP_API.GetBase)
+    local base = MGSA_SAMP_API.GetBase()
 
-    return ok and type(base) == "number" and base ~= 0
+    return type(base) == "number" and base ~= 0
 end
 
 
@@ -27,11 +27,7 @@ local function MGSA_GetSampVersion()
         return nil
     end
 
-    local ok, version = pcall(MGSA_SAMP_API.GetSAMPVersion)
-
-    if not ok then
-        return nil
-    end
+    local version = MGSA_SAMP_API.GetSAMPVersion()
 
     return version
 end
@@ -41,18 +37,16 @@ local function MGSA_GetRefObject(refFunction)
         return nil
     end
 
-    local ok, pointer = pcall(refFunction)
+    local pointer = refFunction()
 
-    if not ok or not MGSA_IsValidPointer(pointer) then
+    if not MGSA_IsValidPointer(pointer) then
         return nil
     end
 
     if MGSA_GetSampVersion() == 3 then
-        local derefOk, object = pcall(function()
-            return pointer[0]
-        end)
+        local object = pointer[0]
 
-        if not derefOk or not MGSA_IsValidPointer(object) then
+        if not MGSA_IsValidPointer(object) then
             return nil
         end
 
@@ -102,33 +96,24 @@ function __MGSAAPI__.sampAddChatMessage(text, color)
         return false
     end
 
-    local ok, result = pcall(function()
-        local chat = MGSA_GetRefObject(MGSA_CChat.RefChat)
+    local chat = MGSA_GetRefObject(MGSA_CChat.RefChat)
 
-        if chat == nil or chat == MGSA_FFI.NULL then
-            return false
-        end
-
-        local message = tostring(text or "")
-        local argbColor = normalizeColor(color)
-
-        chat:AddEntry(
-            CHAT_TYPE_DEBUG,
-            message,
-            "",
-            argbColor,
-            0xFFFFFFFF
-        )
-
-        return true
-    end)
-
-    if not ok then
-        print("[MGSA] sampAddChatMessage error: " .. tostring(result))
+    if chat == nil or chat == MGSA_FFI.NULL then
         return false
     end
 
-    return result
+    local message = tostring(text or "")
+    local argbColor = normalizeColor(color)
+
+    chat:AddEntry(
+        CHAT_TYPE_DEBUG,
+        message,
+        "",
+        argbColor,
+        0xFFFFFFFF
+    )
+
+    return true
 end
 
 
@@ -139,33 +124,24 @@ function __MGSAAPI__.sampShowDialog(dialogId, title, text, button1, button2, dia
         return false
     end
 
-    local ok, result = pcall(function()
-        local dialog = MGSA_GetRefObject(MGSA_CDialog.RefDialog)
+    local dialog = MGSA_GetRefObject(MGSA_CDialog.RefDialog)
 
-        if dialog == nil or dialog == MGSA_FFI.NULL then
-            return false
-        end
-
-        dialog:Show(
-            tonumber(dialogId) or 0,
-            tonumber(dialogStyle) or 0,
-            tostring(title or ""),
-            tostring(text or ""),
-            tostring(button1 or ""),
-            tostring(button2 or ""),
-            1
-        )
-        MGSA_DIALOG_OPEN = true
-
-        return true
-    end)
-
-    if not ok then
-        print("[MGSA] sampShowDialog error: " .. tostring(result))
+    if dialog == nil or dialog == MGSA_FFI.NULL then
         return false
     end
 
-    return result
+    dialog:Show(
+        tonumber(dialogId) or 0,
+        tonumber(dialogStyle) or 0,
+        tostring(title or ""),
+        tostring(text or ""),
+        tostring(button1 or ""),
+        tostring(button2 or ""),
+        1
+    )
+    MGSA_DIALOG_OPEN = true
+
+    return true
 end
 
 -------------------------------------------------------------------
@@ -181,65 +157,50 @@ function __MGSAAPI__.sampIsPlayerConnected(playerId)
         return false
     end
 
-    local ok, result = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
 
-        if netGame == nil or netGame == MGSA_FFI.NULL then
-            return false
-        end
-
-        local playerPool = netGame:GetPlayerPool()
-
-        if playerPool == nil or playerPool == MGSA_FFI.NULL then
-            return false
-        end
-
-        return playerPool:IsConnected(playerId) ~= 0
-    end)
-
-    if not ok then
+    if netGame == nil or netGame == MGSA_FFI.NULL then
         return false
     end
 
-    return result
+    local playerPool = netGame:GetPlayerPool()
+
+    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+        return false
+    end
+
+    return playerPool:IsConnected(playerId) ~= 0
 end
 
 function __MGSAAPI__.sampGetCharHandleBySampPlayerId(playerId)
     if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
         return false, 0
     end
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(netGame) then return false,0 end
 
-    local ok, ped = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if not MGSA_IsValidPointer(netGame) then return 0 end
+    local playerPool = netGame:GetPlayerPool()
+    if not MGSA_IsValidPointer(playerPool) then return false,0 end
+    local remotePlayer = playerPool:GetPlayer(playerId)
+    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local playerPool = netGame:GetPlayerPool()
-        if not MGSA_IsValidPointer(playerPool) then return 0 end
+    local sampPed = remotePlayer.m_pPed
 
-        local remotePlayer = playerPool:GetPlayer(playerId)
+    if sampPed == nil or sampPed == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local remotePlayer = playerPool:GetPlayer(playerId)
+    local gamePed = sampPed.m_pGamePed
 
-        if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
-            return 0
-        end
+    if gamePed == nil or gamePed == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local sampPed = remotePlayer.m_pPed
+    local ped = getCharPointerHandle(tonumber(MGSA_FFI.cast("uintptr_t", gamePed)))
 
-        if sampPed == nil or sampPed == MGSA_FFI.NULL then
-            return 0
-        end
-
-        local gamePed = sampPed.m_pGamePed
-
-        if gamePed == nil or gamePed == MGSA_FFI.NULL then
-            return 0
-        end
-
-        return getCharPointerHandle(tonumber(MGSA_FFI.cast("uintptr_t", gamePed)))
-    end)
-
-    if not ok or not ped or ped == 0 then
+    if not ped or ped == 0 then
         return false, 0
     end
 
@@ -252,26 +213,24 @@ function __MGSAAPI__.sampGetPlayerColor(playerId)
         return false, 0
     end
 
-    local ok, color = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if netGame == nil or netGame == MGSA_FFI.NULL then
-            return 0
-        end
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if netGame == nil or netGame == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local playerPool = netGame:GetPlayerPool()
-        if playerPool == nil or playerPool == MGSA_FFI.NULL then
-            return 0
-        end
+    local playerPool = netGame:GetPlayerPool()
+    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local remotePlayer = playerPool:GetPlayer(playerId)
-        if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
-            return 0
-        end
+    local remotePlayer = playerPool:GetPlayer(playerId)
+    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        return tonumber(remotePlayer:GetColorAsARGB())
-    end)
+    local color = tonumber(remotePlayer:GetColorAsARGB())
 
-    if not ok or not color or color == 0 then
+    if not color or color == 0 then
         return false, 0
     end
 
@@ -289,32 +248,29 @@ function __MGSAAPI__.sampGetPlayerHealthComplex(playerId)
     if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
         return false, 0
     end
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if netGame == nil or netGame == MGSA_FFI.NULL then
+        return false,0
+    end
 
-    local ok, health = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if netGame == nil or netGame == MGSA_FFI.NULL then
-            return nil
-        end
+    local playerPool = netGame:GetPlayerPool()
+    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local playerPool = netGame:GetPlayerPool()
-        if playerPool == nil or playerPool == MGSA_FFI.NULL then
-            return nil
-        end
+    local remotePlayer = playerPool:GetPlayer(playerId)
+    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local remotePlayer = playerPool:GetPlayer(playerId)
-        if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
-            return nil
-        end
+    local sampPed = remotePlayer.m_pPed
+    if sampPed == nil or sampPed == MGSA_FFI.NULL then
+        return false,0
+    end
 
-        local sampPed = remotePlayer.m_pPed
-        if sampPed == nil or sampPed == MGSA_FFI.NULL then
-            return nil
-        end
+    local health = tonumber(remotePlayer.m_fReportedHealth)--tonumber(sampPed:GetHealth())
 
-        return tonumber(remotePlayer.m_fReportedHealth)--tonumber(sampPed:GetHealth())
-    end)
-
-    if not ok or health == nil then
+    if health == nil then
         return false, 0
     end
 
@@ -338,37 +294,29 @@ function __MGSAAPI__.sampGetPlayerArmorComplex(playerId)
     if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
         return false, 0
     end
-
-    local ok, armor = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if netGame == nil or netGame == MGSA_FFI.NULL then
-            return nil
-        end
-
-        local playerPool = netGame:GetPlayerPool()
-        if playerPool == nil or playerPool == MGSA_FFI.NULL then
-            return nil
-        end
-
-        local remotePlayer = playerPool:GetPlayer(playerId)
-        if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
-            return nil
-        end
-
-        local sampPed = remotePlayer.m_pPed
-        if sampPed == nil or sampPed == MGSA_FFI.NULL then
-            return nil
-        end
-
-        return tonumber(remotePlayer.m_fReportedArmour) --tonumber(sampPed:GetArmour())
-    end)
-
-    if not ok then
-        print("[MGSA] Armor error: " .. tostring(armor))
-        return false, 0
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if netGame == nil or netGame == MGSA_FFI.NULL then
+        return false,0
     end
 
-    if not ok or armor == nil then
+    local playerPool = netGame:GetPlayerPool()
+    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+        return false,0
+    end
+
+    local remotePlayer = playerPool:GetPlayer(playerId)
+    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+        return false,0
+    end
+
+    local sampPed = remotePlayer.m_pPed
+    if sampPed == nil or sampPed == MGSA_FFI.NULL then
+        return false,0
+    end
+
+    local armor = tonumber(remotePlayer.m_fReportedArmour) --tonumber(sampPed:GetArmour())
+
+    if armor == nil then
         return false, 0
     end
 
@@ -384,67 +332,6 @@ end
 ----------------------------NICKNAME--------------------------------
 
 
-function __MGSAAPI__.sampGetPlayerNicknameComplexOld(playerId)
-    playerId = tonumber(playerId)
-
-    if not playerId or playerId < 0 or playerId > 1003 or playerId % 1 ~= 0 then
-        return false, ""
-    end
-
-    if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
-        return false, ""
-    end
-
-    local ok, nickname = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if not MGSA_IsValidPointer(netGame) then return nil end
-
-        local playerPool = netGame:GetPlayerPool()
-        if not MGSA_IsValidPointer(playerPool) then return nil end
-
-        local r5nick = MGSA_FFI.string(playerPool:GetName(playerId))
-        if r5nick then
-            return r5nick
-        end
-
-        local playerInfo = playerPool:GetAt(playerId)
-        if not MGSA_IsValidPointer(playerInfo) then return nil end
-
-        local nick = playerInfo.m_szNick
-        local length = tonumber(nick.length)
-
-        if not length or length <= 0 or length > 256 then
-            return ""
-        end
-
-        local buffer
-
-        if tonumber(nick.allocated) < 16 then
-            buffer = nick.str
-        else
-            if nick.pstr == nil or nick.pstr == MGSA_FFI.NULL then
-                return nil
-            end
-
-            buffer = nick.pstr
-        end
-
-        return MGSA_FFI.string(buffer, length)
-    end)
-
-    if not ok then
-        print("[MGSA] Nickname error: " .. tostring(nickname))
-        return false, ""
-    end
-
-    if nickname == nil then
-        return false, ""
-    end
-
-    return true, nickname
-end
-
-
 function __MGSAAPI__.sampGetPlayerNicknameComplex(playerId)
     playerId = tonumber(playerId)
 
@@ -456,29 +343,22 @@ function __MGSAAPI__.sampGetPlayerNicknameComplex(playerId)
         return false, ""
     end
 
-    local ok, nickname = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if not MGSA_IsValidPointer(netGame) then
-            return nil
-        end
-
-        local playerPool = netGame:GetPlayerPool()
-        if not MGSA_IsValidPointer(playerPool) then
-            return nil
-        end
-
-        local namePointer = playerPool:GetName(playerId)
-        if not MGSA_IsValidPointer(namePointer) then
-            return nil
-        end
-
-        return MGSA_FFI.string(namePointer)
-    end)
-
-    if not ok then
-        print("[MGSA] Nickname error: " .. tostring(nickname))
-        return false, ""
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(netGame) then
+        return false,""
     end
+
+    local playerPool = netGame:GetPlayerPool()
+    if not MGSA_IsValidPointer(playerPool) then
+        return false,""
+    end
+
+    local namePointer = playerPool:GetName(playerId)
+    if not MGSA_IsValidPointer(namePointer) then
+        return false,""
+    end
+
+    local nickname = MGSA_FFI.string(namePointer)
 
     if nickname == nil or nickname == "" then
         return false, ""
@@ -498,15 +378,13 @@ function __MGSAAPI__.sampGetPlayerScoreComplex(pid)
     if not __MGSAAPI__.sampIsPlayerConnected(pid) then
         return false, 0
     end
-    local ok, ss = pcall(function ()
-        local ng = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if not MGSA_IsValidPointer(ng) then return nil end
-        local pp = ng:GetPlayerPool()
-        if not MGSA_IsValidPointer(pp) then return nil end
-        return tonumber(pp:GetScore(pid))
-    end)
+    local ng = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(ng) then return false,0 end
+    local pp = ng:GetPlayerPool()
+    if not MGSA_IsValidPointer(pp) then return false,0 end
+    local ss = tonumber(pp:GetScore(pid))
 
-    if not ok or ss == nil then
+    if ss == nil then
         print("Score error: "..tostring(ss))
         return false, 0
     end
@@ -527,19 +405,18 @@ function __MGSAAPI__.sampGetPlayerPingComplex(pid)
         return false, 0
     end
 
-    local ok, ping = pcall(function()
-        local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-        if not MGSA_IsValidPointer(netGame) then return nil end
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(netGame) then return false,0 end
 
-        local playerPool = netGame:GetPlayerPool()
-        if not MGSA_IsValidPointer(playerPool) then return nil end
+    local playerPool = netGame:GetPlayerPool()
+    if not MGSA_IsValidPointer(playerPool) then return false,0 end
 
-        local remotePlayer = playerPool:GetPlayer(pid)
-        if not MGSA_IsValidPointer(remotePlayer) then return nil end
-        return tonumber(playerPool:GetPing(pid))
-    end)
+    local remotePlayer = playerPool:GetPlayer(pid)
+    if not MGSA_IsValidPointer(remotePlayer) then return false,0 end
+    local ping = tonumber(playerPool:GetPing(pid))
 
-    if not ok or ping == nil then
+
+    if ping == nil then
         print("[MGSA] Ping error: " .. tostring(ping))
         return false, 0
     end
@@ -576,19 +453,15 @@ function __MGSAAPI__.sampCloseChatInput()
         return false
     end
 
-    local ok, result = pcall(function()
-        local input = MGSA_GetRefObject(MGSA_CInput.RefInputBox)
+    local input = MGSA_GetRefObject(MGSA_CInput.RefInputBox)
 
-        if not MGSA_IsValidPointer(input) then
-            return false
-        end
+    if not MGSA_IsValidPointer(input) then
+        return false
+    end
 
-        input:Close()
-        MGSA_CHAT_OPEN = false
-        return true
-    end)
-
-    return ok and result == true
+    input:Close()
+    MGSA_CHAT_OPEN = false
+    return true
 end
 
 function __MGSAAPI__.isSampChatOpened()
@@ -599,7 +472,7 @@ function __MGSAAPI__.isSampDialogOnScreen()
 end
 ---------------------------------------------------
 function __MGSAAPI__.sampGetPlayerSkinModel(id)
-    local r, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
+    local r, ped = __MGSAAPI__.sampGetCharHandleBySampPlayerId(id)
     if not r then
         return 0
     end
@@ -607,6 +480,50 @@ function __MGSAAPI__.sampGetPlayerSkinModel(id)
     return getCharModel(ped)
 end
 ------------------------------------------------------
+local MGSA_WEAPON_LIST = {
+    [0] = "Sake - Nije naoruzan",
+    [1] = "Brass Knuckles",
+    [2] = "Golf Club",
+    [3] = "Pendrek",
+    [4] = "Noz",
+    [5] = "Baseball Bat",
+    [6] = "Lopata",
+    [7] = "Pool Cue",
+    [8] = "Katana",
+    [9] = "Chainsaw",
+    [10] = "Ljubicasti Dildo",
+    [11] = "Dildo",
+    [12] = "Vibrator",
+    [13] = "Sivi Vibrator",
+    [14] = "Cvijece",
+    [15] = "Cane",
+    [16] = "Granata",
+    [17] = "Tear Gas",
+    [18] = "Molotov",
+    [22] = "Pistol",
+    [23] = "Silenced Pistol",
+    [24] = "Desert Eagle",
+    [25] = "Shotgun",
+    [26] = "Sawed-off",
+    [27] = "Combat Shotgun",
+    [28] = "Micro SMG",
+    [29] = "MP5",
+    [30] = "AK-47",
+    [31] = "M4",
+    [32] = "Tec-9",
+    [33] = "Rifle",
+    [34] = "Sniper Rifle",
+    [35] = "RPG",
+    [36] = "HS Rocket",
+    [37] = "Flamethrower",
+    [38] = "Minigun",
+    [39] = "Satchel Charge",
+    [40] = "Detonator",
+    [41] = "Sprej",
+    [42] = "Fire Extinguisher",
+    [43] = "Kamera",
+    [46] = "Padobran"
+}
 function __MGSAAPI__.sampGetPlayerWeaponInfo(id)
     local ok, ped = __MGSAAPI__.sampGetCharHandleBySampPlayerId(id)
     if not ok then
@@ -618,52 +535,7 @@ function __MGSAAPI__.sampGetPlayerWeaponInfo(id)
 
     local weapon = getCurrentCharWeapon(ped)
 
-    local weapons = {
-        [0] = "Sake - Nije naoruzan",
-        [1] = "Brass Knuckles",
-        [2] = "Golf Club",
-        [3] = "Pendrek",
-        [4] = "Noz",
-        [5] = "Baseball Bat",
-        [6] = "Lopata",
-        [7] = "Pool Cue",
-        [8] = "Katana",
-        [9] = "Chainsaw",
-        [10] = "Ljubicasti Dildo",
-        [11] = "Dildo",
-        [12] = "Vibrator",
-        [13] = "Sivi Vibrator",
-        [14] = "Cvijece",
-        [15] = "Cane",
-        [16] = "Granata",
-        [17] = "Tear Gas",
-        [18] = "Molotov",
-        [22] = "Pistol",
-        [23] = "Silenced Pistol",
-        [24] = "Desert Eagle",
-        [25] = "Shotgun",
-        [26] = "Sawed-off",
-        [27] = "Combat Shotgun",
-        [28] = "Micro SMG",
-        [29] = "MP5",
-        [30] = "AK-47",
-        [31] = "M4",
-        [32] = "Tec-9",
-        [33] = "Rifle",
-        [34] = "Sniper Rifle",
-        [35] = "RPG",
-        [36] = "HS Rocket",
-        [37] = "Flamethrower",
-        [38] = "Minigun",
-        [39] = "Satchel Charge",
-        [40] = "Detonator",
-        [41] = "Sprej",
-        [42] = "Fire Extinguisher",
-        [43] = "Kamera",
-        [46] = "Padobran"
-    }
-
-    return weapon or -1, weapons[weapon] or "Nepoznato (" .. weapon .. ")"
+    return weapon or -1, MGSA_WEAPON_LIST[weapon] or "Nepoznato (" .. weapon .. ")"
 end
 
 ------------------------------------------------------------------
@@ -728,20 +600,15 @@ function __MGSAAPI__.__LOOP_SAMP_CHAT()
     if not MGSA_SAMP_CHAT_ENABLED then
         __MGSAAPI__.sampCloseChatInput()
     end
-
     -----------------------------------------
-    local ok, cin = pcall(MGSA_GetRefObject, MGSA_CInput.RefInputBox)
-    if ok then
-        if cin ~= nil then
-            MGSA_CHAT_OPEN = cin.m_bEnabled ~= 0
-        end
+    local cin = MGSA_GetRefObject(MGSA_CInput.RefInputBox)
+    if cin ~= nil then
+        MGSA_CHAT_OPEN = cin.m_bEnabled ~= 0
     end
     -----------------------------------
-    local ok, dialog = pcall(MGSA_GetRefObject, MGSA_CDialog.RefDialog)
-    if ok then
-        if dialog ~= nil then
-            MGSA_DIALOG_OPEN = dialog.m_bIsActive ~= 0
-        end
+    local dialog = MGSA_GetRefObject(MGSA_CDialog.RefDialog)
+    if dialog ~= nil then
+        MGSA_DIALOG_OPEN = dialog.m_bIsActive ~= 0
     end
 end
 ---------------------------------------------------------

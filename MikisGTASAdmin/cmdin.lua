@@ -31,7 +31,9 @@ local CONSOLE_INFO = {
     opacity = 0,
     delay = 0.0000001,
     max_y_offset = 50,
-    max_opacity = 100
+    max_opacity = 100,
+    clipboard = {},
+    clipboard_idx = 0
 }
 
 local PLACEHOLDER = "Unesite komandu ili pritisnite Enter za pomoc!"
@@ -82,6 +84,8 @@ function __MGSACommandInput__.open()
         end, true
     )
 
+    CONSOLE_INFO.clipboard_idx = #CONSOLE_INFO.clipboard
+
     return true
 end
 
@@ -130,6 +134,10 @@ end
 function __MGSACommandInput__.execute()
     if not active then return false end
 
+    table.insert(CONSOLE_INFO.clipboard, inputText)
+    if #CONSOLE_INFO.clipboard > 15 then
+        table.remove(CONSOLE_INFO.clipboard, 1)
+    end
     local command = inputText
 
     __MGSACommandInput__.close()
@@ -174,6 +182,23 @@ function __MGSACommandInput__.loop()
 
     if wasKeyPressed(MGSA_KEY_BACKSPACE) then
         inputText = inputText:sub(1, -2)
+    end
+
+    if wasKeyPressed(MGSA_KEY_UP) then
+        if #CONSOLE_INFO.clipboard < 1 then return end
+        inputText = CONSOLE_INFO.clipboard[CONSOLE_INFO.clipboard_idx]
+        CONSOLE_INFO.clipboard_idx = CONSOLE_INFO.clipboard_idx - 1
+        if CONSOLE_INFO.clipboard_idx < 1 then
+            CONSOLE_INFO.clipboard_idx = #CONSOLE_INFO.clipboard
+        end
+    end
+    if wasKeyPressed(MGSA_KEY_DOWN) then
+        if #CONSOLE_INFO.clipboard < 1 then return end
+        inputText = CONSOLE_INFO.clipboard[CONSOLE_INFO.clipboard_idx]
+        CONSOLE_INFO.clipboard_idx = CONSOLE_INFO.clipboard_idx + 1
+        if CONSOLE_INFO.clipboard_idx > #CONSOLE_INFO.clipboard then
+            CONSOLE_INFO.clipboard_idx = 1
+        end
     end
 
     for i = 0, 9 do

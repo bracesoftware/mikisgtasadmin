@@ -30,10 +30,12 @@ function __MGSASprinthook__.toggle()
 end
 
 function __MGSASprinthook__.load()
-    MGSA_LOADED_MODULE({
-        name = "Sprinthook",
-        desc = "Pruza automatsko brzo trcanje pri cemu se ne mozete umoriti."
-    })
+    MGSA_LOADED_MODULE(
+        {
+            name = "Sprinthook",
+            desc = "Pruza automatsko brzo trcanje pri cemu se ne mozete umoriti."
+        }
+    )
 end
 
 function __MGSASprinthook__.loop()

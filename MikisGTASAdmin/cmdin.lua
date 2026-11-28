@@ -4,14 +4,13 @@ local __MGSACommandInput__ = {}
 local active = false
 local inputText = ""
 local maxLength = 96
-local font = nil
 local render = false
 
 local WIDTH = 500
 local HEIGHT = 145
 local MGSA_COMMAND_CONSOLE_OPEN = false
 local COLORS = {
-    background = 0xF014141C,
+    background = WINDOW_BACKGROUND_COL,
     header = BLACK_TURQOISE,
     border = TURQOISE,
     title = TURQOISE,
@@ -19,7 +18,7 @@ local COLORS = {
     placeholder = BRIGHT_TURQOISE,
     input = 0xFF20202B,
     inputBorder = TURQOISE,
-    footer = 0xFFAAAAAA
+    footer = WINDOW_TEXT_COL
 }
 
 local CONSOLE_INFO = {
@@ -65,6 +64,7 @@ function __MGSACommandInput__.open()
 
     if CONSOLE_INFO.timer ~= nil then
         MGSA_CHRONO.kill(CONSOLE_INFO.timer)
+        CONSOLE_INFO.timer = nil
     end
 
     CONSOLE_INFO.opacity = 0
@@ -113,6 +113,7 @@ function __MGSACommandInput__.close()
 
     if CONSOLE_INFO.timer ~= nil then
         MGSA_CHRONO.kill(CONSOLE_INFO.timer)
+        CONSOLE_INFO.timer = nil
     end
 
     CONSOLE_INFO.timer = MGSA_CHRONO.task(
@@ -134,9 +135,11 @@ end
 function __MGSACommandInput__.execute()
     if not active then return false end
 
-    table.insert(CONSOLE_INFO.clipboard, inputText)
-    if #CONSOLE_INFO.clipboard > 15 then
-        table.remove(CONSOLE_INFO.clipboard, 1)
+    if inputText ~= CONSOLE_INFO.clipboard[#CONSOLE_INFO.clipboard] then
+        if #CONSOLE_INFO.clipboard > 15 then
+            table.remove(CONSOLE_INFO.clipboard, 1)
+        end
+        table.insert(CONSOLE_INFO.clipboard, inputText)
     end
     local command = inputText
 
@@ -238,10 +241,6 @@ function __MGSACommandInput__.render()
     MGSA_COMMAND_CONSOLE_OPEN = render
     if not render then return end
 
-    if not font then
-        font = renderCreateFont("Arial", 10, 1)
-    end
-
     local screenW, screenH = getScreenResolution()
 
     local x = math.floor((screenW - WIDTH) / 2) + CONSOLE_INFO.pos.x
@@ -261,13 +260,13 @@ function __MGSACommandInput__.render()
         MGSARender.setColorOpacity(COLORS.header, CONSOLE_INFO.opacity)
     )
     renderFontDrawText(
-        font,
+        MGSA_FONT,
         MGSA_PROJECT_NAME,
         x + 16, y + 11,
         MGSARender.setColorOpacity(COLORS.title, CONSOLE_INFO.opacity)
     )
     renderFontDrawText(
-        font,
+        MGSA_FONT,
         "Unesite komandu:",
         x + 18, y + 47,
         MGSARender.setColorOpacity(COLORS.footer, CONSOLE_INFO.opacity)
@@ -293,21 +292,21 @@ function __MGSACommandInput__.render()
     end
 
     renderFontDrawText(
-        font,
+        MGSA_FONT,
         displayText,
         x + 27, y + 80,
         textColor
     )
 
     renderFontDrawText(
-        font,
+        MGSA_FONT,
         "ENTER - izvrsi",
         x + 18, y + 119,
         MGSARender.setColorOpacity(COLORS.footer, CONSOLE_INFO.opacity)
     )
 
     renderFontDrawText(
-        font,
+        MGSA_FONT,
         "ESC - odustani",
         x + WIDTH - 150, y + 119,
         MGSARender.setColorOpacity(COLORS.footer, CONSOLE_INFO.opacity)
@@ -315,9 +314,6 @@ function __MGSACommandInput__.render()
 end
 
 function __MGSACommandInput__.load()
-    if not font then
-        font = renderCreateFont("Arial", 10, 1)
-    end
     MGSA_LOADED_MODULE(
         {
             name = "KomandKonzol",

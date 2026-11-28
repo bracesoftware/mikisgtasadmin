@@ -20,6 +20,8 @@ SIVA          = 0xFF808080
 TAMNO_SIVA    = 0xFFA9A9A9
 UGLJEN_SIVA   = 0xFF36454F
 BEAUTIFUL_PURPLE = 0xff9F2B68
+WINDOW_BACKGROUND_COL = 0xF014141C
+WINDOW_TEXT_COL = 0xFFAAAAAA
 EGGPLANT_PURPLE = 0xff483248
 NICE_PURPLE = 0xff4C02F2
 
@@ -135,6 +137,27 @@ end
 
 function __MGSARender__.drawCircle(x,y,r,c,s)
     __MGSARender__.drawCircleWithThickness(x,y,r,c,s,1.5)
+end
+
+function __MGSARender__.drawCirclePartWithThickness(x, y, radius, color, segments, thickness, max_angle, angle)
+    segments = segments or 48
+    local maxa = math.rad(max_angle)
+    local angular_offset = math.rad(angle)
+    for i = 0, segments - 1 do
+        local a1 = (i / segments) * math.pi * 2 + angular_offset
+        local a2 = ((i + 1) / segments) * math.pi * 2 + angular_offset
+
+        if a1 >= maxa then return end
+        if a2 > maxa then a2 = maxa end
+
+        local x1 = x + math.cos(a1) * radius
+        local y1 = y + math.sin(a1) * radius
+
+        local x2 = x + math.cos(a2) * radius
+        local y2 = y + math.sin(a2) * radius
+
+        renderDrawLine(x1, y1, x2, y2, thickness, color)
+    end
 end
 -----------------------
 
@@ -266,6 +289,117 @@ function __MGSARender__.load()
         name = "RenderUtils",
         desc = "Interni modul koji kompletnom sistemu pruza mogucnost efikasnog\n prikazivanja teksta i drugih vizuelnih elemenata."
     })
+end
+
+-------------------------------------- funny
+local LOADING_SCREEN_INFO = {
+    opacity = 0,
+    timer = nil,
+    pos = {
+        x = 0, y = 0
+    },
+    max_opacity = 100,
+    delay = 0.0000001,
+    max_y_offset = 34,
+    render = false,
+    angle = 0,
+    dim = {
+        height = 60,
+        width = 350
+    },
+    timer2 = nil
+}
+
+local function closeLoadingScreen()
+    if LOADING_SCREEN_INFO.timer ~= nil then
+        MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer)
+        LOADING_SCREEN_INFO.timer = nil
+    end
+
+    LOADING_SCREEN_INFO.timer = MGSA_CHRONO.task(
+        LOADING_SCREEN_INFO.delay, function (id)
+            if LOADING_SCREEN_INFO.opacity <= 0 then
+                MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer)
+                LOADING_SCREEN_INFO.timer = nil
+                LOADING_SCREEN_INFO.render = false
+                return
+            end
+            LOADING_SCREEN_INFO.opacity = LOADING_SCREEN_INFO.opacity - math.floor(LOADING_SCREEN_INFO.max_opacity / LOADING_SCREEN_INFO.max_y_offset)
+            LOADING_SCREEN_INFO.pos.y = LOADING_SCREEN_INFO.pos.y + 1
+        end, true
+    )
+end
+
+--Duration is in secondz
+function __MGSARender__.loading(duration)
+    if LOADING_SCREEN_INFO.timer ~= nil then
+        LOADING_SCREEN_INFO.kill(LOADING_SCREEN_INFO.timer)
+        LOADING_SCREEN_INFO.timer = nil
+    end
+    if LOADING_SCREEN_INFO.timer2 ~= nil then
+        LOADING_SCREEN_INFO.kill(LOADING_SCREEN_INFO.timer2)
+        LOADING_SCREEN_INFO.timer2 = nil
+    end
+
+    LOADING_SCREEN_INFO.opacity = 0
+    LOADING_SCREEN_INFO.pos.y = LOADING_SCREEN_INFO.max_y_offset
+    LOADING_SCREEN_INFO.render = true
+
+    LOADING_SCREEN_INFO.timer2 = MGSA_CHRONO.task(
+        duration, function (id)
+            closeLoadingScreen()
+        end,false
+    )
+
+    LOADING_SCREEN_INFO.timer = MGSA_CHRONO.task(
+        LOADING_SCREEN_INFO.delay, function (id)
+            if LOADING_SCREEN_INFO.opacity >= 100 or LOADING_SCREEN_INFO.pos.y <= 0 then
+                LOADING_SCREEN_INFO.opacity = LOADING_SCREEN_INFO.max_opacity
+                LOADING_SCREEN_INFO.pos.y = 0
+                MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer)
+                LOADING_SCREEN_INFO.timer = nil
+                return
+            end
+
+            LOADING_SCREEN_INFO.opacity = LOADING_SCREEN_INFO.opacity + math.floor(LOADING_SCREEN_INFO.max_opacity / LOADING_SCREEN_INFO.max_y_offset)
+            LOADING_SCREEN_INFO.pos.y = LOADING_SCREEN_INFO.pos.y - 1
+        end, true
+    )
+end
+
+
+------------------------------------------------------------loop
+function __MGSARender__.loop()
+    if LOADING_SCREEN_INFO.render then
+        LOADING_SCREEN_INFO.angle = LOADING_SCREEN_INFO.angle + 1
+        if LOADING_SCREEN_INFO.angle >= 361 then LOADING_SCREEN_INFO.angle = 0 end
+        local screenW, screenH = getScreenResolution()
+
+        local x = math.floor((screenW - LOADING_SCREEN_INFO.dim.width) / 2) + LOADING_SCREEN_INFO.pos.x
+        local y = math.floor((screenH - LOADING_SCREEN_INFO.dim.height) / 2) + LOADING_SCREEN_INFO.pos.y
+
+        renderDrawBoxWithBorder(
+            x, y,
+            LOADING_SCREEN_INFO.dim.width, LOADING_SCREEN_INFO.dim.height,
+            __MGSARender__.setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_SCREEN_INFO.opacity - 25),
+            0.5,
+            __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity - 10)
+        )
+
+        local cx = screenW / 2
+        local cy = screenH / 2
+
+        __MGSARender__.renderCenteredText(
+            MGSA_FONT,
+            "Ucitavanje, molimo pricekajte...",
+            cx,cy + 10,__MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_SCREEN_INFO.opacity)
+        )
+
+        __MGSARender__.drawCirclePartWithThickness(
+            x,y - 14,10, __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity),
+            32,2.0,160,LOADING_SCREEN_INFO.angle
+        )
+    end
 end
 
 return __MGSARender__

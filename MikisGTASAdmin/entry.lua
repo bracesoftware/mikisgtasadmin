@@ -643,6 +643,8 @@ function MGSA_ENTRY()
         }
     )
 
+    MGSARender.loading(10)
+
     while true do
         MGSA_UPDATE()
         --
@@ -659,6 +661,7 @@ function MGSA_ENTRY()
         MGSACommandInput.render()
         MGSAMiniRadar.loop()
         MGSAAirBreak.loop()
+        MGSARender.loop()
         --
         MGSA_API.__LOOP_SAMP_CHAT()
         MGSA_CHRONO.__PROC()

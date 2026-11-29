@@ -1,7 +1,7 @@
 local __MGSAAirBreak__ = {}
 
-
 function __MGSAAirBreak__.toggle()
+    MGSARender.loading(2)
     MGSA_AIRBREAK = not MGSA_AIRBREAK
     sendWarningMessage("Promijenjen status airbreaka!")
     if MGSA_AIRBREAK then

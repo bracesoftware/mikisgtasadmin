@@ -89,7 +89,7 @@ local function drawVisionCone(cx, cy, h, radiusPx, fovDeg, segments, opacity)
         local y2 = cy - (math.cos(a2)) * radiusPx
 
         if renderDrawTriangle then
-            pcall(renderDrawTriangle, cx, cy, x1, y1, x2, y2, col)
+            renderDrawTriangle(cx, cy, x1, y1, x2, y2, col)
         else
             local mx = (x1 + x2) * 0.5
             local my = (y1 + y2) * 0.5

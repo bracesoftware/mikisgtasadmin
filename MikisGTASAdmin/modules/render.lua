@@ -478,7 +478,7 @@ function __MGSARender__.loop()
             LOADING_BAR_INFO.bar_info.start_x = start_x
         end
 
-        LOADING_BAR_INFO.bar_info.start_x = LOADING_BAR_INFO.bar_info.start_x + 2
+        LOADING_BAR_INFO.bar_info.start_x = LOADING_BAR_INFO.bar_info.start_x + 4
 
         local stop_x2 = LOADING_BAR_INFO.bar_info.start_x + LOADING_BAR_INFO.bar_info.len
         local remaining = 0

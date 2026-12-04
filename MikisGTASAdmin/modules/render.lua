@@ -22,6 +22,7 @@ UGLJEN_SIVA   = 0xFF36454F
 BEAUTIFUL_PURPLE = 0xff9F2B68
 WINDOW_BACKGROUND_COL = 0xF014141C
 WINDOW_TEXT_COL = 0xFFAAAAAA
+WINDOW_BACKGROUND_COL_DARKER = 0xff0a0a0d
 EGGPLANT_PURPLE = 0xff483248
 NICE_PURPLE = 0xff4C02F2
 
@@ -316,71 +317,190 @@ local LOADING_SCREEN_INFO = {
     }
 }
 
-local function closeLoadingScreen()
-    if LOADING_SCREEN_INFO.timer ~= nil then
-        MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer)
-        LOADING_SCREEN_INFO.timer = nil
+local LOADING_BAR_INFO = {
+    opacity = 0,
+    timer = nil,
+    timer2 = nil,
+    pos = {
+        x = 0, y = 0
+    },
+    max_opacity = 100,
+    delay = 0.0000001,
+    max_y_offset = 34,
+    render = false,
+    dim = {
+        height = 100,
+        width = 350
+    },
+    bar_info = {
+        avglen = 120,
+        mode = 1,
+        max_offset = 80,
+        len = 0,
+        start_x = 0,
+        temp = 300
+    }
+}
+
+local function FADE_OUT_(handle)
+    if handle.timer ~= nil then
+        MGSA_CHRONO.kill(handle.timer)
+        handle.timer = nil
     end
 
-    if LOADING_SCREEN_INFO.timer2 ~= nil then
-        MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer2)
-        LOADING_SCREEN_INFO.timer2 = nil
+    if handle.timer2 ~= nil then
+        MGSA_CHRONO.kill(handle.timer2)
+        handle.timer2 = nil
     end
 
-    LOADING_SCREEN_INFO.timer = MGSA_CHRONO.task(
-        LOADING_SCREEN_INFO.delay, function (id)
-            if LOADING_SCREEN_INFO.opacity <= 0 then
-                MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer)
-                LOADING_SCREEN_INFO.timer = nil
-                LOADING_SCREEN_INFO.render = false
+    handle.timer = MGSA_CHRONO.task(
+        handle.delay, function (id)
+            if handle.opacity <= 0 then
+                MGSA_CHRONO.kill(handle.timer)
+                handle.timer = nil
+                handle.render = false
                 return
             end
-            LOADING_SCREEN_INFO.opacity = LOADING_SCREEN_INFO.opacity - math.floor(LOADING_SCREEN_INFO.max_opacity / LOADING_SCREEN_INFO.max_y_offset)
-            LOADING_SCREEN_INFO.pos.y = LOADING_SCREEN_INFO.pos.y + 1
+            handle.opacity = handle.opacity - math.floor(handle.max_opacity / handle.max_y_offset)
+            handle.pos.y = handle.pos.y + 1
         end, true
     )
 end
 
+
 --Duration is in secondz
-function __MGSARender__.loading(duration)
-    if LOADING_SCREEN_INFO.timer ~= nil then
-        LOADING_SCREEN_INFO.kill(LOADING_SCREEN_INFO.timer)
-        LOADING_SCREEN_INFO.timer = nil
+local function FADE_IN_(duration, handle)
+    if handle.timer ~= nil then
+        handle.kill(handle.timer)
+        handle.timer = nil
     end
-    if LOADING_SCREEN_INFO.timer2 ~= nil then
-        LOADING_SCREEN_INFO.kill(LOADING_SCREEN_INFO.timer2)
-        LOADING_SCREEN_INFO.timer2 = nil
+    if handle.timer2 ~= nil then
+        handle.kill(handle.timer2)
+        handle.timer2 = nil
     end
 
-    LOADING_SCREEN_INFO.opacity = 0
-    LOADING_SCREEN_INFO.pos.y = LOADING_SCREEN_INFO.max_y_offset
-    LOADING_SCREEN_INFO.render = true
+    handle.opacity = 0
+    handle.pos.y = handle.max_y_offset
+    handle.render = true
 
-    LOADING_SCREEN_INFO.timer2 = MGSA_CHRONO.task(
+    handle.timer2 = MGSA_CHRONO.task(
         duration, function (id)
-            closeLoadingScreen()
+            FADE_OUT_(handle)
         end,false
     )
 
-    LOADING_SCREEN_INFO.timer = MGSA_CHRONO.task(
-        LOADING_SCREEN_INFO.delay, function (id)
-            if LOADING_SCREEN_INFO.opacity >= 100 or LOADING_SCREEN_INFO.pos.y <= 0 then
-                LOADING_SCREEN_INFO.opacity = LOADING_SCREEN_INFO.max_opacity
-                LOADING_SCREEN_INFO.pos.y = 0
-                MGSA_CHRONO.kill(LOADING_SCREEN_INFO.timer)
-                LOADING_SCREEN_INFO.timer = nil
+    handle.timer = MGSA_CHRONO.task(
+        handle.delay, function (id)
+            if handle.opacity >= 100 or handle.pos.y <= 0 then
+                handle.opacity = handle.max_opacity
+                handle.pos.y = 0
+                MGSA_CHRONO.kill(handle.timer)
+                handle.timer = nil
                 return
             end
 
-            LOADING_SCREEN_INFO.opacity = LOADING_SCREEN_INFO.opacity + math.floor(LOADING_SCREEN_INFO.max_opacity / LOADING_SCREEN_INFO.max_y_offset)
-            LOADING_SCREEN_INFO.pos.y = LOADING_SCREEN_INFO.pos.y - 1
+            handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset)
+            handle.pos.y = handle.pos.y - 1
         end, true
     )
 end
 
+function __MGSARender__.loading(time)
+    FADE_IN_(time, LOADING_SCREEN_INFO)
+end
+
+function __MGSARender__.loadingbar(time)
+    FADE_IN_(time, LOADING_BAR_INFO)
+end
 
 ------------------------------------------------------------loop
 function __MGSARender__.loop()
+    --oscillating loading bar
+    if LOADING_BAR_INFO.render then
+        if (
+            LOADING_BAR_INFO.bar_info.len < LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset
+            or LOADING_BAR_INFO.bar_info.len > LOADING_BAR_INFO.bar_info.avglen + LOADING_BAR_INFO.bar_info.max_offset
+        ) then
+            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.avglen
+        end
+        if LOADING_BAR_INFO.bar_info.mode == 0 then
+            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.len - 1
+        else
+            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.len + 1
+        end
+
+        if LOADING_BAR_INFO.bar_info.len >= LOADING_BAR_INFO.bar_info.avglen + LOADING_BAR_INFO.bar_info.max_offset then
+            LOADING_BAR_INFO.bar_info.mode = 0
+        elseif LOADING_BAR_INFO.bar_info.len <= LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset then
+            LOADING_BAR_INFO.bar_info.mode = 1
+        end
+        local screenW, screenH = getScreenResolution()
+
+        local x = math.floor((screenW - LOADING_BAR_INFO.dim.width) / 2) + LOADING_BAR_INFO.pos.x
+        local y = math.floor((screenH - LOADING_BAR_INFO.dim.height) / 2) + LOADING_BAR_INFO.pos.y
+
+        renderDrawBoxWithBorder(
+            x, y,
+            LOADING_BAR_INFO.dim.width, LOADING_BAR_INFO.dim.height,
+            __MGSARender__.setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_BAR_INFO.opacity - 25),
+            1.5,
+            __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity - 10)
+        )
+
+        local cx = screenW / 2 + LOADING_BAR_INFO.pos.x
+        local cy = screenH / 2 + LOADING_BAR_INFO.pos.y
+
+        __MGSARender__.renderCenteredText(
+            MGSA_FONT,
+            "Ucitavanje, molimo pricekajte...",
+            cx,cy - 20,__MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
+        )
+
+        __MGSARender__.renderCenteredText(
+            MGSA_FONT,
+            "Nemojte gasiti program!",cx,cy - 8,
+            __MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
+        )
+
+        local bcy = cy + 18
+        local start_x = cx - LOADING_BAR_INFO.bar_info.temp / 2
+        local stop_x = cx + LOADING_BAR_INFO.bar_info.temp / 2
+        renderDrawLine(
+            start_x, bcy,
+            stop_x, bcy,
+            3, __MGSARender__.setColorOpacity(WINDOW_BACKGROUND_COL_DARKER, LOADING_BAR_INFO.opacity)
+        )
+
+        if (
+            LOADING_BAR_INFO.bar_info.start_x < start_x or
+            LOADING_BAR_INFO.bar_info.start_x > stop_x
+        ) then
+            LOADING_BAR_INFO.bar_info.start_x = start_x
+        end
+
+        LOADING_BAR_INFO.bar_info.start_x = LOADING_BAR_INFO.bar_info.start_x + 2
+
+        local stop_x2 = LOADING_BAR_INFO.bar_info.start_x + LOADING_BAR_INFO.bar_info.len
+        local remaining = 0
+        if stop_x2 > stop_x then
+            remaining = stop_x2 - stop_x
+            stop_x2 = stop_x
+        end
+
+        renderDrawLine(
+            LOADING_BAR_INFO.bar_info.start_x, bcy,
+            stop_x2, bcy, 3,
+            __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity)
+        )
+        if remaining > 0 then
+            renderDrawLine(
+                start_x, bcy,
+                start_x + remaining, bcy, 3,
+                __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity)
+            )
+        end
+    end
+    --rotating circle segment
     if LOADING_SCREEN_INFO.render then
         LOADING_SCREEN_INFO.angle = LOADING_SCREEN_INFO.angle + 4
         if LOADING_SCREEN_INFO.angle >= 361 then LOADING_SCREEN_INFO.angle = 0 end

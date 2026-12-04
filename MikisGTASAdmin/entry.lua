@@ -643,7 +643,7 @@ function MGSA_ENTRY()
         }
     )
 
-    MGSARender.loading(10)
+    MGSARender.loadingbar(10)
 
     while true do
         MGSA_UPDATE()

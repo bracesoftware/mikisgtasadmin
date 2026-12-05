@@ -452,12 +452,12 @@ local function __loop()
         __renderCenteredText(
             MGSA_FONT,
             "Ucitavanje, molimo pricekajte...",
-            cx,cy - 20,__setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
+            cx,cy - 25,__setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
         )
 
         __renderCenteredText(
             MGSA_FONT,
-            "Nemojte gasiti program!",cx,cy - 8,
+            "Nemojte gasiti program!",cx,cy - 11,
             __setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
         )
 

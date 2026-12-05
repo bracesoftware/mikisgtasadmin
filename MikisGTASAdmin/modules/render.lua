@@ -374,11 +374,11 @@ end
 --Duration is in secondz
 local function FADE_IN_(duration, handle)
     if handle.timer ~= nil then
-        handle.kill(handle.timer)
+        MGSA_CHRONO.kill(handle.timer)
         handle.timer = nil
     end
     if handle.timer2 ~= nil then
-        handle.kill(handle.timer2)
+        MGSA_CHRONO.kill(handle.timer2)
         handle.timer2 = nil
     end
 

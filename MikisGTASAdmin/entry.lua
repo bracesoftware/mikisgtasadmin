@@ -70,9 +70,16 @@ COLOR_BRIGHT_TURQOISE = "{97d4de}"
 -----------KOMANDE_----------------
 MGSA = "mgsa"
 MIKIS_GTASADMIN_HELP = "mikisgtasadmin"
-MGSA_PLAYER_POS = {
-    x = 0, y = 0, z = 0,
-    angle = 0, cangle = 0
+MGSA_LOCAL_PLAYER_DATA = {
+    pos = {
+        x = 0, y = 0, z = 0,
+        angle = 0, cangle = 0
+    },
+    fps = 0,
+    nick = "Prazno",
+    score = 0,
+    ping = 0,
+    id = -1
 }
 --KOMANDE
 local MGSA_COMMAND_NAMES = {
@@ -452,9 +459,16 @@ local function getCameraAngle()
 end
 
 function MGSA_UPDATE()
-    MGSA_PLAYER_POS.x, MGSA_PLAYER_POS.y, MGSA_PLAYER_POS.z = getCharCoordinates(PLAYER_PED)
-    MGSA_PLAYER_POS.angle = getViewHeadingDeg()
-    MGSA_PLAYER_POS.cangle = getCameraAngle()
+    MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, MGSA_LOCAL_PLAYER_DATA.pos.z = getCharCoordinates(PLAYER_PED)
+    MGSA_LOCAL_PLAYER_DATA.pos.angle = getViewHeadingDeg()
+    MGSA_LOCAL_PLAYER_DATA.pos.cangle = getCameraAngle()
+end
+
+function MGSA_PLAYER_DATA_LOAD()
+    MGSA_LOCAL_PLAYER_DATA.nick = MGSA_API.sampGetLocalPlayerNickname()
+    MGSA_LOCAL_PLAYER_DATA.fps = MGSA_API.gtasaGetFPS()
+    MGSA_LOCAL_PLAYER_DATA.ping = MGSA_API.sampGetLocalPlayerPing()
+    MGSA_LOCAL_PLAYER_DATA.score = MGSA_API.sampGetLocalPlayerScore()
 end
 
 function MGSA_ENTRY()
@@ -643,7 +657,25 @@ function MGSA_ENTRY()
         }
     )
 
+    MGSA_PLAYER_DATA_LOAD()
+
     MGSARender.loadingbar(10)
+    MGSA_CHRONO.task(
+        1.0, function (id)
+            MGSA_LOCAL_PLAYER_DATA.fps = MGSA_API.gtasaGetFPS()
+        end,true
+    )
+    MGSA_CHRONO.task(
+        2.0, function (id)
+            MGSA_LOCAL_PLAYER_DATA.score = MGSA_API.sampGetLocalPlayerScore()
+            MGSA_LOCAL_PLAYER_DATA.id = MGSA_API.sampGetLocalPlayerId()
+        end,true
+    )
+    MGSA_CHRONO.task(
+        1.3, function (id)
+            MGSA_LOCAL_PLAYER_DATA.ping = MGSA_API.sampGetLocalPlayerPing()
+        end,true
+    )
 
     while true do
         MGSA_UPDATE()

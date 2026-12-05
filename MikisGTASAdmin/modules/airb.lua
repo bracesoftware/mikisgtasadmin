@@ -76,7 +76,7 @@ local function __loop()
         active = not active
         if active then
             setCharVelocity(PLAYER_PED, 0.0, 0.0, 0.0)
-            MGSA_AIRBREAK_DATA.start_z = MGSA_PLAYER_POS.z
+            MGSA_AIRBREAK_DATA.start_z = MGSA_LOCAL_PLAYER_DATA.pos.z
         end
         MGSAAltChat.send({
             {
@@ -147,8 +147,8 @@ local function __loop()
         dy = dy / moveLen
     end
 
-    local newX = MGSA_PLAYER_POS.x + dx * speed
-    local newY = MGSA_PLAYER_POS.y + dy * speed
+    local newX = MGSA_LOCAL_PLAYER_DATA.pos.x + dx * speed
+    local newY = MGSA_LOCAL_PLAYER_DATA.pos.y + dy * speed
     MGSA_AIRBREAK_DATA.start_z = MGSA_AIRBREAK_DATA.start_z + dz
 
     setCharCoordinates(PLAYER_PED, newX, newY, MGSA_AIRBREAK_DATA.start_z)

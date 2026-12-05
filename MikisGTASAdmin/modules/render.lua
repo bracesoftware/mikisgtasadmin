@@ -42,6 +42,8 @@ TAMNO_ZELENA  = 0xFF006400
 MASLINASTA    = 0xFF808000
 TIRKIZNA      = 0xFF40E0D0
 DARK_GREEN = TAMNO_ZELENA
+STRONG_LIME = 0xffccff00
+CVEKLA_BAJO = 0xff6b0639
 -- Nijanse plave i ljubičaste
 NEBESKO_PLAVA = 0xFF87CEEB
 KRALJEVSKA    = 0xFF4169E1
@@ -66,9 +68,11 @@ TURQOISE = 0xff1d8fa1
 BRIGHT_TURQOISE = 0xff97d4de
 BLACK_TURQOISE = 0xff011214
 
-MGSA_FONT = renderCreateFont("Arial", 10, 5)
-MGSA_FONT_BOLD = renderCreateFont("Arial", 10, 13)
-MGSA_FONT_SMALL = renderCreateFont("Arial", 8, 5)
+local FONT_NAME = "Tahoma"
+
+MGSA_FONT = renderCreateFont(FONT_NAME, 10, 5)
+MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, 13)
+MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, 5)
 
 MGSA_FONTS_FAILED = (not MGSA_FONT) or (not MGSA_FONT_BOLD) or (not MGSA_FONT_SMALL)
 
@@ -114,7 +118,7 @@ end
 
 local function __drawBitmapCentered(bm, x,y,col,size)
     x = x - 4 * size
-    y = y - (#bm / 2) * size
+    y = y - (#bm * 0.5) * size
     __drawBitmap(bm,x,y,col,size)
 end
 
@@ -169,7 +173,7 @@ local function __renderCenteredText(font, text, x, y, color)
     renderFontDrawText(
         font,
         text,
-        x - width / 2,
+        x - width * 0.5,
         y,
         color
     )
@@ -177,8 +181,8 @@ end
 
 local function __renderBar(font, value, maxValue, cx, cy, width, height, fillColor, backgroundColor, textColor,extraText)
     local ratio = math.min(math.max(value / maxValue, 0), 1)
-    local startX = cx - (width / 2) 
-    local startY = cy - (height / 2)
+    local startX = cx - (width * 0.5) 
+    local startY = cy - (height * 0.5)
     local borderOffset = 1.6
 
     renderDrawBox(
@@ -197,7 +201,7 @@ local function __renderBar(font, value, maxValue, cx, cy, width, height, fillCol
 
     local percentText = string.format("%.0f"..extraText, ratio * 100)
     local fontHeight = renderGetFontDrawHeight(font)
-    __renderCenteredText(font, percentText, cx, cy - (fontHeight / 2), textColor)
+    __renderCenteredText(font, percentText, cx, cy - (fontHeight * 0.5), textColor)
 end
 
 local MGSA_BAR_HEIGHT_MULTIPLIER = 0.5
@@ -208,7 +212,7 @@ local function __renderHealthBar(font, hp, x, y)
 
     __renderBar(
         font, hp, 100.0,
-        x, y + (h / 2), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
+        x, y + (h * 0.5), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
         TAMNO_CRVENA, VENA, BIJELA,""
     )
 end
@@ -218,7 +222,7 @@ local function __renderArmorBar(font, armor, x, y)
 
     __renderBar(
         font, armor, 100.0,
-        x, y + (h / 2), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
+        x, y + (h * 0.5), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
         BIJELA, SIVA, SVIJETLO_SIVA,""
     )
 end
@@ -228,7 +232,7 @@ local function __renderVehicleHealthBar(font, hp, x, y)
 
     __renderBar(
         font, hp, 1000.0,
-        x, y + (h / 2), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
+        x, y + (h * 0.5), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
         BEAUTIFUL_PURPLE, EGGPLANT_PURPLE, BIJELA,""
     )
 end
@@ -262,20 +266,20 @@ local function __renderComplexLabel(font, x, y, parts, alignment)
 
     local currentX = 0
     if alignment == MGSA_RENDER_ALIGNMENT_CENTER then
-        currentX = x - (totalWidth / 2)
+        currentX = x - (totalWidth * 0.5)
     elseif alignment == MGSA_RENDER_ALIGNMENT_LEFT then
         currentX = x
     end
 
     for _, part in ipairs(parts) do
         if part.hbar ~= nil then
-            __renderHealthBar(font, tonumber(part.hbar) or 0, currentX + (SUS_THING / 2), y)
+            __renderHealthBar(font, tonumber(part.hbar) or 0, currentX + (SUS_THING * 0.5), y)
             currentX = currentX + SUS_THING
         elseif part.abar ~= nil then
-            __renderArmorBar(font, tonumber(part.abar) or 0, currentX + (SUS_THING / 2), y)
+            __renderArmorBar(font, tonumber(part.abar) or 0, currentX + (SUS_THING * 0.5), y)
             currentX = currentX + SUS_THING
         elseif part.vbar ~= nil then
-            __renderVehicleHealthBar(font, tonumber(part.vbar) or 0, currentX + (SUS_THING / 2), y)
+            __renderVehicleHealthBar(font, tonumber(part.vbar) or 0, currentX + (SUS_THING * 0.5), y)
             currentX = currentX + SUS_THING
         else
             renderFontDrawText(font, part.text, currentX, y, part.color)
@@ -436,8 +440,8 @@ local function __loop()
         end
         local screenW, screenH = getScreenResolution()
 
-        local x = math.floor((screenW - LOADING_BAR_INFO.dim.width) / 2) + LOADING_BAR_INFO.pos.x
-        local y = math.floor((screenH - LOADING_BAR_INFO.dim.height) / 2) + LOADING_BAR_INFO.pos.y
+        local x = math.floor((screenW - LOADING_BAR_INFO.dim.width) * 0.5) + LOADING_BAR_INFO.pos.x
+        local y = math.floor((screenH - LOADING_BAR_INFO.dim.height) * 0.5) + LOADING_BAR_INFO.pos.y
 
         renderDrawBoxWithBorder(
             x, y,
@@ -447,8 +451,8 @@ local function __loop()
             __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity - 10)
         )
 
-        local cx = screenW / 2 + LOADING_BAR_INFO.pos.x
-        local cy = screenH / 2 + LOADING_BAR_INFO.pos.y
+        local cx = screenW * 0.5 + LOADING_BAR_INFO.pos.x
+        local cy = screenH * 0.5 + LOADING_BAR_INFO.pos.y
 
         __renderCenteredText(
             MGSA_FONT,
@@ -463,8 +467,8 @@ local function __loop()
         )
 
         local bcy = cy + 18
-        local start_x = cx - LOADING_BAR_INFO.bar_info.temp / 2
-        local stop_x = cx + LOADING_BAR_INFO.bar_info.temp / 2
+        local start_x = cx - LOADING_BAR_INFO.bar_info.temp * 0.5
+        local stop_x = cx + LOADING_BAR_INFO.bar_info.temp * 0.5
         renderDrawLine(
             start_x, bcy,
             stop_x, bcy,
@@ -525,8 +529,8 @@ local function __loop()
 
         local screenW, screenH = getScreenResolution()
 
-        local x = math.floor((screenW - LOADING_SCREEN_INFO.dim.width) / 2) + LOADING_SCREEN_INFO.pos.x
-        local y = math.floor((screenH - LOADING_SCREEN_INFO.dim.height) / 2) + LOADING_SCREEN_INFO.pos.y
+        local x = math.floor((screenW - LOADING_SCREEN_INFO.dim.width) * 0.5) + LOADING_SCREEN_INFO.pos.x
+        local y = math.floor((screenH - LOADING_SCREEN_INFO.dim.height) * 0.5) + LOADING_SCREEN_INFO.pos.y
 
         renderDrawBoxWithBorder(
             x, y,
@@ -536,8 +540,8 @@ local function __loop()
             __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity - 10)
         )
 
-        local cx = screenW / 2 + LOADING_SCREEN_INFO.pos.x
-        local cy = screenH / 2 + LOADING_SCREEN_INFO.pos.y
+        local cx = screenW * 0.5 + LOADING_SCREEN_INFO.pos.x
+        local cy = screenH * 0.5 + LOADING_SCREEN_INFO.pos.y
 
         __renderCenteredText(
             MGSA_FONT,

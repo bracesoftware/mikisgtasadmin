@@ -154,6 +154,105 @@ local function drawRadar()
     local cy = ry + rh * 0.5
     local radiusPx = math.min(rw, rh) * 0.46
 
+    local tx = rx + radar.width + 15
+    local ty = ry + 10
+    local yoff = 16
+
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty,
+        {
+            {
+                text = "Nickname: ",
+                color = TURQOISE
+            },
+            {
+                text = string.format("%s"..MGSA_TAB.."(%d)", MGSA_LOCAL_PLAYER_DATA.nick, MGSA_LOCAL_PLAYER_DATA.id),
+                color = SVIJETLO_SIVA
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff,
+        {
+            {
+                text = "Ping: ",
+                color = TURQOISE
+            },
+            {
+                text = string.format("%d ms"..MGSA_TAB, MGSA_LOCAL_PLAYER_DATA.ping),
+                color = MGSA_GET_PING_COLOR(MGSA_LOCAL_PLAYER_DATA.ping)
+            },
+            {
+                text = "FPS: ",
+                color = BRIGHT_TURQOISE
+            },
+            {
+                text = string.format("%d"..MGSA_TAB, MGSA_LOCAL_PLAYER_DATA.fps),
+                color = SVIJETLO_SIVA
+            },
+            {
+                text = "Level: ",
+                color = BRIGHT_TURQOISE
+            },
+            {
+                text = string.format("%d"..MGSA_TAB, MGSA_LOCAL_PLAYER_DATA.score),
+                color = SVIJETLO_SIVA
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff * 2,
+        {
+            {
+                text = "Pozicija:",
+                color = BRIGHT_TURQOISE
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff * 3,
+        {
+            {
+                text = string.format(MGSA_TAB..MGSA_TAB.."X: %.3f", MGSA_LOCAL_PLAYER_DATA.pos.x),
+                color = LIMETA
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff * 4,
+        {
+            {
+                text = string.format(MGSA_TAB..MGSA_TAB.."Y: %.3f", MGSA_LOCAL_PLAYER_DATA.pos.y),
+                color = NICE_PURPLE
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff * 5,
+        {
+            {
+                text = string.format(MGSA_TAB..MGSA_TAB.."Z: %.3f", MGSA_LOCAL_PLAYER_DATA.pos.z),
+                color = STRONG_LIME
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff * 6,
+        {
+            {
+                text = string.format(MGSA_TAB..MGSA_TAB.."CAngle: %.3f", MGSA_LOCAL_PLAYER_DATA.pos.cangle),
+                color = CVEKLA_BAJO
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
+
     renderDrawBox(rx - 2, ry - 2, rw + 4, rh + 4, 0xE610141A)
     renderDrawBox(rx, ry, rw, rh, 0xB3161C24)
 
@@ -168,7 +267,7 @@ local function drawRadar()
         for i, p in ipairs(MGSA_PICKUP_DATA.POOL) do
             if MGSA_PICKUP_DATA.MODEL_BITMAPS[p.model] then
                 local pm = MGSA_PICKUP_DATA.MODEL_BITMAPS[p.model]
-                local sx, sy = worldToRadarRelative(p.x, p.y, MGSA_PLAYER_POS.x, MGSA_PLAYER_POS.y, cx, cy, radiusPx)
+                local sx, sy = worldToRadarRelative(p.x, p.y, MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, cx, cy, radiusPx)
                 if canFitIntoRadar(sx,sy,rx,ry,rw,rh) then
                     MGSARender.drawBitmapCentered(
                         pm.bitmap, sx, sy,
@@ -182,7 +281,7 @@ local function drawRadar()
     local half = radar.dotSize * 0.5
     local result, x, y, z = getTargetBlipCoordinates()
     if result then
-        local sx,sy = worldToRadarRelativeForPoints(x,y,MGSA_PLAYER_POS.x,MGSA_PLAYER_POS.y,cx,cy,radiusPx)
+        local sx,sy = worldToRadarRelativeForPoints(x,y,MGSA_LOCAL_PLAYER_DATA.pos.x,MGSA_LOCAL_PLAYER_DATA.pos.y,cx,cy,radiusPx)
         if canFitIntoRadar(sx,sy,rx,ry,rw,rh) then
             renderDrawBox(sx - half - 1, sy - half - 1, radar.dotSize + 2, radar.dotSize + 2, 0xFF000000)
             renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, MGSA_STICKMAN_COLOR)
@@ -199,7 +298,7 @@ local function drawRadar()
             end
 
             if px and py then
-                local sx, sy = worldToRadarRelative(px, py, MGSA_PLAYER_POS.x, MGSA_PLAYER_POS.y, cx, cy, radiusPx)
+                local sx, sy = worldToRadarRelative(px, py, MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, cx, cy, radiusPx)
                 if canFitIntoRadar(sx,sy,rx,ry,rw,rh) then
                     ok, nick = MGSA_API.sampGetPlayerColor(id)
                     if not ok then
@@ -213,7 +312,7 @@ local function drawRadar()
         end
     end
 
-    drawVisionCone(cx, cy, MGSA_PLAYER_POS.angle, 36, 65, 16, ICON_OPACITY - 20)
+    drawVisionCone(cx, cy, MGSA_LOCAL_PLAYER_DATA.pos.angle, 36, 65, 16, ICON_OPACITY - 20)
     renderDrawBox(cx - half - 1, cy - half - 1, radar.dotSize + 2, radar.dotSize + 2, 0xFF000000)
     renderDrawBox(cx - half, cy - half, radar.dotSize, radar.dotSize, MGSA_STICKMAN_COLOR)
 end

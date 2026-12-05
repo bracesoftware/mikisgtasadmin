@@ -1,11 +1,14 @@
 
 local MGSA_CHAT_OPEN = false
 local MGSA_DIALOG_OPEN = false
+local str = MGSA_FFI.string
 function __wait(what) wait(what) end
+local nullll = MGSA_FFI.NULL
+local castt = MGSA_FFI.cast
 ----------------------------------------------------------
 
 local function MGSA_IsValidPointer(pointer)
-    return pointer ~= nil and pointer ~= MGSA_FFI.NULL
+    return pointer ~= nil and pointer ~= nullll
 end
 
 local function __isSampLoaded()
@@ -97,7 +100,7 @@ local function __sampAddChatMessage(text, color)
 
     local chat = MGSA_GetRefObject(MGSA_CChat.RefChat)
 
-    if chat == nil or chat == MGSA_FFI.NULL then
+    if chat == nil or chat == nullll then
         return false
     end
 
@@ -115,7 +118,6 @@ local function __sampAddChatMessage(text, color)
     return true
 end
 
-
 ---------------------------------------------------------------
 
 local function __sampShowDialog(dialogId, title, text, button1, button2, dialogStyle)
@@ -125,7 +127,7 @@ local function __sampShowDialog(dialogId, title, text, button1, button2, dialogS
 
     local dialog = MGSA_GetRefObject(MGSA_CDialog.RefDialog)
 
-    if dialog == nil or dialog == MGSA_FFI.NULL then
+    if dialog == nil or dialog == nullll then
         return false
     end
 
@@ -158,13 +160,13 @@ local function __sampIsPlayerConnected(playerId)
 
     local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
 
-    if netGame == nil or netGame == MGSA_FFI.NULL then
+    if netGame == nil or netGame == nullll then
         return false
     end
 
     local playerPool = netGame:GetPlayerPool()
 
-    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+    if playerPool == nil or playerPool == nullll then
         return false
     end
 
@@ -181,23 +183,23 @@ local function __sampGetCharHandleBySampPlayerId(playerId)
     local playerPool = netGame:GetPlayerPool()
     if not MGSA_IsValidPointer(playerPool) then return false,0 end
     local remotePlayer = playerPool:GetPlayer(playerId)
-    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+    if remotePlayer == nil or remotePlayer == nullll then
         return false,0
     end
 
     local sampPed = remotePlayer.m_pPed
 
-    if sampPed == nil or sampPed == MGSA_FFI.NULL then
+    if sampPed == nil or sampPed == nullll then
         return false,0
     end
 
     local gamePed = sampPed.m_pGamePed
 
-    if gamePed == nil or gamePed == MGSA_FFI.NULL then
+    if gamePed == nil or gamePed == nullll then
         return false,0
     end
 
-    local ped = getCharPointerHandle(tonumber(MGSA_FFI.cast("uintptr_t", gamePed)))
+    local ped = getCharPointerHandle(tonumber(castt("uintptr_t", gamePed)))
 
     if not ped or ped == 0 then
         return false, 0
@@ -213,17 +215,17 @@ local function __sampGetPlayerColor(playerId)
     end
 
     local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-    if netGame == nil or netGame == MGSA_FFI.NULL then
+    if netGame == nil or netGame == nullll then
         return false,0
     end
 
     local playerPool = netGame:GetPlayerPool()
-    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+    if playerPool == nil or playerPool == nullll then
         return false,0
     end
 
     local remotePlayer = playerPool:GetPlayer(playerId)
-    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+    if remotePlayer == nil or remotePlayer == nullll then
         return false,0
     end
 
@@ -248,22 +250,22 @@ local function __sampGetPlayerHealthComplex(playerId)
         return false, 0
     end
     local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-    if netGame == nil or netGame == MGSA_FFI.NULL then
+    if netGame == nil or netGame == nullll then
         return false,0
     end
 
     local playerPool = netGame:GetPlayerPool()
-    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+    if playerPool == nil or playerPool == nullll then
         return false,0
     end
 
     local remotePlayer = playerPool:GetPlayer(playerId)
-    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+    if remotePlayer == nil or remotePlayer == nullll then
         return false,0
     end
 
     local sampPed = remotePlayer.m_pPed
-    if sampPed == nil or sampPed == MGSA_FFI.NULL then
+    if sampPed == nil or sampPed == nullll then
         return false,0
     end
 
@@ -294,22 +296,22 @@ local function __sampGetPlayerArmorComplex(playerId)
         return false, 0
     end
     local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
-    if netGame == nil or netGame == MGSA_FFI.NULL then
+    if netGame == nil or netGame == nullll then
         return false,0
     end
 
     local playerPool = netGame:GetPlayerPool()
-    if playerPool == nil or playerPool == MGSA_FFI.NULL then
+    if playerPool == nil or playerPool == nullll then
         return false,0
     end
 
     local remotePlayer = playerPool:GetPlayer(playerId)
-    if remotePlayer == nil or remotePlayer == MGSA_FFI.NULL then
+    if remotePlayer == nil or remotePlayer == nullll then
         return false,0
     end
 
     local sampPed = remotePlayer.m_pPed
-    if sampPed == nil or sampPed == MGSA_FFI.NULL then
+    if sampPed == nil or sampPed == nullll then
         return false,0
     end
 
@@ -357,7 +359,7 @@ local function __sampGetPlayerNicknameComplex(playerId)
         return false,""
     end
 
-    local nickname = MGSA_FFI.string(namePointer)
+    local nickname = str(namePointer)
 
     if nickname == nil or nickname == "" then
         return false, ""
@@ -371,6 +373,32 @@ local function __sampGetPlayerNickname(pid)
     if ok then return res end
     return ""
 end
+
+local function __sampGetLocalPlayerNickname()
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(netGame) then
+        return ""
+    end
+
+    local playerPool = netGame:GetPlayerPool()
+    if not MGSA_IsValidPointer(playerPool) then
+        return ""
+    end
+
+    local namePointer = playerPool:GetLocalPlayerName()
+    if not MGSA_IsValidPointer(namePointer) then
+        return ""
+    end
+
+    local nickname = str(namePointer)
+
+    if nickname == nil or nickname == "" then
+        return ""
+    end
+
+    return nickname
+end
+
 ----------------------------PING AND SCORE--------------------------------
 local function __sampGetPlayerScoreComplex(pid)
     pid = tonumber(pid)
@@ -414,7 +442,6 @@ local function __sampGetPlayerPingComplex(pid)
     if not MGSA_IsValidPointer(remotePlayer) then return false,0 end
     local ping = tonumber(playerPool:GetPing(pid))
 
-
     if ping == nil then
         print("[MGSA] Ping error: " .. tostring(ping))
         return false, 0
@@ -427,6 +454,40 @@ local function __sampGetPlayerPing(pid)
     local ok, res = __sampGetPlayerPingComplex(pid)
     if ok then return res end
     return 0
+end
+
+
+local function __sampGetLocalPlayerPing()
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(netGame) then
+        return 0
+    end
+
+    local playerPool = netGame:GetPlayerPool()
+    if not MGSA_IsValidPointer(playerPool) then
+        return 0
+    end
+
+    local res = playerPool:GetLocalPlayerPing()
+    local ping = tonumber(res)
+    if ping == nil then return 0 end
+    return ping
+end
+local function __sampGetLocalPlayerScore()
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(netGame) then
+        return 0
+    end
+
+    local playerPool = netGame:GetPlayerPool()
+    if not MGSA_IsValidPointer(playerPool) then
+        return 0
+    end
+
+    local res = playerPool:GetLocalPlayerScore()
+    local score = tonumber(res)
+    if score == nil then return 0 end
+    return score
 end
 
 ----------------------------COMMANDS/CHAT--------------------------------
@@ -1258,6 +1319,21 @@ local function __isKeyCombinationUsed(keys)
     return false
 end
 
+---------------------------localpid
+local function __sampGetLocalPlayerId()
+    local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
+    if not MGSA_IsValidPointer(netGame) then
+        return -1
+    end
+
+    local playerPool = netGame:GetPlayerPool()
+    if not MGSA_IsValidPointer(playerPool) then
+        return -1
+    end
+
+    return tonumber(playerPool.m_nLocalPlayerId)
+end
+
 ----------------------------TESTZ--------------------------------
 
 
@@ -1267,7 +1343,7 @@ local function MGSA_DebugChat()
     print("[MGSA DEBUG] RefChat OK: " .. tostring(ok))
     print("[MGSA DEBUG] RefChat result: " .. tostring(chat))
 
-    if chat == nil or chat == MGSA_FFI.NULL then
+    if chat == nil or chat == nullll then
         print("[MGSA DEBUG] Chat is not initialized")
         return
     end
@@ -1312,7 +1388,7 @@ function MGSA_TestChat()
         return MGSA_GetRefObject(MGSA_CChat.RefChat)
     end)
 
-    if not ok or chat == nil or chat == MGSA_FFI.NULL then
+    if not ok or chat == nil or chat == nullll then
         print("[CHAT] Neispravan chat pointer")
         return
     end
@@ -1349,7 +1425,7 @@ end
 function MGSA_InspectChatMethods()
     local chat = MGSA_GetRefObject(MGSA_CChat.RefChat)
 
-    if chat == nil or chat == MGSA_FFI.NULL then
+    if chat == nil or chat == nullll then
         print("[CHAT] Invalid pointer")
         return
     end
@@ -1399,7 +1475,7 @@ function MGSA_PingAccessTest()
         if pool:IsConnected(id) ~= 0 then
             local info = pool:GetAt(id)
 
-            if info ~= nil and info ~= MGSA_FFI.NULL then
+            if info ~= nil and info ~= nullll then
                 pool:SetPing(id, 12345)
                 print(string.format(
                     "[PING DEBUG] ID: %d | Ping: %d | Score: %d | Pointer: %s",
@@ -1528,6 +1604,11 @@ local function __gtasaIsGameMinimized()
     return not isGameWindowForeground()
 end
 
+local fffff = MGSA_MEMORY.getfloat
+local function __gtasaGetFPS()
+    return math.floor(fffff(0xB7CB50, true))
+end
+
 return {
     wait = __wait,
     isSampLoaded = __isSampLoaded,
@@ -1571,5 +1652,10 @@ return {
     sampGetPickupPool = __sampGetPickupPool,
     sampGetPickupModelBitmaps = __sampGetPickupModelBitmaps,
     isKeyCombinationUsed = __isKeyCombinationUsed,
-    gtasaIsGameMinimized = __gtasaIsGameMinimized
+    sampGetLocalPlayerNickname = __sampGetLocalPlayerNickname,
+    sampGetLocalPlayerPing = __sampGetLocalPlayerPing,
+    sampGetLocalPlayerScore = __sampGetLocalPlayerScore,
+    gtasaIsGameMinimized = __gtasaIsGameMinimized,
+    gtasaGetFPS = __gtasaGetFPS,
+    sampGetLocalPlayerId = __sampGetLocalPlayerId
 }

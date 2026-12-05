@@ -258,7 +258,7 @@ end
 ----------------------------------------------
 
 local function MGSA_COMPLEX_LABEL_RENDER(font,x,y,parts)
-    return MGSARender.renderComplexLabel(font,x,y,parts,MGSA_RENDER_ALIGNMENT_CENTER)   
+    return MGSARender.renderComplexLabel(font,x,y,parts,MGSA_RENDER_ALIGNMENT_CENTER)
 end
 
 local function __toggle()
@@ -318,7 +318,7 @@ local function MGSA_RENDER_ONE(id)
                 local sw, sh = getScreenResolution()
                 if isCharOnScreen(ped) then
                     local distance = getDistanceBetweenCoords3d(
-                        MGSA_PLAYER_POS.x, MGSA_PLAYER_POS.y, MGSA_PLAYER_POS.z,
+                        MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, MGSA_LOCAL_PLAYER_DATA.pos.z,
                         x, y, z
                     )
 
@@ -461,7 +461,7 @@ local function MGSA_RENDER_VEHICLES()
         if doesVehicleExist(vhandle) then
             local x,y,z = getCarCoordinates(vhandle)
             local distance = getDistanceBetweenCoords3d(
-                MGSA_PLAYER_POS.x, MGSA_PLAYER_POS.y, MGSA_PLAYER_POS.z,
+                MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, MGSA_LOCAL_PLAYER_DATA.pos.z,
                 x, y, z
             )
             local sx, sy = convert3DCoordsToScreen(x,y,z)

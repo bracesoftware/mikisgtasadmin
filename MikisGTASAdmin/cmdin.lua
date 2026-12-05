@@ -243,8 +243,8 @@ local function __render()
 
     local screenW, screenH = getScreenResolution()
 
-    local x = math.floor((screenW - WIDTH) / 2) + CONSOLE_INFO.pos.x
-    local y = math.floor((screenH - HEIGHT) / 2) + CONSOLE_INFO.pos.y
+    local x = math.floor((screenW - WIDTH) * 0.5) + CONSOLE_INFO.pos.x
+    local y = math.floor((screenH - HEIGHT) * 0.5) + CONSOLE_INFO.pos.y
 
     renderDrawBoxWithBorder(
         x, y,

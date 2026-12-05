@@ -66,6 +66,7 @@ end
 ---------------------------------------------------------
 
 local function __loop()
+    if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_AIRBREAK then
         active = false
         return

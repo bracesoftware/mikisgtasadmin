@@ -1524,6 +1524,10 @@ function MGSA_DebugPlayer(pid)
     print("================================")
 end
 
+local function __gtasaIsGameMinimized()
+    return not isGameWindowForeground()
+end
+
 return {
     wait = __wait,
     isSampLoaded = __isSampLoaded,
@@ -1567,4 +1571,5 @@ return {
     sampGetPickupPool = __sampGetPickupPool,
     sampGetPickupModelBitmaps = __sampGetPickupModelBitmaps,
     isKeyCombinationUsed = __isKeyCombinationUsed,
+    gtasaIsGameMinimized = __gtasaIsGameMinimized
 }

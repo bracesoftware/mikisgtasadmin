@@ -237,6 +237,7 @@ end
 local function __isCommandConsoleOpen() return MGSA_COMMAND_CONSOLE_OPEN end
 
 local function __render()
+    if MGSA_API.gtasaIsGameMinimized() then return end
     MGSA_COMMAND_CONSOLE_OPEN = render
     if not render then return end
 

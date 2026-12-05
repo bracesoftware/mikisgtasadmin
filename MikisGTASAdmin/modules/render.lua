@@ -414,6 +414,7 @@ end
 
 ------------------------------------------------------------loop
 local function __loop()
+    if MGSA_API.gtasaIsGameMinimized() then return end
     --oscillating loading bar
     if LOADING_BAR_INFO.render then
         if (

@@ -67,6 +67,7 @@ local nextPressTime = 0
 local isHoldingSprint = false
 
 local function __loop()
+    if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_BIKE_TWEAKS then return end
     MIKIGTASADMIN_CANSPRINT = (
         not MGSA_API.isSampChatOpened()
@@ -130,6 +131,7 @@ end
 local MGSA_CHARGE = 0
 
 local function __bikeJump()
+    if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_BIKE_TWEAKS then return end
     if not MIKIGTASADMIN_CANSPRINT then return end
     local model = getVehicleModel()

@@ -570,6 +570,7 @@ local function MGSA_RENDER_VEHICLES()
 end
 
 local function __render()
+    if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_WALLHACK or MGSA_FONTS_FAILED then return end
 
     MGSA_PLAYER_VEH_MAP = {}

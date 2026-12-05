@@ -1,15 +1,14 @@
-local __MGSAAPI__ = {}
 
 local MGSA_CHAT_OPEN = false
 local MGSA_DIALOG_OPEN = false
-function __MGSAAPI__.wait(what) wait(what) end
+function __wait(what) wait(what) end
 ----------------------------------------------------------
 
 local function MGSA_IsValidPointer(pointer)
     return pointer ~= nil and pointer ~= MGSA_FFI.NULL
 end
 
-function __MGSAAPI__.isSampLoaded()
+local function __isSampLoaded()
     if not MGSA_SAMP_API or
        type(MGSA_SAMP_API.GetBase) ~= "function" then
         return false
@@ -58,8 +57,8 @@ end
 
 
 --------------------------------------------------------
-function __MGSAAPI__.isSampAvailable()
-    if not __MGSAAPI__.isSampLoaded() then
+local function __isSampAvailable()
+    if not __isSampLoaded() then
         return false
     end
 
@@ -91,8 +90,8 @@ local function normalizeColor(color)
     return color
 end
 -----------------------------------------------------
-function __MGSAAPI__.sampAddChatMessage(text, color)
-    if not __MGSAAPI__.isSampAvailable() then
+local function __sampAddChatMessage(text, color)
+    if not __isSampAvailable() then
         return false
     end
 
@@ -119,8 +118,8 @@ end
 
 ---------------------------------------------------------------
 
-function __MGSAAPI__.sampShowDialog(dialogId, title, text, button1, button2, dialogStyle)
-    if not __MGSAAPI__.isSampAvailable() then
+local function __sampShowDialog(dialogId, title, text, button1, button2, dialogStyle)
+    if not __isSampAvailable() then
         return false
     end
 
@@ -146,8 +145,8 @@ end
 
 -------------------------------------------------------------------
 
-function __MGSAAPI__.sampIsPlayerConnected(playerId)
-    if not __MGSAAPI__.isSampAvailable() then
+local function __sampIsPlayerConnected(playerId)
+    if not __isSampAvailable() then
         return false
     end
 
@@ -172,8 +171,8 @@ function __MGSAAPI__.sampIsPlayerConnected(playerId)
     return playerPool:IsConnected(playerId) ~= 0
 end
 
-function __MGSAAPI__.sampGetCharHandleBySampPlayerId(playerId)
-    if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
+local function __sampGetCharHandleBySampPlayerId(playerId)
+    if not __sampIsPlayerConnected(playerId) then
         return false, 0
     end
     local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
@@ -208,8 +207,8 @@ function __MGSAAPI__.sampGetCharHandleBySampPlayerId(playerId)
 end
 ----------------------------NICK COLOR--------------------------------
 
-function __MGSAAPI__.sampGetPlayerColor(playerId)
-    if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
+local function __sampGetPlayerColor(playerId)
+    if not __sampIsPlayerConnected(playerId) then
         return false, 0
     end
 
@@ -238,14 +237,14 @@ function __MGSAAPI__.sampGetPlayerColor(playerId)
 end
 ----------------------------ARMOR AND HEALTH--------------------------------
 
-function __MGSAAPI__.sampGetPlayerHealthComplex(playerId)
+local function __sampGetPlayerHealthComplex(playerId)
     playerId = tonumber(playerId)
 
     if not playerId or playerId < 0 or playerId > 1003 or playerId % 1 ~= 0 then
         return false, 0
     end
 
-    if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
+    if not __sampIsPlayerConnected(playerId) then
         return false, 0
     end
     local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
@@ -278,20 +277,20 @@ function __MGSAAPI__.sampGetPlayerHealthComplex(playerId)
 end
 
 
-function __MGSAAPI__.sampGetPlayerHealth(pid)
-    local ok, hp = __MGSAAPI__.sampGetPlayerHealthComplex(pid)
+local function __sampGetPlayerHealth(pid)
+    local ok, hp = __sampGetPlayerHealthComplex(pid)
     if ok then return hp end
     return 0
 end
 
-function __MGSAAPI__.sampGetPlayerArmorComplex(playerId)
+local function __sampGetPlayerArmorComplex(playerId)
     playerId = tonumber(playerId)
 
     if not playerId or playerId < 0 or playerId > 1003 or playerId % 1 ~= 0 then
         return false, 0
     end
 
-    if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
+    if not __sampIsPlayerConnected(playerId) then
         return false, 0
     end
     local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
@@ -324,22 +323,22 @@ function __MGSAAPI__.sampGetPlayerArmorComplex(playerId)
 end
 
 
-function __MGSAAPI__.sampGetPlayerArmor(pid)
-    local ok, hp = __MGSAAPI__.sampGetPlayerArmorComplex(pid)
+local function __sampGetPlayerArmor(pid)
+    local ok, hp = __sampGetPlayerArmorComplex(pid)
     if ok then return hp end
     return 0
 end
 ----------------------------NICKNAME--------------------------------
 
 
-function __MGSAAPI__.sampGetPlayerNicknameComplex(playerId)
+local function __sampGetPlayerNicknameComplex(playerId)
     playerId = tonumber(playerId)
 
     if not playerId or playerId < 0 or playerId > 1003 or playerId % 1 ~= 0 then
         return false, ""
     end
 
-    if not __MGSAAPI__.sampIsPlayerConnected(playerId) then
+    if not __sampIsPlayerConnected(playerId) then
         return false, ""
     end
 
@@ -367,15 +366,15 @@ function __MGSAAPI__.sampGetPlayerNicknameComplex(playerId)
     return true, nickname
 end
 
-function __MGSAAPI__.sampGetPlayerNickname(pid)
-    local ok, res = __MGSAAPI__.sampGetPlayerNicknameComplex(pid)
+local function __sampGetPlayerNickname(pid)
+    local ok, res = __sampGetPlayerNicknameComplex(pid)
     if ok then return res end
     return ""
 end
 ----------------------------PING AND SCORE--------------------------------
-function __MGSAAPI__.sampGetPlayerScoreComplex(pid)
+local function __sampGetPlayerScoreComplex(pid)
     pid = tonumber(pid)
-    if not __MGSAAPI__.sampIsPlayerConnected(pid) then
+    if not __sampIsPlayerConnected(pid) then
         return false, 0
     end
     local ng = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
@@ -392,16 +391,16 @@ function __MGSAAPI__.sampGetPlayerScoreComplex(pid)
     return true,ss
 end
 
-function __MGSAAPI__.sampGetPlayerScore(pid)
-    local ok, res = __MGSAAPI__.sampGetPlayerScoreComplex(pid)
+local function __sampGetPlayerScore(pid)
+    local ok, res = __sampGetPlayerScoreComplex(pid)
     if ok then return res end
     return 0
 end
 
-function __MGSAAPI__.sampGetPlayerPingComplex(pid)
+local function __sampGetPlayerPingComplex(pid)
     pid = tonumber(pid)
 
-    if not __MGSAAPI__.sampIsPlayerConnected(pid) then
+    if not __sampIsPlayerConnected(pid) then
         return false, 0
     end
 
@@ -424,8 +423,8 @@ function __MGSAAPI__.sampGetPlayerPingComplex(pid)
     return true, ping
 end
 
-function __MGSAAPI__.sampGetPlayerPing(pid)
-    local ok, res = __MGSAAPI__.sampGetPlayerPingComplex(pid)
+local function __sampGetPlayerPing(pid)
+    local ok, res = __sampGetPlayerPingComplex(pid)
     if ok then return res end
     return 0
 end
@@ -437,19 +436,19 @@ end
 
 MGSA_SAMP_CHAT_ENABLED = true
 
-function __MGSAAPI__.sampSetChatInputEnabled(w)
+local function __sampSetChatInputEnabled(w)
     MGSA_SAMP_CHAT_ENABLED = w
 end
 
 local MGSA_PreviousChatInputState = nil
 
-function __MGSAAPI__.setPlayerControllable(what)
+local function __setPlayerControllable(what)
     setPlayerControl(PLAYER_HANDLE, what)
-    __MGSAAPI__.sampSetChatInputEnabled(what)
+    __sampSetChatInputEnabled(what)
 end
 
-function __MGSAAPI__.sampCloseChatInput()
-    if not __MGSAAPI__.isSampLoaded() or not MGSA_CInput then
+local function __sampCloseChatInput()
+    if not __isSampLoaded() or not MGSA_CInput then
         return false
     end
 
@@ -464,15 +463,15 @@ function __MGSAAPI__.sampCloseChatInput()
     return true
 end
 
-function __MGSAAPI__.isSampChatOpened()
+local function __isSampChatOpened()
     return MGSA_CHAT_OPEN
 end
-function __MGSAAPI__.isSampDialogOnScreen()
+local function __isSampDialogOnScreen()
     return MGSA_DIALOG_OPEN
 end
 ---------------------------------------------------
-function __MGSAAPI__.sampGetPlayerSkinModel(id)
-    local r, ped = __MGSAAPI__.sampGetCharHandleBySampPlayerId(id)
+local function __sampGetPlayerSkinModel(id)
+    local r, ped = __sampGetCharHandleBySampPlayerId(id)
     if not r then
         return 0
     end
@@ -524,8 +523,8 @@ local MGSA_WEAPON_LIST = {
     [43] = "Kamera",
     [46] = "Padobran"
 }
-function __MGSAAPI__.sampGetPlayerWeaponInfo(id)
-    local ok, ped = __MGSAAPI__.sampGetCharHandleBySampPlayerId(id)
+local function __sampGetPlayerWeaponInfo(id)
+    local ok, ped = __sampGetCharHandleBySampPlayerId(id)
     if not ok then
         return -1, "Nepoznato"
     end
@@ -544,13 +543,13 @@ local MGSA_AFK_PLAYER_LIST = {}
 local MGSA_AFK_SECONDS = 10
 local MGSA_AFK_RADIUS = 0.45
 
-function __MGSAAPI__.sampIsPlayerPossiblyAway(id)
-    if not __MGSAAPI__.sampIsPlayerConnected(id) then
+local function __sampIsPlayerPossiblyAway(id)
+    if not __sampIsPlayerConnected(id) then
         MGSA_AFK_PLAYER_LIST[id] = nil
         return false
     end
 
-    local result, ped = __MGSAAPI__.sampGetCharHandleBySampPlayerId(id)
+    local result, ped = __sampGetCharHandleBySampPlayerId(id)
 
     if not result or not doesCharExist(ped) then
         return false
@@ -596,9 +595,9 @@ MGSA_CHRONO.task(
     end, true
 )
 
-function __MGSAAPI__.__LOOP_SAMP_CHAT()
+local function __loop()
     if not MGSA_SAMP_CHAT_ENABLED then
-        __MGSAAPI__.sampCloseChatInput()
+        __sampCloseChatInput()
     end
     -----------------------------------------
     local cin = MGSA_GetRefObject(MGSA_CInput.RefInputBox)
@@ -622,26 +621,26 @@ local MGSA_PLAYER_POOL_MAX_ID = 1003
 local MGSA_PLAYER_POOL_BATCH_SIZE = 20
 local MGSA_PLAYER_POOL_CURSOR = 0
 
-function __MGSAAPI__.sampGetPlayerPool()
+local function __sampGetPlayerPool()
     return MGSA_PLAYERS_INFO.POOL
 end
 
-function __MGSAAPI__.sampGetOnlinePlayers()
+local function __sampGetOnlinePlayers()
     return MGSA_PLAYERS_INFO.ONLINE_PLAYERS
 end
 
 local function MGSA_GET_LARGESTID()
-    if not __MGSAAPI__.isSampAvailable() then
+    if not __isSampAvailable() then
         return 10
     end
     for id = 1003, MGSA_PLAYERS_INFO.LARGEST_PLAYER_ID + 1, -1 do
-        if __MGSAAPI__.sampIsPlayerConnected(id) then
+        if __sampIsPlayerConnected(id) then
             MGSA_PLAYERS_INFO.LARGEST_PLAYER_ID = id
             return id
         end
     end
     for id = MGSA_PLAYERS_INFO.LARGEST_PLAYER_ID, 0, -1 do
-        if __MGSAAPI__.sampIsPlayerConnected(id) then
+        if __sampIsPlayerConnected(id) then
             MGSA_PLAYERS_INFO.LARGEST_PLAYER_ID = id
             return id
         end
@@ -650,12 +649,12 @@ local function MGSA_GET_LARGESTID()
     return 10
 end
 
-function __MGSAAPI__.sampGetLargestPlayerId()
+local function __sampGetLargestPlayerId()
     return MGSA_PLAYERS_INFO.LARGEST_PLAYER_ID
 end
 
 local function updatePlayerPoolBatch()
-    if not __MGSAAPI__.isSampAvailable() then return end
+    if not __isSampAvailable() then return end
     local pool = MGSA_PLAYERS_INFO.POOL
     for _ = 1, MGSA_PLAYER_POOL_BATCH_SIZE do
         local id = MGSA_PLAYER_POOL_CURSOR
@@ -663,23 +662,23 @@ local function updatePlayerPoolBatch()
         if MGSA_PLAYER_POOL_CURSOR > MGSA_PLAYER_POOL_MAX_ID then
             MGSA_PLAYER_POOL_CURSOR = 0
         end
-        if __MGSAAPI__.sampIsPlayerConnected(id) then
-            local nickname = __MGSAAPI__.sampGetPlayerNickname(id)
-            local ping = __MGSAAPI__.sampGetPlayerPing(id)
-            local score = __MGSAAPI__.sampGetPlayerScore(id)
-            local armor = __MGSAAPI__.sampGetPlayerArmor(id)
-            local health = __MGSAAPI__.sampGetPlayerHealth(id)
-            local pedres, ped = __MGSAAPI__.sampGetCharHandleBySampPlayerId(id)
+        if __sampIsPlayerConnected(id) then
+            local nickname = __sampGetPlayerNickname(id)
+            local ping = __sampGetPlayerPing(id)
+            local score = __sampGetPlayerScore(id)
+            local armor = __sampGetPlayerArmor(id)
+            local health = __sampGetPlayerHealth(id)
+            local pedres, ped = __sampGetCharHandleBySampPlayerId(id)
             if not pedres then
                 ped = nil
             end
-            local skin = __MGSAAPI__.sampGetPlayerSkinModel(id)
-            local colres, col = __MGSAAPI__.sampGetPlayerColor(id)
+            local skin = __sampGetPlayerSkinModel(id)
+            local colres, col = __sampGetPlayerColor(id)
             if not colres then
                 col = 0xffffff
             end
-            local weapid, weapname = __MGSAAPI__.sampGetPlayerWeaponInfo(id)
-            local afk = __MGSAAPI__.sampIsPlayerPossiblyAway(id)
+            local weapid, weapname = __sampGetPlayerWeaponInfo(id)
+            local afk = __sampIsPlayerPossiblyAway(id)
             pool[id] = {
                 id = id,
                 nickname = nickname,
@@ -714,63 +713,63 @@ MGSA_CHRONO.task(
     true
 )
 
-function __MGSAAPI__.sampGetPlayerPingFromPool(id)
+local function __sampGetPlayerPingFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.ping
     end
     return 0
 end
-function __MGSAAPI__.sampGetPlayerNicknameFromPool(id)
+local function __sampGetPlayerNicknameFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.nickname
     end
     return "-"
 end
-function __MGSAAPI__.sampGetPlayerScoreFromPool(id)
+local function __sampGetPlayerScoreFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.score
     end
     return 0
 end
-function __MGSAAPI__.sampGetPlayerSkinModelFromPool(id)
+local function __sampGetPlayerSkinModelFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.skin
     end
     return 0
 end
-function __MGSAAPI__.sampGetPlayerArmorFromPool(id)
+local function __sampGetPlayerArmorFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.armor
     end
     return 0
 end
-function __MGSAAPI__.sampGetPlayerHealthFromPool(id)
+local function __sampGetPlayerHealthFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.health
     end
     return 0
 end
-function __MGSAAPI__.sampGetPlayerColorFromPool(id)
+local function __sampGetPlayerColorFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.color
     end
     return 0
 end
-function __MGSAAPI__.sampGetPlayerWeaponInfoFromPool(id)
+local function __sampGetPlayerWeaponInfoFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.weapid, player.weapname
     end
     return -1,"Nepoznato"
 end
-function __MGSAAPI__.sampIsPlayerPossiblyAwayFromPool(id)
+local function __sampIsPlayerPossiblyAwayFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.afk
@@ -778,7 +777,7 @@ function __MGSAAPI__.sampIsPlayerPossiblyAwayFromPool(id)
     return true
 end
 -------------------------------------------------------
-function __MGSAAPI__.sampGetPickupPool()
+local function __sampGetPickupPool()
     local net = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
     if not MGSA_IsValidPointer(net) then return {} end
     local pool = net:GetPickupPool()
@@ -817,7 +816,7 @@ local function B(...)
     return result
 end
 
-function __MGSAAPI__.sampGetPickupModelBitmaps()
+local function __sampGetPickupModelBitmaps()
     local house_bitmap = B(
         "00011010",
         "00111110",
@@ -1234,7 +1233,7 @@ function __MGSAAPI__.sampGetPickupModelBitmaps()
 end
 --------------------------------KEY DETECTION
 local comboCooldown = 0.0
-function __MGSAAPI__.isKeyCombinationUsed(keys)
+local function __isKeyCombinationUsed(keys)
     if not keys or #keys == 0 then return false end
     local cooldownSec = 1
     local now = os.clock()
@@ -1295,7 +1294,7 @@ function MGSA_TestChat()
     print("========== MGSA CHAT TEST ==========")
 
     print("SAMP Available: " ..
-        tostring(__MGSAAPI__.isSampAvailable()))
+        tostring(__isSampAvailable()))
 
     local netgame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
     local chat = MGSA_GetRefObject(MGSA_CChat.RefChat)
@@ -1464,7 +1463,7 @@ function MGSA_TestVersion()
     print("CInput: " .. tostring(MGSA_CInput))
 
     print("SAMP Available: " ..
-        tostring(__MGSAAPI__.isSampAvailable()))
+        tostring(__isSampAvailable()))
 
     print("=======================================")
 
@@ -1494,7 +1493,7 @@ function MGSA_DebugPlayer(pid)
     end
 
     print("================================")
-    print("Igrac: " .. __MGSAAPI__.sampGetPlayerNickname(pid))
+    print("Igrac: " .. __sampGetPlayerNickname(pid))
 
     print("Reported Health: " .. tostring(remotePlayer.m_fReportedHealth))
     print("Reported Armor: " .. tostring(remotePlayer.m_fReportedArmour))
@@ -1513,10 +1512,10 @@ function MGSA_DebugPlayer(pid)
         print("Raw Armor: " .. tostring(rawArmor))
 
         local okHealth, complexHealth =
-            __MGSAAPI__.sampGetPlayerHealthComplex(pid)
+            __sampGetPlayerHealthComplex(pid)
 
         local okArmor, complexArmor =
-            __MGSAAPI__.sampGetPlayerArmorComplex(pid)
+            __sampGetPlayerArmorComplex(pid)
 
         print("Complex Health: " .. tostring(okHealth) .. " / " .. tostring(complexHealth))
         print("Complex Armor: " .. tostring(okArmor) .. " / " .. tostring(complexArmor))
@@ -1525,5 +1524,47 @@ function MGSA_DebugPlayer(pid)
     print("================================")
 end
 
-
-return __MGSAAPI__
+return {
+    wait = __wait,
+    isSampLoaded = __isSampLoaded,
+    isSampAvailable = __isSampAvailable,
+    sampAddChatMessage = __sampAddChatMessage,
+    sampShowDialog = __sampShowDialog,
+    sampIsPlayerConnected = __sampIsPlayerConnected,
+    sampGetCharHandleBySampPlayerId = __sampGetCharHandleBySampPlayerId,
+    sampGetPlayerColor = __sampGetPlayerColor,
+    sampGetPlayerHealthComplex = __sampGetPlayerHealthComplex,
+    sampGetPlayerHealth = __sampGetPlayerHealth,
+    sampGetPlayerArmorComplex = __sampGetPlayerArmorComplex,
+    sampGetPlayerArmor = __sampGetPlayerArmor,
+    sampGetPlayerNicknameComplex = __sampGetPlayerNicknameComplex,
+    sampGetPlayerNickname = __sampGetPlayerNickname,
+    sampGetPlayerScoreComplex = __sampGetPlayerScoreComplex,
+    sampGetPlayerScore = __sampGetPlayerScore,
+    sampGetPlayerPingComplex = __sampGetPlayerPingComplex,
+    sampGetPlayerPing = __sampGetPlayerPing,
+    sampSetChatInputEnabled = __sampSetChatInputEnabled,
+    setPlayerControllable = __setPlayerControllable,
+    sampCloseChatInput = __sampCloseChatInput,
+    isSampChatOpened = __isSampChatOpened,
+    isSampDialogOnScreen = __isSampDialogOnScreen,
+    sampGetPlayerSkinModel = __sampGetPlayerSkinModel,
+    sampGetPlayerWeaponInfo = __sampGetPlayerWeaponInfo,
+    sampIsPlayerPossiblyAway = __sampIsPlayerPossiblyAway,
+    loop = __loop,
+    sampGetPlayerPool = __sampGetPlayerPool,
+    sampGetOnlinePlayers = __sampGetOnlinePlayers,
+    sampGetLargestPlayerId = __sampGetLargestPlayerId,
+    sampGetPlayerPingFromPool = __sampGetPlayerPingFromPool,
+    sampGetPlayerNicknameFromPool = __sampGetPlayerNicknameFromPool,
+    sampGetPlayerScoreFromPool = __sampGetPlayerScoreFromPool,
+    sampGetPlayerSkinModelFromPool = __sampGetPlayerSkinModelFromPool,
+    sampGetPlayerArmorFromPool = __sampGetPlayerArmorFromPool,
+    sampGetPlayerHealthFromPool = __sampGetPlayerHealthFromPool,
+    sampGetPlayerColorFromPool = __sampGetPlayerColorFromPool,
+    sampGetPlayerWeaponInfoFromPool = __sampGetPlayerWeaponInfoFromPool,
+    sampIsPlayerPossiblyAwayFromPool = __sampIsPlayerPossiblyAwayFromPool,
+    sampGetPickupPool = __sampGetPickupPool,
+    sampGetPickupModelBitmaps = __sampGetPickupModelBitmaps,
+    isKeyCombinationUsed = __isKeyCombinationUsed,
+}

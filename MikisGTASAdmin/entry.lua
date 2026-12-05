@@ -663,8 +663,8 @@ function MGSA_ENTRY()
         MGSAAirBreak.loop()
         MGSARender.loop()
         --
-        MGSA_API.__LOOP_SAMP_CHAT()
-        MGSA_CHRONO.__PROC()
+        MGSA_API.loop()
+        MGSA_CHRONO.proc()
         --MGSA_PingAccessTest()
     end
 end

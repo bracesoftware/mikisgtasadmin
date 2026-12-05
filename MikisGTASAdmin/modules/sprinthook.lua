@@ -1,7 +1,6 @@
-local __MGSASprinthook__ = {}
 local n = 0
 
-function __MGSASprinthook__.toggle()
+local function __toggle()
     MGSA_SPRINTHOOK = not MGSA_SPRINTHOOK
     sendInfoMessage("Promijenjen status sprinthook-a!")
     if MGSA_SPRINTHOOK then
@@ -29,7 +28,7 @@ function __MGSASprinthook__.toggle()
     end
 end
 
-function __MGSASprinthook__.load()
+local function __load()
     MGSA_LOADED_MODULE(
         {
             name = "Sprinthook",
@@ -38,7 +37,7 @@ function __MGSASprinthook__.load()
     )
 end
 
-function __MGSASprinthook__.loop()
+local function __loop()
     if not MGSA_SPRINTHOOK then
         setPlayerNeverGetsTired(PLAYER_HANDLE, false)
         return
@@ -59,4 +58,8 @@ function __MGSASprinthook__.loop()
     end
 end
 
-return __MGSASprinthook__
+return {
+    loop = __loop,
+    load = __load,
+    toggle = __toggle
+}

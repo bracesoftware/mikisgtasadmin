@@ -1,4 +1,3 @@
-local __MGSAWallhack__ = {}
 
 local MGSA_STICKMAN_COLORS = {
     TURQOISE,
@@ -11,7 +10,7 @@ local lastTime = 0
 ---------------------------------------------------
 
 --------------------------------------------------------
-function __MGSAWallhack__.update()
+local function __update()
     local currentTime = os.clock()
     if currentTime - lastTime >= 0.76 then
         lastTime = currentTime
@@ -262,7 +261,7 @@ local function MGSA_COMPLEX_LABEL_RENDER(font,x,y,parts)
     return MGSARender.renderComplexLabel(font,x,y,parts,MGSA_RENDER_ALIGNMENT_CENTER)   
 end
 
-function __MGSAWallhack__.toggle()
+local function __toggle()
     --MGSA_TRACE("WALLHACK ENTER")
 
     MGSARender.loading(2)
@@ -297,7 +296,7 @@ end
 
 
 
-function __MGSAWallhack__.load()
+local function __load()
     if MGSA_FONTS_FAILED then
         sendErrorMessage("Ne mogu kreirati ESP font!")
         return
@@ -570,7 +569,7 @@ local function MGSA_RENDER_VEHICLES()
     end
 end
 
-function __MGSAWallhack__.render()
+local function __render()
     if not MGSA_WALLHACK or MGSA_FONTS_FAILED then return end
 
     MGSA_PLAYER_VEH_MAP = {}
@@ -581,4 +580,9 @@ function __MGSAWallhack__.render()
     MGSA_RENDER_VEHICLES()
 end
 
-return __MGSAWallhack__
+return {
+    update = __update,
+    render = __render,
+    load = __load,
+    toggle = __toggle
+}

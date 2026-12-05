@@ -1,5 +1,4 @@
 
-local __MGSACommandInput__ = {}
 
 local active = false
 local inputText = ""
@@ -37,11 +36,11 @@ local CONSOLE_INFO = {
 
 local PLACEHOLDER = "Unesite komandu ili pritisnite Enter za pomoc!"
 
-function __MGSACommandInput__.isOpen()
+local function __isOpen()
     return active
 end
 
-function __MGSACommandInput__.open()
+local function __open()
     if active then return false end
 
     inputText = ""
@@ -89,7 +88,7 @@ function __MGSACommandInput__.open()
     return true
 end
 
-function __MGSACommandInput__.close()
+local function __close()
     if not active then return false end
 
     active = false
@@ -132,7 +131,7 @@ function __MGSACommandInput__.close()
     return true
 end
 
-function __MGSACommandInput__.execute()
+local function __execute()
     if not active then return false end
 
     if inputText ~= CONSOLE_INFO.clipboard[#CONSOLE_INFO.clipboard] then
@@ -143,7 +142,7 @@ function __MGSACommandInput__.execute()
     end
     local command = inputText
 
-    __MGSACommandInput__.close()
+    __close()
 
     if type(MGSA_KOMANDE) ~= "function" then
         print("[MGSA INPUT] MGSA_KOMANDE nije dostupna!")
@@ -160,7 +159,7 @@ function __MGSACommandInput__.execute()
     return true
 end
 
-function __MGSACommandInput__.loop()
+local function __loop()
     if not active then
         if (
             wasKeyPressed(MGSA_KEY_Z)
@@ -168,18 +167,18 @@ function __MGSACommandInput__.loop()
             and not MGSA_API.isSampDialogOnScreen()
             and not MGSADialog.isPendingDialog()
         ) then
-            __MGSACommandInput__.open()
+            __open()
         end
         return
     end
 
     if wasKeyPressed(MGSA_KEY_ENTER) then
-        __MGSACommandInput__.execute()
+        __execute()
         return
     end
 
     if wasKeyPressed(MGSA_KEY_ESC) then
-        __MGSACommandInput__.close()
+        __close()
         return
     end
 
@@ -235,9 +234,9 @@ function __MGSACommandInput__.loop()
     end
 end
 
-function __MGSACommandInput__.isCommandConsoleOpen() return MGSA_COMMAND_CONSOLE_OPEN end
+local function __isCommandConsoleOpen() return MGSA_COMMAND_CONSOLE_OPEN end
 
-function __MGSACommandInput__.render()
+local function __render()
     MGSA_COMMAND_CONSOLE_OPEN = render
     if not render then return end
 
@@ -313,7 +312,7 @@ function __MGSACommandInput__.render()
     )
 end
 
-function __MGSACommandInput__.load()
+local function __load()
     MGSA_LOADED_MODULE(
         {
             name = "KomandKonzol",
@@ -323,4 +322,10 @@ function __MGSACommandInput__.load()
     return true
 end
 
-return __MGSACommandInput__
+return {
+    load = __load,
+    render = __render,
+    isCommandConsoleOpen = __isCommandConsoleOpen,
+    isOpen = __isOpen,
+    loop = __loop
+}

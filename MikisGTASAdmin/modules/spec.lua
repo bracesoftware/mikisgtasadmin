@@ -1,10 +1,8 @@
 
-local __MGSASpecHack__ = {}
-
 local MGSA_SPECA = false
 local MGSA_SPEC_TARGET = nil
 
-function __MGSASpecHack__.load()
+local function __load()
     MGSA_LOADED_MODULE({
         name = "Spec-Hack",
         desc = "Omogucava specanje strimovanih igraca i kada niste admin."
@@ -64,7 +62,7 @@ local function startSpec(targetId)
     sendInfoMessage("Poceli ste sa specom igraca " .. targetId .. "!")
 end
 
-function __MGSASpecHack__.spec(arg)
+local function __spec(arg)
     if not arg or arg == "" then
         sendWarningMessage("Koristi: spec [ID igraca]")
         return
@@ -80,11 +78,11 @@ function __MGSASpecHack__.spec(arg)
     startSpec(targetId)
 end
 
-function __MGSASpecHack__.specoff()
+local function __specoff()
     stopSpec()
 end
 
-function __MGSASpecHack__.update()
+local function __update()
     if not MGSA_SPECA or not MGSA_SPEC_TARGET then
         return
     end
@@ -120,4 +118,9 @@ function __MGSASpecHack__.update()
     end
 end
 
-return __MGSASpecHack__
+return {
+    load = __load,
+    spec = __spec,
+    specoff = __specoff,
+    update = __update
+}

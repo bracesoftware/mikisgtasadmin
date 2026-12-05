@@ -2,7 +2,6 @@ local obsBusy = false
 local activeOBSClient = nil
 local obsShuttingDown = false
 
-local __MGSAObsConnect__ = {}
 
 local function safeClose(client)
     if not client then
@@ -224,7 +223,7 @@ local function runOBSRequest(requestType, successCallback, startMessage)
     end
 end
 
-function __MGSAObsConnect__.toggle()
+local function __toggle()
     MGSARender.loading(2)
     if not MGSA_OBS then
         sendErrorMessage("Onemogucili ste SAMP-OBS konekciju!")
@@ -273,7 +272,7 @@ function __MGSAObsConnect__.toggle()
     )
 end
 
-function __MGSAObsConnect__.toggleModule()
+local function __toggleModule()
     MGSARender.loading(2)
     MGSA_OBS = not MGSA_OBS
     if MGSA_OBS then
@@ -283,7 +282,7 @@ function __MGSAObsConnect__.toggleModule()
     sendWarningMessage("Onemogucili ste SAMP-OBS modul. Sada necete moci koristiti OBS komande dok ih opet ne ukljucite.")
 end
 
-function __MGSAObsConnect__.status()
+local function __status()
     MGSARender.loading(2)
     if not MGSA_OBS then
         sendErrorMessage("Onemogucili ste SAMP-OBS konekciju!")
@@ -321,7 +320,7 @@ function MGSA_SHUTDOWN_OBS()
     obsBusy = false
 end
 
-function __MGSAObsConnect__.load()
+local function __load()
     MGSA_LOADED_MODULE(
         {
             name = "SAMP-OBS Connect",
@@ -338,4 +337,9 @@ function __MGSAObsConnect__.load()
     )
 end
 
-return __MGSAObsConnect__
+return {
+    load = __load,
+    toggleModule = __toggleModule,
+    status = __status,
+    toggle = __toggle
+}

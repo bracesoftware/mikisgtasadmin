@@ -1,6 +1,5 @@
-local __MGSAAirBreak__ = {}
 
-function __MGSAAirBreak__.toggle()
+local function __toggle()
     MGSARender.loading(2)
     MGSA_AIRBREAK = not MGSA_AIRBREAK
     sendWarningMessage("Promijenjen status airbreaka!")
@@ -44,7 +43,7 @@ local MGSA_AIRBREAK_DATA = {
     speedModifier = 5.0
 }
 
-function __MGSAAirBreak__.getKeyCombination()
+local function __getKeyCombination()
     return {
         text = "'B + ENTER'",
         keys = {
@@ -53,12 +52,12 @@ function __MGSAAirBreak__.getKeyCombination()
     }
 end
 
-function __MGSAAirBreak__.load()
+local function __load()
     MGSA_LOADED_MODULE(
         {
             name = "AirBreak",
             desc = "Omogucava da se krecete slobodno kroz zrak.\n"
-            .."Airbreak rezim kretanja palite klikom na "..__MGSAAirBreak__.getKeyCombination().text.."."
+            .."Airbreak rezim kretanja palite klikom na "..__getKeyCombination().text.."."
         }
     )
 end
@@ -66,13 +65,13 @@ end
 ---------------------------------------------------------
 ---------------------------------------------------------
 
-function __MGSAAirBreak__.loop()
+local function __loop()
     if not MGSA_AIRBREAK then
         active = false
         return
     end
 
-    if MGSA_API.isKeyCombinationUsed(__MGSAAirBreak__.getKeyCombination().keys) then
+    if MGSA_API.isKeyCombinationUsed(__getKeyCombination().keys) then
         active = not active
         if active then
             setCharVelocity(PLAYER_PED, 0.0, 0.0, 0.0)
@@ -154,4 +153,9 @@ function __MGSAAirBreak__.loop()
     setCharCoordinates(PLAYER_PED, newX, newY, MGSA_AIRBREAK_DATA.start_z)
 end
 
-return __MGSAAirBreak__
+return {
+    load = __load,
+    loop = __loop,
+    toggle = __toggle,
+    getKeyCombination = __getKeyCombination
+}

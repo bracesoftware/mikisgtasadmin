@@ -1,4 +1,3 @@
-local __MGSAutoBikeSprint__ = {}
 
 local MIKIGTASADMIN_CANSPRINT = true
 local MIKIGTASADMIN_CANSPRINT_OLD = true
@@ -26,7 +25,7 @@ local function isInVehicle()
     return vehPtr ~= 0
 end
 
-function __MGSAutoBikeSprint__.toggle()
+local function __toggle()
     MGSARender.loading(2)
     MGSA_BIKE_TWEAKS = not MGSA_BIKE_TWEAKS
     sendWarningMessage("Bike Tweaks modul je izmijenjen!")
@@ -55,7 +54,7 @@ function __MGSAutoBikeSprint__.toggle()
     )
 end
 
-function __MGSAutoBikeSprint__.load()
+local function __load()
     MGSA_LOADED_MODULE({
         name = "Bike Tweaks",
         desc = "Omogucava razne hackove vezane za biciklo."
@@ -67,7 +66,7 @@ end
 local nextPressTime = 0
 local isHoldingSprint = false
 
-function __MGSAutoBikeSprint__.loop()
+local function __loop()
     if not MGSA_BIKE_TWEAKS then return end
     MIKIGTASADMIN_CANSPRINT = (
         not MGSA_API.isSampChatOpened()
@@ -122,7 +121,6 @@ function __MGSAutoBikeSprint__.loop()
             end
         end
     end
-    
     if isHoldingSprint then
         setGameKeyState(16, 0)
         isHoldingSprint = false
@@ -131,7 +129,7 @@ end
 
 local MGSA_CHARGE = 0
 
-function __MGSAutoBikeSprint__.bikeJump()
+local function __bikeJump()
     if not MGSA_BIKE_TWEAKS then return end
     if not MIKIGTASADMIN_CANSPRINT then return end
     local model = getVehicleModel()
@@ -159,4 +157,9 @@ function __MGSAutoBikeSprint__.bikeJump()
     end
 end
 
-return __MGSAutoBikeSprint__
+return {
+    toggle = __toggle,
+    bikeJump = __bikeJump,
+    loop = __loop,
+    load = __load
+}

@@ -1,27 +1,27 @@
 
-local __MGSASkin__ = {}
-
-function __MGSASkin__.set(param)
+function __294387(param)
     local skin = tonumber(param)
 
     if not skin or skin < 0 or skin > 311 or skin % 1 ~= 0 then
-        sendWarningMessage("Koristi: setskin [0-311]", -1)
+        sendWarningMessage("Koristi: setskin [0-311]")
         return
     end
 
     if isCharInAnyCar(PLAYER_PED) then
-        sendErrorMessage("Izadji iz vozila prije promjene skina!", -1)
+        sendErrorMessage("Izadji iz vozila prije promjene skina!")
         return
     end
 
     if isCharDead(PLAYER_PED) then
-        sendErrorMessage("Ne mozes mijenjati skin dok si mrtav!", -1)
+        sendErrorMessage("Ne mozes mijenjati skin dok si mrtav!")
         return
     end
 
     setPlayerModel(PLAYER_HANDLE, skin)
 
-    sendSuccessMessage("Postavljen skin ID: " .. skin, -1)
+    sendSuccessMessage("Postavljen skin ID: " .. skin)
 end
 
-return __MGSASkin__
+return {
+    set = __294387
+}

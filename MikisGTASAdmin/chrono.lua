@@ -1,15 +1,14 @@
-local __MGSAChrono__ = {}
-__MGSAChrono__.timers = {}
-__MGSAChrono__.nextId = 1
+local timers = {}
+local nextId = 1
 
-function __MGSAChrono__.task(delay, callback, repeating)
+local function __task(delay, callback, repeating)
     assert(type(delay) == "number" and delay >= 0, "NE VALJANI BROJ!! -> "..tostring(delay))
     assert(type(callback) == "function", "NIJE FUNKCIJA")
 
-    local id = __MGSAChrono__.nextId
-    __MGSAChrono__.nextId = __MGSAChrono__.nextId + 1
+    local id = nextId
+    nextId = nextId + 1
 
-    __MGSAChrono__.timers[id] = {
+    timers[id] = {
         id = id,
         delay = delay,
         callback = callback,
@@ -20,22 +19,22 @@ function __MGSAChrono__.task(delay, callback, repeating)
     return id
 end
 
-function __MGSAChrono__.kill(id)
-    __MGSAChrono__.timers[id] = nil
+local function __kill(id)
+    timers[id] = nil
 end
 
-function __MGSAChrono__.__PROC()
+local function __proc()
     local now = os.clock()
 
     local dueIds = {}
-    for id, T__ in pairs(__MGSAChrono__.timers) do
+    for id, T__ in pairs(timers) do
         if now >= T__.nextRun then
             dueIds[#dueIds + 1] = id
         end
     end
 
     for _, id in ipairs(dueIds) do
-        local T__ = __MGSAChrono__.timers[id]
+        local T__ = timers[id]
         if T__ then
             if T__.repeating then
                 T__.nextRun = T__.nextRun + T__.delay
@@ -43,18 +42,22 @@ function __MGSAChrono__.__PROC()
                     T__.nextRun = now + T__.delay
                 end
             else
-                __MGSAChrono__.timers[id] = nil
+                timers[id] = nil
             end
 
             local ok, err = pcall(T__.callback, id)
             if not ok then
                 print("[MGSA] Pukao task ".. id.." -> "..err)
                 if T__.repeating then
-                    __MGSAChrono__.timers[id] = nil
+                    timers[id] = nil
                 end
             end
         end
     end
 end
 
-return __MGSAChrono__
+return {
+    task = __task,
+    kill = __kill,
+    proc = __proc
+}

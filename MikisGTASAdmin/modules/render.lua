@@ -72,9 +72,7 @@ MGSA_FONT_SMALL = renderCreateFont("Arial", 8, 5)
 
 MGSA_FONTS_FAILED = (not MGSA_FONT) or (not MGSA_FONT_BOLD) or (not MGSA_FONT_SMALL)
 
-local __MGSARender__ = {}
-
-function __MGSARender__.setColorOpacity(color, intensity)
+local function __setColorOpacity(color, intensity)
     if intensity < 0 then intensity = 0 end
     if intensity > 100 then intensity = 100 end
     intensity = math.max(0, math.min(100, intensity))
@@ -83,8 +81,9 @@ function __MGSARender__.setColorOpacity(color, intensity)
 end
 
 ---------------------------------
-
-function __MGSARender__.drawBitmap(bitmap, x, y, color, boxSize)
+local band = MGSA_BIT.band
+local lshift = MGSA_BIT.lshift
+local function __drawBitmap(bitmap, x, y, color, boxSize)
     boxSize = boxSize or 1
 
     for row = 1, #bitmap do
@@ -92,14 +91,14 @@ function __MGSARender__.drawBitmap(bitmap, x, y, color, boxSize)
         local col = 0
 
         while col < 8 do
-            if MGSA_BIT.band(bits, MGSA_BIT.lshift(1, 7 - col)) == 0 then
+            if band(bits, lshift(1, 7 - col)) == 0 then
                 col = col + 1
             else
                 local start = col
 
                 repeat
                     col = col + 1
-                until col >= 8 or MGSA_BIT.band(bits, MGSA_BIT.lshift(1, 7 - col)) == 0
+                until col >= 8 or band(bits, lshift(1, 7 - col)) == 0
 
                 renderDrawBox(
                     x + start * boxSize,
@@ -113,13 +112,13 @@ function __MGSARender__.drawBitmap(bitmap, x, y, color, boxSize)
     end
 end
 
-function __MGSARender__.drawBitmapCentered(bm, x,y,col,size)
+local function __drawBitmapCentered(bm, x,y,col,size)
     x = x - 4 * size
     y = y - (#bm / 2) * size
-    __MGSARender__.drawBitmap(bm,x,y,col,size)
+    __drawBitmap(bm,x,y,col,size)
 end
 
-function __MGSARender__.drawCircleWithThickness(x, y, radius, color, segments, thickness)
+local function __drawCircleWithThickness(x, y, radius, color, segments, thickness)
     segments = segments or 48
 
     for i = 0, segments - 1 do
@@ -136,11 +135,11 @@ function __MGSARender__.drawCircleWithThickness(x, y, radius, color, segments, t
     end
 end
 
-function __MGSARender__.drawCircle(x,y,r,c,s)
-    __MGSARender__.drawCircleWithThickness(x,y,r,c,s,1.5)
+local function __drawCircle(x,y,r,c,s)
+    __drawCircleWithThickness(x,y,r,c,s,1.5)
 end
 
-function __MGSARender__.drawCirclePartWithThickness(x, y, radius, color, segments, thickness, max_angle, angle)
+local function __drawCirclePartWithThickness(x, y, radius, color, segments, thickness, max_angle, angle)
     segments = segments or 48
     local maxa = math.rad(max_angle)
     local angular_offset = math.rad(angle)
@@ -165,7 +164,7 @@ end
 MGSA_RENDER_ALIGNMENT_LEFT = 0
 MGSA_RENDER_ALIGNMENT_CENTER = 1
 
-function __MGSARender__.renderCenteredText(font, text, x, y, color)
+local function __renderCenteredText(font, text, x, y, color)
     local width = renderGetFontDrawTextLength(font, text)
     renderFontDrawText(
         font,
@@ -176,7 +175,7 @@ function __MGSARender__.renderCenteredText(font, text, x, y, color)
     )
 end
 
-function __MGSARender__.renderBar(font, value, maxValue, cx, cy, width, height, fillColor, backgroundColor, textColor,extraText)
+local function __renderBar(font, value, maxValue, cx, cy, width, height, fillColor, backgroundColor, textColor,extraText)
     local ratio = math.min(math.max(value / maxValue, 0), 1)
     local startX = cx - (width / 2) 
     local startY = cy - (height / 2)
@@ -198,36 +197,36 @@ function __MGSARender__.renderBar(font, value, maxValue, cx, cy, width, height, 
 
     local percentText = string.format("%.0f"..extraText, ratio * 100)
     local fontHeight = renderGetFontDrawHeight(font)
-    __MGSARender__.renderCenteredText(font, percentText, cx, cy - (fontHeight / 2), textColor)
+    __renderCenteredText(font, percentText, cx, cy - (fontHeight / 2), textColor)
 end
 
 local MGSA_BAR_HEIGHT_MULTIPLIER = 0.5
 local MGSA_BAR_WIDTH_MULTIPLIER = 6
 
-function __MGSARender__.renderHealthBar(font, hp, x, y)
+local function __renderHealthBar(font, hp, x, y)
     local h = renderGetFontDrawHeight(font)
 
-    __MGSARender__.renderBar(
+    __renderBar(
         font, hp, 100.0,
         x, y + (h / 2), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
         TAMNO_CRVENA, VENA, BIJELA,""
     )
 end
 
-function __MGSARender__.renderArmorBar(font, armor, x, y)
+local function __renderArmorBar(font, armor, x, y)
     local h = renderGetFontDrawHeight(font)
 
-    __MGSARender__.renderBar(
+    __renderBar(
         font, armor, 100.0,
         x, y + (h / 2), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
         BIJELA, SIVA, SVIJETLO_SIVA,""
     )
 end
 
-function __MGSARender__.renderVehicleHealthBar(font, hp, x, y)
+local function __renderVehicleHealthBar(font, hp, x, y)
     local h = renderGetFontDrawHeight(font)
 
-    __MGSARender__.renderBar(
+    __renderBar(
         font, hp, 1000.0,
         x, y + (h / 2), h * MGSA_BAR_WIDTH_MULTIPLIER, h * MGSA_BAR_HEIGHT_MULTIPLIER,
         BEAUTIFUL_PURPLE, EGGPLANT_PURPLE, BIJELA,""
@@ -245,7 +244,7 @@ end
 
 -------------------------------------
 
-function __MGSARender__.renderComplexLabel(font, x, y, parts, alignment)
+local function __renderComplexLabel(font, x, y, parts, alignment)
     local SUS_THING = renderGetFontDrawTextLength(font, MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB)
     local totalWidth = 0
 
@@ -270,13 +269,13 @@ function __MGSARender__.renderComplexLabel(font, x, y, parts, alignment)
 
     for _, part in ipairs(parts) do
         if part.hbar ~= nil then
-            __MGSARender__.renderHealthBar(font, tonumber(part.hbar) or 0, currentX + (SUS_THING / 2), y)
+            __renderHealthBar(font, tonumber(part.hbar) or 0, currentX + (SUS_THING / 2), y)
             currentX = currentX + SUS_THING
         elseif part.abar ~= nil then
-            __MGSARender__.renderArmorBar(font, tonumber(part.abar) or 0, currentX + (SUS_THING / 2), y)
+            __renderArmorBar(font, tonumber(part.abar) or 0, currentX + (SUS_THING / 2), y)
             currentX = currentX + SUS_THING
         elseif part.vbar ~= nil then
-            __MGSARender__.renderVehicleHealthBar(font, tonumber(part.vbar) or 0, currentX + (SUS_THING / 2), y)
+            __renderVehicleHealthBar(font, tonumber(part.vbar) or 0, currentX + (SUS_THING / 2), y)
             currentX = currentX + SUS_THING
         else
             renderFontDrawText(font, part.text, currentX, y, part.color)
@@ -285,7 +284,7 @@ function __MGSARender__.renderComplexLabel(font, x, y, parts, alignment)
     end
 end
 
-function __MGSARender__.load()
+local function __load()
     MGSA_LOADED_MODULE({
         name = "RenderUtils",
         desc = "Interni modul koji kompletnom sistemu pruza mogucnost efikasnog\n prikazivanja teksta i drugih vizuelnih elemenata."
@@ -405,16 +404,16 @@ local function FADE_IN_(duration, handle)
     )
 end
 
-function __MGSARender__.loading(time)
+local function __loading(time)
     FADE_IN_(time, LOADING_SCREEN_INFO)
 end
 
-function __MGSARender__.loadingbar(time)
+local function __loadingbar(time)
     FADE_IN_(time, LOADING_BAR_INFO)
 end
 
 ------------------------------------------------------------loop
-function __MGSARender__.loop()
+local function __loop()
     --oscillating loading bar
     if LOADING_BAR_INFO.render then
         if (
@@ -442,24 +441,24 @@ function __MGSARender__.loop()
         renderDrawBoxWithBorder(
             x, y,
             LOADING_BAR_INFO.dim.width, LOADING_BAR_INFO.dim.height,
-            __MGSARender__.setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_BAR_INFO.opacity - 25),
+            __setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_BAR_INFO.opacity - 25),
             1.5,
-            __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity - 10)
+            __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity - 10)
         )
 
         local cx = screenW / 2 + LOADING_BAR_INFO.pos.x
         local cy = screenH / 2 + LOADING_BAR_INFO.pos.y
 
-        __MGSARender__.renderCenteredText(
+        __renderCenteredText(
             MGSA_FONT,
             "Ucitavanje, molimo pricekajte...",
-            cx,cy - 20,__MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
+            cx,cy - 20,__setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
         )
 
-        __MGSARender__.renderCenteredText(
+        __renderCenteredText(
             MGSA_FONT,
             "Nemojte gasiti program!",cx,cy - 8,
-            __MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
+            __setColorOpacity(WINDOW_TEXT_COL, LOADING_BAR_INFO.opacity)
         )
 
         local bcy = cy + 18
@@ -468,7 +467,7 @@ function __MGSARender__.loop()
         renderDrawLine(
             start_x, bcy,
             stop_x, bcy,
-            3, __MGSARender__.setColorOpacity(WINDOW_BACKGROUND_COL_DARKER, LOADING_BAR_INFO.opacity)
+            3, __setColorOpacity(WINDOW_BACKGROUND_COL_DARKER, LOADING_BAR_INFO.opacity)
         )
 
         if (
@@ -490,13 +489,13 @@ function __MGSARender__.loop()
         renderDrawLine(
             LOADING_BAR_INFO.bar_info.start_x, bcy,
             stop_x2, bcy, 3,
-            __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity)
+            __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity)
         )
         if remaining > 0 then
             renderDrawLine(
                 start_x, bcy,
                 start_x + remaining, bcy, 3,
-                __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity)
+                __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity)
             )
         end
     end
@@ -531,25 +530,42 @@ function __MGSARender__.loop()
         renderDrawBoxWithBorder(
             x, y,
             LOADING_SCREEN_INFO.dim.width, LOADING_SCREEN_INFO.dim.height,
-            __MGSARender__.setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_SCREEN_INFO.opacity - 25),
+            __setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_SCREEN_INFO.opacity - 25),
             1.5,
-            __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity - 10)
+            __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity - 10)
         )
 
         local cx = screenW / 2 + LOADING_SCREEN_INFO.pos.x
         local cy = screenH / 2 + LOADING_SCREEN_INFO.pos.y
 
-        __MGSARender__.renderCenteredText(
+        __renderCenteredText(
             MGSA_FONT,
             "Ucitavanje, molimo pricekajte...",
-            cx,cy + 16,__MGSARender__.setColorOpacity(WINDOW_TEXT_COL, LOADING_SCREEN_INFO.opacity)
+            cx,cy + 16,__setColorOpacity(WINDOW_TEXT_COL, LOADING_SCREEN_INFO.opacity)
         )
 
-        __MGSARender__.drawCirclePartWithThickness(
-            cx,cy - 16,20, __MGSARender__.setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity),
+        __drawCirclePartWithThickness(
+            cx,cy - 16,20, __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity),
             32,4.0,LOADING_SCREEN_INFO.arc.len,LOADING_SCREEN_INFO.angle
         )
     end
 end
 
-return __MGSARender__
+return {
+    setColorOpacity = __setColorOpacity,
+    renderCenteredText = __renderCenteredText,
+    drawCirclePartWithThickness = __drawCirclePartWithThickness,
+    loop = __loop,
+    loadingbar = __loadingbar,
+    loading = __loading,
+    drawBitmap = __drawBitmap,
+    drawBitmapCentered = __drawBitmapCentered,
+    drawCircleWithThickness = __drawCircleWithThickness,
+    renderBar = __renderBar,
+    renderHealthBar = __renderHealthBar,
+    renderVehicleHealthBar = __renderVehicleHealthBar,
+    renderArmorBar = __renderArmorBar,
+    renderComplexLabel = __renderComplexLabel,
+    load = __load,
+    drawCircle = __drawCircle,
+}

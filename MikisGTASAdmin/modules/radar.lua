@@ -1,6 +1,5 @@
-local __MGSAMiniRadar__ = {}
 
-function __MGSAMiniRadar__.toggle()
+local function __toggle()
     MGSARender.loading(2)
     MGSA_MINIRADAR = not MGSA_MINIRADAR
     if MGSA_MINIRADAR then
@@ -108,7 +107,7 @@ local function drawPlayerId(id, sx, sy, col)
     renderFontDrawText(MGSA_FONT_SMALL, tostring(id), math.floor(sx + 6), math.floor(sy - 6), col)
 end
 
-function __MGSAMiniRadar__.load()
+local function __load()
     MGSA_LOADED_MODULE({
         name = "MiniRadar",
         desc = "Jednostavan sistem radara koji otkriva poziciju okolnih igraca!"
@@ -219,9 +218,13 @@ local function drawRadar()
     renderDrawBox(cx - half, cy - half, radar.dotSize, radar.dotSize, MGSA_STICKMAN_COLOR)
 end
 
-function __MGSAMiniRadar__.loop()
+local function __loop()
     if not MGSA_MINIRADAR then return end
     drawRadar()
 end
 
-return __MGSAMiniRadar__
+return {
+    toggle = __toggle,
+    loop = __loop,
+    load = __load
+}

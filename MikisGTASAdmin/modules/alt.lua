@@ -1,11 +1,10 @@
-local __MGSAAltChat__ = {}
 
 local MAX_LINES = 10
 local MESSAGE_HISTORY = {}
 local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
-function __MGSAAltChat__.load()
+local function __load()
     if MGSA_FONTS_FAILED then
         return
     end
@@ -40,13 +39,13 @@ local function send____(format)
     })
 end
 
-function __MGSAAltChat__.send(format)
+local function __send(format)
     send____(format)
 end
 
 MGSA_ALT_CHAT_CLEAR = 0
 
-function __MGSAAltChat__.loop()
+local function __loop()
     if not loaded then return end
     if not MGSA_ALT_CHAT then return end
     local font = MGSA_FONT_SMALL
@@ -72,7 +71,7 @@ MGSA_CHRONO.task(
     end, true
 )
 
-function __MGSAAltChat__.toggle()
+local function __toggle()
     MGSA_ALT_CHAT = not MGSA_ALT_CHAT
     if MGSA_ALT_CHAT then
         sendSuccessMessage("Uspjesno se ukljucili alt chat.")
@@ -81,7 +80,7 @@ function __MGSAAltChat__.toggle()
     sendWarningMessage("Uspjesno ste ugasili alt chat!")
 end
 
-function __MGSAAltChat__.update()
+local function __update()
     for i = #MESSAGE_HISTORY, 1, -1 do
         --print("MESSAGE_HISTORY["..tostring(i).."].time -> "..tostring(MESSAGE_HISTORY[i].time))
         if MESSAGE_HISTORY[i].time <= 0 then
@@ -90,4 +89,10 @@ function __MGSAAltChat__.update()
     end
 end
 
-return __MGSAAltChat__
+return {
+    load = __load,
+    loop = __loop,
+    update = __update,
+    toggle = __toggle,
+    send = __send
+}

@@ -7,6 +7,21 @@ local nullll = MGSA_FFI.NULL
 local castt = MGSA_FFI.cast
 ----------------------------------------------------------
 
+local function __sampStringToLuaString(s)
+    if s == nil then return "" end
+
+    local ptr
+
+    if s.allocated < 16 then
+        ptr = s.str
+    else
+        ptr = s.pstr
+    end
+
+    if ptr == nil then return "" end
+    return str(ptr, tonumber(s.length))
+end
+
 local function MGSA_IsValidPointer(pointer)
     return pointer ~= nil and pointer ~= nullll
 end
@@ -383,6 +398,10 @@ local function __sampGetLocalPlayerNickname()
     local playerPool = netGame:GetPlayerPool()
     if not MGSA_IsValidPointer(playerPool) then
         return ""
+    end
+
+    if(MGSA_SAMP_API.GetSAMPVersion() == 0) then
+        return __sampStringToLuaString(playerPool.m_localInfo.m_szName)
     end
 
     local namePointer = playerPool:GetLocalPlayerName()
@@ -1331,6 +1350,9 @@ local function __sampGetLocalPlayerId()
         return -1
     end
 
+    if(MGSA_SAMP_API.GetSAMPVersion() ~= 3) then
+        return tonumber(playerPool.m_localInfo.m_nId)
+    end
     return tonumber(playerPool.m_nLocalPlayerId)
 end
 
@@ -1657,5 +1679,6 @@ return {
     sampGetLocalPlayerScore = __sampGetLocalPlayerScore,
     gtasaIsGameMinimized = __gtasaIsGameMinimized,
     gtasaGetFPS = __gtasaGetFPS,
-    sampGetLocalPlayerId = __sampGetLocalPlayerId
+    sampGetLocalPlayerId = __sampGetLocalPlayerId,
+    sampStringToLuaString = __sampStringToLuaString
 }

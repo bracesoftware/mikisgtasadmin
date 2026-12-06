@@ -217,7 +217,9 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         if file then
             file:write("return '"..VERSION_ON_SERVER.."'")
             file:close()
+            MGSA_SAMPMSG("Uspjesno zapisana informacija o verziji: "..VERSION_ON_SERVER)
         end
     end
+    MGSA_SAMPMSG("Ukoliko primecujete probleme, ponovno pokrenite GTA-SAMP!")
     return true
 end

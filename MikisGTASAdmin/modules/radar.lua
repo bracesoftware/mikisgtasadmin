@@ -250,8 +250,8 @@ local function drawRadar()
         MGSA_FONT, tx,ty + yoff * 6,
         {
             {
-                text = string.format(MGSA_TAB..MGSA_TAB.."CAngle: %.3f", MGSA_LOCAL_PLAYER_DATA.pos.cangle),
-                color = CVEKLA_BAJO
+                text = string.format(MGSA_TAB..MGSA_TAB.."CAngle: %.3f", math.rad(MGSA_LOCAL_PLAYER_DATA.pos.cangle)),
+                color = NARANDZASTA
             }
         },
         MGSA_RENDER_ALIGNMENT_LEFT

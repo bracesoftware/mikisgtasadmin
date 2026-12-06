@@ -178,7 +178,7 @@ local function MGSA_DRAWLINE_POINTS(point1, point2, thickness, col)
     )
 end
 
-local function MGSA_RENDER_STICKMAN(ped, color)
+local function __MGSA_RENDER_STICKMAN(ped, color)
     local BONE_HEAD          = 8
     local BONE_NECK          = 5
     local BONE_SPINE         = 3
@@ -223,7 +223,7 @@ local function MGSA_RENDER_STICKMAN(ped, color)
 
     MGSARender.drawCircleWithThickness(
         headinfo.firstpos.x, headinfo.firstpos.y - headinfo.distance * 2,
-        dis / 4, MGSA_STICKMAN_COLOR, 32, 4.0
+        dis / 4, MGSA_STICKMAN_COLOR, 16, 4.0
     )
 
     if isCharInAnyCar(ped) then
@@ -246,6 +246,108 @@ local function MGSA_RENDER_STICKMAN(ped, color)
     MGSA_DRAWLINE_POINTS(TOP_LEFT, TOP_RIGHT, 1.0, col)
     MGSA_DRAWLINE_POINTS(TOP_LEFT, BOTTOM_LEFT, 1.0, col)
     MGSA_DRAWLINE_POINTS(TOP_RIGHT, BOTTOM_RIGHT, 1.0, col)
+end
+
+local function MGSA_RENDER_STICKMAN(ped, color)
+    local mad = MGSA_MOONADDITIONS
+    if not mad or not doesCharExist(ped) then
+        return
+    end
+
+    local boneCache = {}
+    local function getBone2D(boneId)
+        local cached = boneCache[boneId]
+        if cached ~= nil then
+            return cached or nil
+        end
+
+        local b = mad.get_char_bone(ped, boneId)
+        if not b or not b.matrix or not b.matrix.pos then
+            boneCache[boneId] = false
+            return nil
+        end
+
+        local x, y, z = b.matrix.pos:get()
+        local sx, sy = convert3DCoordsToScreen(x, y, z)
+        if not sx or not sy then
+            boneCache[boneId] = false
+            return nil
+        end
+
+        local pt = { sx, sy }
+        boneCache[boneId] = pt
+        return pt
+    end
+
+    local segments = {
+        { 8, 5 },
+        { 5, 3 },
+        { 3, 0 },
+        { 32, 22 },
+        { 22, 23 },
+        { 23, 24 },
+        { 32, 33 },
+        { 33, 34 },
+        { 0, 51 },
+        { 51, 52 },
+        { 52, 53 },
+        { 0, 41 },
+        { 41, 42 },
+        { 42, 43 }
+    }
+
+    local lineCol = color or MGSA_STICKMAN_COLOR
+    for i = 1, #segments do
+        local seg = segments[i]
+        local p1 = getBone2D(seg[1])
+        local p2 = getBone2D(seg[2])
+        if p1 and p2 then
+            renderDrawLine(p1[1], p1[2], p2[1], p2[2], 4.0, lineCol)
+        end
+    end
+
+    local head = getBone2D(8)
+    local neck = getBone2D(5)
+    local spine = getBone2D(3)
+    if not neck or not spine or not head then
+        print("KRITICNO!!")
+        return
+    end
+
+    local ndx = neck[1] - spine[1]
+    local ndy = neck[2] - spine[2]
+    local dis = math.sqrt(ndx * ndx + ndy * ndy)
+
+    local hdx = head[1] - neck[1]
+    local hdy = head[2] - neck[2]
+    local headDist = math.sqrt(hdx * hdx + hdy * hdy)
+
+    MGSARender.drawCircleWithThickness(
+        head[1], head[2] - headDist * 2,
+        dis / 4, MGSA_STICKMAN_COLOR, 10, 4.0
+    )
+
+    if isCharInAnyCar(ped) then
+        return
+    end
+
+    local x, y, z = getCharCoordinates(ped)
+    local sx, sy = convert3DCoordsToScreen(x, y, z)
+    if not dis or not sx or not sy then
+        return
+    end
+
+    local col = NICE_PURPLE
+    local twoDis = 2 * dis
+    local left = sx - dis
+    local right = sx + dis
+    local top = sy - twoDis
+    local bottom = sy + twoDis
+
+    renderDrawLine(left, bottom, right, bottom, 1.0, col)
+    renderDrawLine(left, top, right, top, 1.0, col)
+    renderDrawLine(left, top, left, bottom, 1.0, col)
+    renderDrawLine(right, top, right, bottom, 1.0, col)
 end
 
 
@@ -309,115 +411,112 @@ local function __load()
 end
 
 local function MGSA_RENDER_ONE(id)
-    if MGSA_API.sampIsPlayerConnected(id) then
-        local result, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
-        if result and doesCharExist(ped) then
-            local x, y, z = getCharCoordinates(ped)
-            local sx, sy = convert3DCoordsToScreen(x, y, z)
-            if sx and sy then
-                local sw, sh = getScreenResolution()
-                if isCharOnScreen(ped) then
-                    local distance = getDistanceBetweenCoords3d(
-                        MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, MGSA_LOCAL_PLAYER_DATA.pos.z,
-                        x, y, z
-                    )
+    local result, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
+    if result and doesCharExist(ped) then
+        local x, y, z = getCharCoordinates(ped)
+        local sx, sy = convert3DCoordsToScreen(x, y, z)
+        if sx and sy then
+            if isCharOnScreen(ped) then
+                local distance = getDistanceBetweenCoords3d(
+                    MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, MGSA_LOCAL_PLAYER_DATA.pos.z,
+                    x, y, z
+                )
 
-                    local score = MGSA_API.sampGetPlayerScoreFromPool(id)
-                    local ping = MGSA_API.sampGetPlayerPingFromPool(id)
-                    local nickname = MGSA_API.sampGetPlayerNicknameFromPool(id)
-                    local hp, armor = MGSA_GET_PLAYER_HEALTH_ARMOR(id)
-                    local speed = MGSA_GET_SPEED(ped)
-                    local vhandle, vehid, vehname = MGSA_GET_VEHICLE_INFO(ped)
-                    local wid,weapon = MGSA_API.sampGetPlayerWeaponInfoFromPool(id)
-                    --local ammo = MGSA_GET_WEAPON_AMMO(id)
-                    local skin = MGSA_API.sampGetPlayerSkinModelFromPool(id)
-                    local col = MGSA_API.sampGetPlayerColorFromPool(id)
-                    local afk = MGSA_API.sampIsPlayerPossiblyAwayFromPool(id)
-                    --------------------------------------
-                    local font = MGSA_FONT
-                    local linesize = 15
-                    if distance > 150 or (not distance) then
-                        font = MGSA_FONT_SMALL
-                        linesize = 12
-                    end
-                    --------------------------------------
-                    MGSA_RENDER_STICKMAN(ped, MGSA_STICKMAN_COLOR)
-                    sy = sy - linesize * 3
+                local score = MGSA_API.sampGetPlayerScoreFromPool(id)
+                local ping = MGSA_API.sampGetPlayerPingFromPool(id)
+                local nickname = MGSA_API.sampGetPlayerNicknameFromPool(id)
+                local hp, armor = MGSA_GET_PLAYER_HEALTH_ARMOR(id)
+                local speed = MGSA_GET_SPEED(ped)
+                local vhandle, vehid, vehname = MGSA_GET_VEHICLE_INFO(ped)
+                local wid,weapon = MGSA_API.sampGetPlayerWeaponInfoFromPool(id)
+                --local ammo = MGSA_GET_WEAPON_AMMO(id)
+                local skin = MGSA_API.sampGetPlayerSkinModelFromPool(id)
+                local col = MGSA_API.sampGetPlayerColorFromPool(id)
+                local afk = MGSA_API.sampIsPlayerPossiblyAwayFromPool(id)
+                --------------------------------------
+                local font = MGSA_FONT
+                local linesize = 15
+                if distance > 150 or (not distance) then
+                    font = MGSA_FONT_SMALL
+                    linesize = 12
+                end
+                --------------------------------------
+                MGSA_RENDER_STICKMAN(ped, MGSA_STICKMAN_COLOR)
+                sy = sy - linesize * 3
 
-                    if isCharInAnyCar(ped) then
-                        MGSA_PLAYER_VEH_MAP[vhandle] = MGSA_PLAYER_VEH_MAP[vhandle] or {}
-                        table.insert(MGSA_PLAYER_VEH_MAP[vhandle], id)
-                        return
-                    end
+                if isCharInAnyCar(ped) then
+                    MGSA_PLAYER_VEH_MAP[vhandle] = MGSA_PLAYER_VEH_MAP[vhandle] or {}
+                    table.insert(MGSA_PLAYER_VEH_MAP[vhandle], id)
+                    return
+                end
 
-                    MGSA_COMPLEX_LABEL_RENDER(
-                        font, sx, sy,
+                MGSA_COMPLEX_LABEL_RENDER(
+                    font, sx, sy,
+                    {
                         {
-                            {
-                                text = string.format("%d ms"..MGSA_TAB, ping),
-                                color = MGSA_GET_PING_COLOR(ping)
-                            },
-                            {
-                                text = string.format("(%d) %s ", id, nickname),
-                                color = col
-                            },
-                            {
-                                text = string.format("[%.0f m | %.0f km/h]", distance, speed * 3),
-                                color = MASLINASTA
-                            }
-                        }
-                    )
-                    MGSARender.renderHealthBar(font, hp, sx, sy + linesize)
-                    MGSARender.renderArmorBar(font, armor, sx, sy + 2 * linesize)
-                    if afk then
-                        MGSARender.renderCenteredText(
-                            font, "Moguc AFK!", sx, sy + linesize * 3, SIVA
-                        )
-                    end
-                    MGSA_COMPLEX_LABEL_RENDER(
-                        font, sx, sy + linesize * 4,
+                            text = string.format("%d ms"..MGSA_TAB, ping),
+                            color = MGSA_GET_PING_COLOR(ping)
+                        },
                         {
-                            {
-                                text = "Vozilo: ",
-                                color = ZUTA
-                            },
-                            {
-                                text = "(-1) Pjeske"..MGSA_TAB,--string.format("(%d) %s"..MGSA_TAB, vehid, vehname),
-                                color = LIGHT_GRAY
-                            },
-                            {
-                                text = "Level: ",
-                                color = BLUE_AS_SEA
-                            },
-                            {
-                                text = string.format("%d", score),
-                                color = SVIJETLO_SIVA
-                            }
-                        }
-                    )
-
-                    MGSA_COMPLEX_LABEL_RENDER(
-                        font, sx, sy + linesize * 5,
+                            text = string.format("(%d) %s ", id, nickname),
+                            color = col
+                        },
                         {
-                            {
-                                text = "Skin: ",
-                                color = ORANGE
-                            },
-                            {
-                                text = string.format("%d"..MGSA_TAB, skin),
-                                color = LIGHT_GRAY
-                            },
-                            {
-                                text = "Oruzje: ",
-                                color = GOLD
-                            },
-                            {
-                                text = string.format("(%d) %s",wid, weapon),
-                                color = LIGHT_GRAY
-                            }
+                            text = string.format("[%.0f m | %.0f km/h]", distance, speed * 3),
+                            color = MASLINASTA
                         }
+                    }
+                )
+                MGSARender.renderHealthBar(font, hp, sx, sy + linesize)
+                MGSARender.renderArmorBar(font, armor, sx, sy + 2 * linesize)
+                if afk then
+                    MGSARender.renderCenteredText(
+                        font, "Moguc AFK!", sx, sy + linesize * 3, SIVA
                     )
                 end
+                MGSA_COMPLEX_LABEL_RENDER(
+                    font, sx, sy + linesize * 4,
+                    {
+                        {
+                            text = "Vozilo: ",
+                            color = ZUTA
+                        },
+                        {
+                            text = "(-1) Pjeske"..MGSA_TAB,--string.format("(%d) %s"..MGSA_TAB, vehid, vehname),
+                            color = LIGHT_GRAY
+                        },
+                        {
+                            text = "Level: ",
+                            color = BLUE_AS_SEA
+                        },
+                        {
+                            text = string.format("%d", score),
+                            color = SVIJETLO_SIVA
+                        }
+                    }
+                )
+
+                MGSA_COMPLEX_LABEL_RENDER(
+                    font, sx, sy + linesize * 5,
+                    {
+                        {
+                            text = "Skin: ",
+                            color = ORANGE
+                        },
+                        {
+                            text = string.format("%d"..MGSA_TAB, skin),
+                            color = LIGHT_GRAY
+                        },
+                        {
+                            text = "Oruzje: ",
+                            color = GOLD
+                        },
+                        {
+                            text = string.format("(%d) %s",wid, weapon),
+                            color = LIGHT_GRAY
+                        }
+                    }
+                )
             end
         end
     end

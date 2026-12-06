@@ -84,6 +84,13 @@ local function __setColorOpacity(color, intensity)
     return (alpha * 0x1000000) + (color % 0x1000000)
 end
 
+local function __getRenderCoefficient(fps)
+    if fps <= 0 then return 1 end
+    local res = 167 / fps
+    if res <= 0 then return 1 end
+    return res
+end
+
 ---------------------------------
 local band = MGSA_BIT.band
 local lshift = MGSA_BIT.lshift
@@ -247,9 +254,16 @@ function MGSA_GET_PING_COLOR(ping)
 end
 
 -------------------------------------
-
+local __PADDINGTEST__ = MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB
+local CACHED_FONT_PADDINGS = {}
+local function getFontPadding(font)
+    if CACHED_FONT_PADDINGS[font] == nil then
+        CACHED_FONT_PADDINGS[font] = renderGetFontDrawTextLength(font, __PADDINGTEST__)
+    end
+    return CACHED_FONT_PADDINGS[font]
+end
 local function __renderComplexLabel(font, x, y, parts, alignment)
-    local SUS_THING = renderGetFontDrawTextLength(font, MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB)
+    local padding = getFontPadding(font)
     local totalWidth = 0
 
     for _, part in ipairs(parts) do
@@ -258,7 +272,7 @@ local function __renderComplexLabel(font, x, y, parts, alignment)
             part.hbar ~= nil or
             part.vbar ~= nil
         ) then
-            totalWidth = totalWidth + SUS_THING
+            totalWidth = totalWidth + padding
         else
             totalWidth = totalWidth + renderGetFontDrawTextLength(font, part.text)
         end
@@ -273,14 +287,14 @@ local function __renderComplexLabel(font, x, y, parts, alignment)
 
     for _, part in ipairs(parts) do
         if part.hbar ~= nil then
-            __renderHealthBar(font, tonumber(part.hbar) or 0, currentX + (SUS_THING * 0.5), y)
-            currentX = currentX + SUS_THING
+            __renderHealthBar(font, tonumber(part.hbar) or 0, currentX + (padding * 0.5), y)
+            currentX = currentX + padding
         elseif part.abar ~= nil then
-            __renderArmorBar(font, tonumber(part.abar) or 0, currentX + (SUS_THING * 0.5), y)
-            currentX = currentX + SUS_THING
+            __renderArmorBar(font, tonumber(part.abar) or 0, currentX + (padding * 0.5), y)
+            currentX = currentX + padding
         elseif part.vbar ~= nil then
-            __renderVehicleHealthBar(font, tonumber(part.vbar) or 0, currentX + (SUS_THING * 0.5), y)
-            currentX = currentX + SUS_THING
+            __renderVehicleHealthBar(font, tonumber(part.vbar) or 0, currentX + (padding * 0.5), y)
+            currentX = currentX + padding
         else
             renderFontDrawText(font, part.text, currentX, y, part.color)
             currentX = currentX + renderGetFontDrawTextLength(font, part.text)
@@ -291,7 +305,8 @@ end
 local function __load()
     MGSA_LOADED_MODULE({
         name = "RenderUtils",
-        desc = "Interni modul koji kompletnom sistemu pruza mogucnost efikasnog\n prikazivanja teksta i drugih vizuelnih elemenata."
+        desc = "Interni modul koji kompletnom sistemu pruza mogucnost efikasnog\n prikazivanja teksta i drugih vizuelnih elemenata.\n"
+        .."Moze se nazvati i rendering engineom."
     })
 end
 
@@ -401,7 +416,6 @@ local function FADE_IN_(duration, handle)
                 handle.timer = nil
                 return
             end
-
             handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset)
             handle.pos.y = handle.pos.y - 1
         end, true
@@ -438,10 +452,9 @@ local function __loop()
         elseif LOADING_BAR_INFO.bar_info.len <= LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset then
             LOADING_BAR_INFO.bar_info.mode = 1
         end
-        local screenW, screenH = getScreenResolution()
 
-        local x = math.floor((screenW - LOADING_BAR_INFO.dim.width) * 0.5) + LOADING_BAR_INFO.pos.x
-        local y = math.floor((screenH - LOADING_BAR_INFO.dim.height) * 0.5) + LOADING_BAR_INFO.pos.y
+        local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - LOADING_BAR_INFO.dim.width) * 0.5) + LOADING_BAR_INFO.pos.x
+        local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - LOADING_BAR_INFO.dim.height) * 0.5) + LOADING_BAR_INFO.pos.y
 
         renderDrawBoxWithBorder(
             x, y,
@@ -451,8 +464,8 @@ local function __loop()
             __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity - 10)
         )
 
-        local cx = screenW * 0.5 + LOADING_BAR_INFO.pos.x
-        local cy = screenH * 0.5 + LOADING_BAR_INFO.pos.y
+        local cx = MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.5 + LOADING_BAR_INFO.pos.x
+        local cy = MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.5 + LOADING_BAR_INFO.pos.y
 
         __renderCenteredText(
             MGSA_FONT,
@@ -527,10 +540,8 @@ local function __loop()
             LOADING_SCREEN_INFO.arc.mode = 1
         end
 
-        local screenW, screenH = getScreenResolution()
-
-        local x = math.floor((screenW - LOADING_SCREEN_INFO.dim.width) * 0.5) + LOADING_SCREEN_INFO.pos.x
-        local y = math.floor((screenH - LOADING_SCREEN_INFO.dim.height) * 0.5) + LOADING_SCREEN_INFO.pos.y
+        local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - LOADING_SCREEN_INFO.dim.width) * 0.5) + LOADING_SCREEN_INFO.pos.x
+        local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - LOADING_SCREEN_INFO.dim.height) * 0.5) + LOADING_SCREEN_INFO.pos.y
 
         renderDrawBoxWithBorder(
             x, y,
@@ -540,8 +551,8 @@ local function __loop()
             __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity - 10)
         )
 
-        local cx = screenW * 0.5 + LOADING_SCREEN_INFO.pos.x
-        local cy = screenH * 0.5 + LOADING_SCREEN_INFO.pos.y
+        local cx = MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.5 + LOADING_SCREEN_INFO.pos.x
+        local cy = MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.5 + LOADING_SCREEN_INFO.pos.y
 
         __renderCenteredText(
             MGSA_FONT,
@@ -573,4 +584,5 @@ return {
     renderComplexLabel = __renderComplexLabel,
     load = __load,
     drawCircle = __drawCircle,
+    getRenderCoefficient = __getRenderCoefficient
 }

@@ -79,7 +79,12 @@ MGSA_LOCAL_PLAYER_DATA = {
     nick = "Prazno",
     score = 0,
     ping = 0,
-    id = -1
+    id = -1,
+    rendering = {
+        speed = 0,
+        screen_width = 0,
+        screen_height = 0
+    }
 }
 --KOMANDE
 local MGSA_COMMAND_NAMES = {
@@ -462,6 +467,9 @@ function MGSA_UPDATE()
     MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, MGSA_LOCAL_PLAYER_DATA.pos.z = getCharCoordinates(PLAYER_PED)
     MGSA_LOCAL_PLAYER_DATA.pos.angle = getViewHeadingDeg()
     MGSA_LOCAL_PLAYER_DATA.pos.cangle = getCameraAngle()
+    MGSA_LOCAL_PLAYER_DATA.rendering.speed = MGSARender.getRenderCoefficient(MGSA_LOCAL_PLAYER_DATA.fps)
+
+    MGSA_LOCAL_PLAYER_DATA.rendering.screen_width, MGSA_LOCAL_PLAYER_DATA.rendering.screen_height = getScreenResolution()
 end
 
 function MGSA_PLAYER_DATA_LOAD()
@@ -612,7 +620,7 @@ function MGSA_ENTRY()
         }
     )
     -------------------------
-
+    MGSA_UPDATE()
     MGSA_SAFE(function()
         MGSARender.load()
         MGSADialog.load()
@@ -660,6 +668,7 @@ function MGSA_ENTRY()
     MGSA_PLAYER_DATA_LOAD()
 
     MGSARender.loadingbar(10)
+
     MGSA_CHRONO.task(
         1.0, function (id)
             MGSA_LOCAL_PLAYER_DATA.fps = MGSA_API.gtasaGetFPS()

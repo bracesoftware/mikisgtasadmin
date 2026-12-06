@@ -241,10 +241,8 @@ local function __render()
     MGSA_COMMAND_CONSOLE_OPEN = render
     if not render then return end
 
-    local screenW, screenH = getScreenResolution()
-
-    local x = math.floor((screenW - WIDTH) * 0.5) + CONSOLE_INFO.pos.x
-    local y = math.floor((screenH - HEIGHT) * 0.5) + CONSOLE_INFO.pos.y
+    local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) + CONSOLE_INFO.pos.x
+    local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - HEIGHT) * 0.5) + CONSOLE_INFO.pos.y
 
     renderDrawBoxWithBorder(
         x, y,

@@ -21,14 +21,17 @@ local radar = {
 }
 
 local function getRadarRect()
-    local sw, sh = getScreenResolution()
     local w = radar.width
     local h = radar.height
     local x = radar.x
-    local y = radar.y or (sh - h - 45)
+    local y = radar.y or (MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - h - 45)
 
-    if x + w > sw then x = math.max(10, sw - w - 10) end
-    if y + h > sh then y = math.max(10, sh - h - 10) end
+    if x + w > MGSA_LOCAL_PLAYER_DATA.rendering.screen_width then
+        x = math.max(10, MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - w - 10)
+    end
+    if y + h > MGSA_LOCAL_PLAYER_DATA.rendering.screen_height then
+        y = math.max(10, MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - h - 10)
+    end
 
     return x, y, w, h
 end

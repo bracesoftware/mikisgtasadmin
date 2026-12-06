@@ -66,7 +66,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     local VERSION_ON_SERVER = "--"
 
     ok, result = pcall(dofile, roooooot .. githubinf.VERSION)
-    if ok or type(result) == "string" then
+    if ok and type(result) == "string" then
         VERSION_NOW = result
     end
 
@@ -85,7 +85,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     end
 
     ok, result = pcall(dofile, tmpver)
-    if ok or type(result) == "string" then
+    if ok and type(result) == "string" then
         VERSION_ON_SERVER = result
     end
 
@@ -194,6 +194,8 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         tempFile
     )
 
+    local entryUpdated = false
+
     if ah then
         os.remove(mainPath)
 
@@ -201,6 +203,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
 
         if renamed then
             MGSA_SAMPMSG("Uspjesno azuriran boot fajl.")
+            entryUpdated = true
         else
             MGSA_SAMPMSG("Nije moguce zamijeniti glavni fajl.")
         end
@@ -208,11 +211,13 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         MGSA_SAMPMSG("Nije uspesno azuriran glavni fajl.")
     end
 
-    MGSA_SAMPMSG("Update uspjesno zavrsen!")
-    local file = io.open(roooooot .. githubinf.VERSION, 'w')
-    if file then
-        file:write("return '"..VERSION_ON_SERVER.."'")
-        file:close()
+    MGSA_SAMPMSG("Update modula uspjesno zavrsen!")
+    if entryUpdated then
+        local file = io.open(roooooot .. githubinf.VERSION, 'w')
+        if file then
+            file:write("return '"..VERSION_ON_SERVER.."'")
+            file:close()
+        end
     end
     return true
 end

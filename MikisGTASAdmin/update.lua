@@ -73,9 +73,10 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     print("Trenutna verzija: v"..VERSION_NOW)
     print("SKIDAM INFORMACIJE O NAJNOVIJOJ VERZIJI")
     MGSA_SAMPMSG("Skidam informacije o novom azuriranju!")
+    local tmpver = roooooot .. githubinf.VERSION .. ".tmp"
     local ver = downfunc(
         githubinf.BASE_URL.."MikisGTASAdmin/".. githubinf.VERSION,
-        roooooot .. githubinf.VERSION
+        tmpver
     )
 
     if not ver then
@@ -83,10 +84,12 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         return false
     end
 
-    ok, result = pcall(dofile, roooooot .. githubinf.VERSION)
+    ok, result = pcall(dofile, tmpver)
     if ok or type(result) == "string" then
         VERSION_ON_SERVER = result
     end
+
+    os.remove(tmpver)
 
     if VERSION_ON_SERVER == VERSION_NOW then
         MGSA_SAMPMSG("Nema novih azuriranja!")
@@ -206,6 +209,10 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     end
 
     MGSA_SAMPMSG("Update uspjesno zavrsen!")
-
+    local file = io.open(roooooot .. githubinf.VERSION, 'w')
+    if file then
+        file:write("return '"..VERSION_ON_SERVER.."'")
+        file:close()
+    end
     return true
 end

@@ -170,7 +170,7 @@ local function drawRadar()
                 color = BRIGHT_TURQOISE
             },
             {
-                text = string.format("(%d)",MGSA_LOCAL_PLAYER_DATA.id),
+                text = string.format(" (%d)",MGSA_LOCAL_PLAYER_DATA.id),
                 color = SVIJETLO_SIVA
             }
         },

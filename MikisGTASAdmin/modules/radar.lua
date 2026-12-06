@@ -166,7 +166,11 @@ local function drawRadar()
                 color = TURQOISE
             },
             {
-                text = string.format("%s"..MGSA_TAB.."(%d)", MGSA_LOCAL_PLAYER_DATA.nick, MGSA_LOCAL_PLAYER_DATA.id),
+                text = string.format("%s", MGSA_LOCAL_PLAYER_DATA.nick),
+                color = BRIGHT_TURQOISE
+            },
+            {
+                text = string.format("(%d)",MGSA_LOCAL_PLAYER_DATA.id),
                 color = SVIJETLO_SIVA
             }
         },
@@ -185,19 +189,19 @@ local function drawRadar()
             },
             {
                 text = "FPS: ",
-                color = BRIGHT_TURQOISE
+                color = TURQOISE
             },
             {
                 text = string.format("%d"..MGSA_TAB, MGSA_LOCAL_PLAYER_DATA.fps),
-                color = SVIJETLO_SIVA
-            },
-            {
-                text = "Level: ",
                 color = BRIGHT_TURQOISE
             },
             {
+                text = "Level: ",
+                color = TURQOISE
+            },
+            {
                 text = string.format("%d"..MGSA_TAB, MGSA_LOCAL_PLAYER_DATA.score),
-                color = SVIJETLO_SIVA
+                color = BRIGHT_TURQOISE
             }
         },
         MGSA_RENDER_ALIGNMENT_LEFT
@@ -207,7 +211,7 @@ local function drawRadar()
         {
             {
                 text = "Pozicija:",
-                color = BRIGHT_TURQOISE
+                color = TURQOISE
             }
         },
         MGSA_RENDER_ALIGNMENT_LEFT

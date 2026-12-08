@@ -377,6 +377,7 @@ local function MODUL(locstring,nnn)
 end
 
 function MGSA_STATUS()
+    local OBS_WEBSOCKET_INFO = COLOR_BRIGHT_TURQOISE.."OBS WebSocket server: " ..COLOR_NEON_PURPLE ..MGSA_OBS_HOSTNAME ..":" ..tostring(MGSA_OBS_PORT)
     INFO = COLOR_BEAUTIFUL_BLUE.."Aktivnost modula:"
     --------------------------------WALLHACK
     INFO = MODUL(INFO, "Wallhack") if MGSA_WALLHACK then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
@@ -388,6 +389,7 @@ function MGSA_STATUS()
     INFO = MODUL(INFO, "Alt Chat") if MGSA_ALT_CHAT then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
     --------------------------------OBS
     INFO = MODUL(INFO, "SAMP-OBS") if MGSA_OBS then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = INFO..MGSA_TAB..MGSA_TAB..OBS_WEBSOCKET_INFO
     --------------------------------OBS
     INFO = MODUL(INFO, "MiniRadar") if MGSA_MINIRADAR then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
     --------------------------------OBS

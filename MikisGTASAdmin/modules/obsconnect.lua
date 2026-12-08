@@ -327,14 +327,6 @@ local function __load()
             desc = "Omogucava pokretanje snimanja u OBS preko\n odgovarajucih komandi."
         }
     )
-
-    sendInfoMessage(
-        "OBS WebSocket server: " ..
-        COLOR_NEON_PURPLE ..
-        MGSA_OBS_HOSTNAME ..
-        ":" ..
-        tostring(MGSA_OBS_PORT)
-    )
 end
 
 return {

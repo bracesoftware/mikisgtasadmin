@@ -24,29 +24,10 @@ end
 
 --------------------------
 
-local function MGSA_GET_WEAPON_AMMO(id)
-    if not MGSA_API.sampIsPlayerConnected(id) then
-        return 0
-    end
-
-    local result, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
-
-    if not result or not doesCharExist(ped) then
-        return 0
-    end
-
-    local weapon = getCurrentCharWeapon(ped)
-
-    if weapon < 22 or weapon > 38 then
-        return 0
-    end
-
-    return getAmmoInCharWeapon(ped, weapon) or 0
-end
 
 --takes ped handle
 
-local function MGSA_GET_SPEED(ped)
+local function whGetSpeed(ped)
     if not doesCharExist(ped) then return 0 end
 
     local vx, vy, vz = 0, 0, 0
@@ -59,7 +40,7 @@ local function MGSA_GET_SPEED(ped)
         vx, vy, vz = getCharVelocity(ped)
     end
 
-    return math.sqrt(vx*vx + vy*vy + vz*vz)
+    return math.sqrt(vx * vx + vy * vy + vz * vz)
 end
 
 
@@ -127,26 +108,28 @@ local function MGSA_GET_VEHICLE_INFO(ped)
 end
 
 --------------------------------------------
+local BONE_HEAD          = 8
+local BONE_NECK          = 5
+local BONE_SPINE         = 3
+local BONE_PELVIS        = 0
+local BONE_LEFT_SHOULDER = 22
+local BONE_LEFT_ELBOW    = 23
+local BONE_LEFT_HAND     = 24
+local BONE_RIGHT_SHOULDER= 32
+local BONE_RIGHT_ELBOW   = 33
+local BONE_RIGHT_HAND    = 34
+local BONE_LEFT_HIP      = 51
+local BONE_LEFT_KNEE     = 52
+local BONE_LEFT_FOOT     = 53
+local BONE_RIGHT_HIP     = 41
+local BONE_RIGHT_KNEE    = 42
+local BONE_RIGHT_FOOT    = 43
 
-local function MGSA_DRAW_INDIVIDUAL_BONE(ped, bone1, bone2, color)
-    local mad = MGSA_MOONADDITIONS
-
-    if not doesCharExist(ped) then
-        return nil
-    end
-
-    local b1 = mad.get_char_bone(ped, bone1)
-    local b2 = mad.get_char_bone(ped, bone2)
-
-    if not b1 or not b2 then
-        return nil
-    end
-
-    local x1, y1, z1 = b1.matrix.pos:get()
-    local x2, y2, z2 = b2.matrix.pos:get()
-
-    local sx1, sy1 = convert3DCoordsToScreen(x1, y1, z1)
-    local sx2, sy2 = convert3DCoordsToScreen(x2, y2, z2)
+local function whRenderBone(ped, bone1, bone2, color)
+    local x,y,z = MGSA_API.gtasaGetCharBonePos(ped,bone1)
+    local sx1, sy1 = convert3DCoordsToScreen(x,y,z)
+    x,y,z = MGSA_API.gtasaGetCharBonePos(ped,bone2)
+    local sx2, sy2 = convert3DCoordsToScreen(x,y,z)
 
     if not sx1 or not sy1 or not sx2 or not sy2 then
         return nil
@@ -170,7 +153,7 @@ local function MGSA_DRAW_INDIVIDUAL_BONE(ped, bone1, bone2, color)
     }
 end
 
-local function MGSA_DRAWLINE_POINTS(point1, point2, thickness, col)
+local function whRenderLinePoints(point1, point2, thickness, col)
     renderDrawLine(
         point1[1], point1[2],
         point2[1], point2[2],
@@ -178,44 +161,25 @@ local function MGSA_DRAWLINE_POINTS(point1, point2, thickness, col)
     )
 end
 
-local function __MGSA_RENDER_STICKMAN(ped, color)
-    local BONE_HEAD          = 8
-    local BONE_NECK          = 5
-    local BONE_SPINE         = 3
-    local BONE_PELVIS        = 0
-    local BONE_LEFT_SHOULDER = 22
-    local BONE_LEFT_ELBOW    = 23
-    local BONE_LEFT_HAND     = 24
-    local BONE_RIGHT_SHOULDER= 32
-    local BONE_RIGHT_ELBOW   = 33
-    local BONE_RIGHT_HAND    = 34
-    local BONE_LEFT_HIP      = 51
-    local BONE_LEFT_KNEE     = 52
-    local BONE_LEFT_FOOT     = 53
-    local BONE_RIGHT_HIP     = 41
-    local BONE_RIGHT_KNEE    = 42
-    local BONE_RIGHT_FOOT    = 43
-
-    local headinfo = MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_HEAD, BONE_NECK, color)
-    local info = MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_NECK, BONE_SPINE, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_SPINE, BONE_PELVIS, color)
-
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_RIGHT_SHOULDER, BONE_LEFT_SHOULDER, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_LEFT_SHOULDER, BONE_LEFT_ELBOW, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_LEFT_ELBOW, BONE_LEFT_HAND, color)
-
-    --MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_LEFT_SHOULDER, BONE_RIGHT_SHOULDER, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_RIGHT_SHOULDER, BONE_RIGHT_ELBOW, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_RIGHT_ELBOW, BONE_RIGHT_HAND, color)
-
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_PELVIS, BONE_LEFT_HIP, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_LEFT_HIP, BONE_LEFT_KNEE, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_LEFT_KNEE, BONE_LEFT_FOOT, color)
-
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_PELVIS, BONE_RIGHT_HIP, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_RIGHT_HIP, BONE_RIGHT_KNEE, color)
-    MGSA_DRAW_INDIVIDUAL_BONE(ped, BONE_RIGHT_KNEE, BONE_RIGHT_FOOT, color)
-    if not info or not headinfo then
+local function whRenderPlayerStickman(ped, color)
+    if not doesCharExist(ped) then
+        return nil
+    end
+    local headinfo = whRenderBone(ped, BONE_HEAD, BONE_NECK, color)
+    local info = whRenderBone(ped, BONE_NECK, BONE_SPINE, color)
+    whRenderBone(ped, BONE_SPINE, BONE_PELVIS, color)
+    whRenderBone(ped, BONE_RIGHT_SHOULDER, BONE_LEFT_SHOULDER, color)
+    whRenderBone(ped, BONE_LEFT_SHOULDER, BONE_LEFT_ELBOW, color)
+    whRenderBone(ped, BONE_LEFT_ELBOW, BONE_LEFT_HAND, color)
+    whRenderBone(ped, BONE_RIGHT_SHOULDER, BONE_RIGHT_ELBOW, color)
+    whRenderBone(ped, BONE_RIGHT_ELBOW, BONE_RIGHT_HAND, color)
+    whRenderBone(ped, BONE_PELVIS, BONE_LEFT_HIP, color)
+    whRenderBone(ped, BONE_LEFT_HIP, BONE_LEFT_KNEE, color)
+    whRenderBone(ped, BONE_LEFT_KNEE, BONE_LEFT_FOOT, color)
+    whRenderBone(ped, BONE_PELVIS, BONE_RIGHT_HIP, color)
+    whRenderBone(ped, BONE_RIGHT_HIP, BONE_RIGHT_KNEE, color)
+    whRenderBone(ped, BONE_RIGHT_KNEE, BONE_RIGHT_FOOT, color)
+    if info == nil or headinfo == nil then
         print("KRITICNO!!")
         return
     end
@@ -242,116 +206,13 @@ local function __MGSA_RENDER_STICKMAN(ped, color)
     local TOP_LEFT = {sx - dis, sy - 2 * dis}
     local TOP_RIGHT = {sx + dis, sy - 2 * dis}
 
-    MGSA_DRAWLINE_POINTS(BOTTOM_LEFT, BOTTOM_RIGHT, 1.0, col)
-    MGSA_DRAWLINE_POINTS(TOP_LEFT, TOP_RIGHT, 1.0, col)
-    MGSA_DRAWLINE_POINTS(TOP_LEFT, BOTTOM_LEFT, 1.0, col)
-    MGSA_DRAWLINE_POINTS(TOP_RIGHT, BOTTOM_RIGHT, 1.0, col)
+    whRenderLinePoints(BOTTOM_LEFT, BOTTOM_RIGHT, 1.0, col)
+    whRenderLinePoints(TOP_LEFT, TOP_RIGHT, 1.0, col)
+    whRenderLinePoints(TOP_LEFT, BOTTOM_LEFT, 1.0, col)
+    whRenderLinePoints(TOP_RIGHT, BOTTOM_RIGHT, 1.0, col)
 end
 
-local function MGSA_RENDER_STICKMAN(ped, color)
-    local mad = MGSA_MOONADDITIONS
-    if not mad or not doesCharExist(ped) then
-        return
-    end
-
-    local boneCache = {}
-    local function getBone2D(boneId)
-        local cached = boneCache[boneId]
-        if cached ~= nil then
-            return cached or nil
-        end
-
-        local b = mad.get_char_bone(ped, boneId)
-        if not b or not b.matrix or not b.matrix.pos then
-            boneCache[boneId] = false
-            return nil
-        end
-
-        local x, y, z = b.matrix.pos:get()
-        local sx, sy = convert3DCoordsToScreen(x, y, z)
-        if not sx or not sy then
-            boneCache[boneId] = false
-            return nil
-        end
-
-        local pt = { sx, sy }
-        boneCache[boneId] = pt
-        return pt
-    end
-
-    local segments = {
-        { 8, 5 },
-        { 5, 3 },
-        { 3, 0 },
-        { 32, 22 },
-        { 22, 23 },
-        { 23, 24 },
-        { 32, 33 },
-        { 33, 34 },
-        { 0, 51 },
-        { 51, 52 },
-        { 52, 53 },
-        { 0, 41 },
-        { 41, 42 },
-        { 42, 43 }
-    }
-
-    local lineCol = color or MGSA_STICKMAN_COLOR
-    for i = 1, #segments do
-        local seg = segments[i]
-        local p1 = getBone2D(seg[1])
-        local p2 = getBone2D(seg[2])
-        if p1 and p2 then
-            renderDrawLine(p1[1], p1[2], p2[1], p2[2], 4.0, lineCol)
-        end
-    end
-
-    local head = getBone2D(8)
-    local neck = getBone2D(5)
-    local spine = getBone2D(3)
-    if not neck or not spine or not head then
-        print("KRITICNO!!")
-        return
-    end
-
-    local ndx = neck[1] - spine[1]
-    local ndy = neck[2] - spine[2]
-    local dis = math.sqrt(ndx * ndx + ndy * ndy)
-
-    local hdx = head[1] - neck[1]
-    local hdy = head[2] - neck[2]
-    local headDist = math.sqrt(hdx * hdx + hdy * hdy)
-
-    MGSARender.drawCircleWithThickness(
-        head[1], head[2] - headDist * 2,
-        dis / 4, MGSA_STICKMAN_COLOR, 10, 4.0
-    )
-
-    if isCharInAnyCar(ped) then
-        return
-    end
-
-    local x, y, z = getCharCoordinates(ped)
-    local sx, sy = convert3DCoordsToScreen(x, y, z)
-    if not dis or not sx or not sy then
-        return
-    end
-
-    local col = NICE_PURPLE
-    local twoDis = 2 * dis
-    local left = sx - dis
-    local right = sx + dis
-    local top = sy - twoDis
-    local bottom = sy + twoDis
-
-    renderDrawLine(left, bottom, right, bottom, 1.0, col)
-    renderDrawLine(left, top, right, top, 1.0, col)
-    renderDrawLine(left, top, left, bottom, 1.0, col)
-    renderDrawLine(right, top, right, bottom, 1.0, col)
-end
-
-
-local function MGSA_GET_PLAYER_HEALTH_ARMOR(id)
+local function whGetPlayerHealthAndArmor(id)
     local hp = MGSA_API.sampGetPlayerHealth(id)
     local armor = MGSA_API.sampGetPlayerArmor(id)
     return hp or 0, armor or 0
@@ -410,7 +271,7 @@ local function __load()
     })
 end
 
-local function MGSA_RENDER_ONE(id)
+local function whRenderPlayer(id)
     local result, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
     if result and doesCharExist(ped) then
         local x, y, z = getCharCoordinates(ped)
@@ -425,8 +286,8 @@ local function MGSA_RENDER_ONE(id)
                 local score = MGSA_API.sampGetPlayerScoreFromPool(id)
                 local ping = MGSA_API.sampGetPlayerPingFromPool(id)
                 local nickname = MGSA_API.sampGetPlayerNicknameFromPool(id)
-                local hp, armor = MGSA_GET_PLAYER_HEALTH_ARMOR(id)
-                local speed = MGSA_GET_SPEED(ped)
+                local hp, armor = whGetPlayerHealthAndArmor(id)
+                local speed = whGetSpeed(ped)
                 local vhandle, vehid, vehname = MGSA_GET_VEHICLE_INFO(ped)
                 local wid,weapon = MGSA_API.sampGetPlayerWeaponInfoFromPool(id)
                 --local ammo = MGSA_GET_WEAPON_AMMO(id)
@@ -441,7 +302,7 @@ local function MGSA_RENDER_ONE(id)
                     linesize = 12
                 end
                 --------------------------------------
-                MGSA_RENDER_STICKMAN(ped, MGSA_STICKMAN_COLOR)
+                whRenderPlayerStickman(ped, MGSA_STICKMAN_COLOR)
                 sy = sy - linesize * 3
 
                 if isCharInAnyCar(ped) then
@@ -523,7 +384,7 @@ local function MGSA_RENDER_ONE(id)
 end
 
 
-local function MGSA_GET_VEHICLE_CORNERS_2D(v)
+local function whGetVehicleCorners2D(v)
     local model = getCarModel(v)
 
     local minX, minY, minZ, maxX, maxY, maxZ =
@@ -555,7 +416,7 @@ local function MGSA_GET_VEHICLE_CORNERS_2D(v)
 end
 
 
-local function MGSA_RENDER_VEHICLES()
+local function whRenderVehicles()
     for vhandle, playerids in pairs(MGSA_PLAYER_VEH_MAP) do
         if doesVehicleExist(vhandle) then
             local x,y,z = getCarCoordinates(vhandle)
@@ -565,19 +426,19 @@ local function MGSA_RENDER_VEHICLES()
             )
             local sx, sy = convert3DCoordsToScreen(x,y,z)
             if sx and sy then
-                local pos = MGSA_GET_VEHICLE_CORNERS_2D(vhandle)
+                local pos = whGetVehicleCorners2D(vhandle)
 
                 if pos[1][1] and pos[1][2]
                 and pos[2][1] and pos[2][2]
                 and pos[3][1] and pos[3][2]
                 and pos[4][1] and pos[4][2] then
-                    MGSA_DRAWLINE_POINTS(pos[1], pos[2], 1.0, NICE_PURPLE)
-                    MGSA_DRAWLINE_POINTS(pos[3], pos[4], 1.0, NICE_PURPLE)
-                    MGSA_DRAWLINE_POINTS(pos[2], pos[4], 1.0, NICE_PURPLE)
-                    MGSA_DRAWLINE_POINTS(pos[1], pos[3], 1.0, NICE_PURPLE)
+                    whRenderLinePoints(pos[1], pos[2], 1.0, NICE_PURPLE)
+                    whRenderLinePoints(pos[3], pos[4], 1.0, NICE_PURPLE)
+                    whRenderLinePoints(pos[2], pos[4], 1.0, NICE_PURPLE)
+                    whRenderLinePoints(pos[1], pos[3], 1.0, NICE_PURPLE)
                     --x
-                    MGSA_DRAWLINE_POINTS(pos[1], pos[4], 1.0, NICE_PURPLE)
-                    MGSA_DRAWLINE_POINTS(pos[2], pos[3], 1.0, NICE_PURPLE)
+                    whRenderLinePoints(pos[1], pos[4], 1.0, NICE_PURPLE)
+                    whRenderLinePoints(pos[2], pos[3], 1.0, NICE_PURPLE)
                 end
 
                 local vehid = getCarModel(vhandle)
@@ -617,7 +478,7 @@ local function MGSA_RENDER_VEHICLES()
                     if MGSA_API.sampIsPlayerConnected(id) then
                         local nick = MGSA_API.sampGetPlayerNicknameFromPool(id)
                         local col = MGSA_API.sampGetPlayerColorFromPool(id)
-                        local hp, armor = MGSA_GET_PLAYER_HEALTH_ARMOR(id)
+                        local hp, armor = whGetPlayerHealthAndArmor(id)
                         local skin = MGSA_API.sampGetPlayerSkinModelFromPool(id)
                         local ping = MGSA_API.sampGetPlayerPingFromPool(id)
                         local score = MGSA_API.sampGetPlayerScoreFromPool(id)
@@ -668,16 +529,19 @@ local function MGSA_RENDER_VEHICLES()
     end
 end
 
+local MGSA_RENDER_WALLHACK = true
+
 local function __render()
-    if MGSA_API.gtasaIsGameMinimized() then return end
-    if not MGSA_WALLHACK or MGSA_FONTS_FAILED then return end
+    MGSA_RENDER_WALLHACK = (not MGSA_API.gtasaIsGameMinimized()) and MGSA_WALLHACK and not MGSA_FONTS_FAILED
+    if not MGSA_RENDER_WALLHACK then return end
 
     MGSA_PLAYER_VEH_MAP = {}
 
-    for id = 0, MGSA_API.sampGetLargestPlayerId() do
-        MGSA_RENDER_ONE(id)
+    for i = 0, MGSA_API.sampGetLargestPlayerId() do
+        whRenderPlayer(i)
     end
-    MGSA_RENDER_VEHICLES()
+
+    whRenderVehicles()
 end
 
 return {

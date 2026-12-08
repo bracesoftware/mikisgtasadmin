@@ -3,7 +3,6 @@
 
 
 MGSA_MOONLOADER = require("moonloader")
-MGSA_MOONADDITIONS = require("MoonAdditions")
 MGSA_MEMORY = require("memory")
 MGSA_SAMP_API = require("sampapi")
 MGSA_FFI = require("ffi")
@@ -31,7 +30,6 @@ MGSA_CDialog = MGSA_SAMP_API.require("CDialog", true)
 
 if (
     not MGSA_MOONLOADER or
-    not MGSA_MOONADDITIONS or
     not MGSA_MEMORY or
     not MGSA_SAMP_API or
     not MGSA_FFI or
@@ -42,7 +40,6 @@ if (
     not MGSA_UUID
 ) then
     print("Neki od modula nije ucitan!")
-    return
 end
 
 if (
@@ -56,7 +53,6 @@ if (
     not MGSA_CDialog
 ) then
     print("Neki od SAMP API modula nije ucitan!")
-    return
 end
 
 local MGSA_GITHUB = {

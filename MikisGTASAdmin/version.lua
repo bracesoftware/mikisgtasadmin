@@ -1,1 +1,1 @@
-return '0.0.6-r1-x'
+return '0.0.6-r2-x'

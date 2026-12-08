@@ -1631,6 +1631,45 @@ local function __gtasaGetFPS()
     return math.floor(fffff(0xB7CB50, true))
 end
 
+local gbs = MGSA_FFI.cast("int (__thiscall*)(void*, float*, int, bool)", 0x5E4280)
+local bvec = MGSA_FFI.new("float[3]")
+
+local function __gtasaGetCharBonePos(ped, bid)
+    if not ped or not doesCharExist(ped) then
+        return nil
+    end
+
+    local pPed = getCharPointer(ped)
+    if not pPed or pPed == 0 then
+        return nil
+    end
+
+    gbs(MGSA_FFI.cast("void*", pPed), bvec, bid, true)
+    return bvec[0], bvec[1], bvec[2]
+end
+
+local function __gtasaGetPlayerBoneIdentifiers()
+    return {
+        8,  -- BONE_HEAD
+        5,  -- BONE_NECK
+        3,  -- BONE_SPINE
+        0,  -- BONE_PELVIS
+        22, -- BONE_LEFT_SHOULDER
+        23, -- BONE_LEFT_ELBOW
+        24, -- BONE_LEFT_HAND
+        32, -- BONE_RIGHT_SHOULDER
+        33, -- BONE_RIGHT_ELBOW
+        34, -- BONE_RIGHT_HAND
+        51, -- BONE_LEFT_HIP
+        52, -- BONE_LEFT_KNEE
+        53, -- BONE_LEFT_FOOT
+        41, -- BONE_RIGHT_HIP
+        42, -- BONE_RIGHT_KNEE
+        43  -- BONE_RIGHT_FOOT
+    }
+end
+
+
 return {
     wait = __wait,
     isSampLoaded = __isSampLoaded,
@@ -1680,5 +1719,7 @@ return {
     gtasaIsGameMinimized = __gtasaIsGameMinimized,
     gtasaGetFPS = __gtasaGetFPS,
     sampGetLocalPlayerId = __sampGetLocalPlayerId,
-    sampStringToLuaString = __sampStringToLuaString
+    sampStringToLuaString = __sampStringToLuaString,
+    gtasaGetCharBonePos = __gtasaGetCharBonePos,
+    gtasaGetPlayerBoneIdentifiers = __gtasaGetPlayerBoneIdentifiers
 }

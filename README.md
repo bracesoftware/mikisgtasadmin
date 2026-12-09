@@ -10,11 +10,14 @@ Supports SAMP versions:
 * 03dl
 
 > [!NOTE]
-> Does NOT require SAMPFUNCS!
+> Does NOT require SAMPFUNCS or MoonAddtions!
 
 System consists of several modules:
 - ESP/Wallhack
 - Minimap
 - Sprinthook
+- Airbreak
+- MiniRadar
+- OBSConnect
 - Bike tweaks
 - and many more!

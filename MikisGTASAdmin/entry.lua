@@ -367,33 +367,37 @@ function MGSA_COMMAND_EXECUTE(name, ...)
 end
 
 local function ISKLJUCENO(locstring)
-    return locstring..MGSA_TAB..MGSA_TAB..COLOR_PEACH.."[ "..COLOR_RED.."Iskljuceno"..COLOR_PEACH.." ]"
+    return locstring..MGSA_TAB..MGSA_TAB..COLOR_PEACH.."[ "..COLOR_RED.."Iskljuceno"..COLOR_PEACH.." ]"..'\t'
 end
 local function UKLJUCENO(locstring)
-    return locstring..MGSA_TAB..MGSA_TAB..COLOR_PEACH.."[ "..COLOR_GREEN.."Ukljuceno"..COLOR_PEACH.." ]"
+    return locstring..MGSA_TAB..MGSA_TAB..COLOR_PEACH.."[ "..COLOR_GREEN.."Ukljuceno"..COLOR_PEACH.." ]"..'\t'
 end
 local function MODUL(locstring,nnn)
-    return locstring..'\n'..COLOR_PINK.." * "..MGSA_TAB..COLOR_NEON_PURPLE..nnn..MGSA_TAB
+    return locstring..'\n'..COLOR_PINK.." * "..MGSA_TAB..COLOR_NEON_PURPLE..nnn..MGSA_TAB..'\t'
+end
+
+local function STATUS(status,str)
+    if status then return UKLJUCENO(str) else return ISKLJUCENO(str) end
 end
 
 function MGSA_STATUS()
     local OBS_WEBSOCKET_INFO = COLOR_BRIGHT_TURQOISE.."OBS WebSocket server: " ..COLOR_NEON_PURPLE ..MGSA_OBS_HOSTNAME ..":" ..tostring(MGSA_OBS_PORT)
     INFO = COLOR_BEAUTIFUL_BLUE.."Aktivnost modula:"
     --------------------------------WALLHACK
-    INFO = MODUL(INFO, "Wallhack") if MGSA_WALLHACK then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = MODUL(INFO, "Wallhack") INFO = STATUS(MGSA_WALLHACK, INFO)
     --------------------------------BIKETWEAKS
-    INFO = MODUL(INFO, "Bike Tweaks") if MGSA_BIKE_TWEAKS then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = MODUL(INFO, "Bike Tweaks") INFO = STATUS(MGSA_BIKE_TWEAKS, INFO)
     --------------------------------SPRINTHOOK
-    INFO = MODUL(INFO, "Sprinthook") if MGSA_SPRINTHOOK then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = MODUL(INFO, "Sprinthook") INFO = STATUS(MGSA_SPRINTHOOK, INFO)
     --------------------------------ALTCHAT
-    INFO = MODUL(INFO, "Alt Chat") if MGSA_ALT_CHAT then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = MODUL(INFO, "Alt Chat") INFO = STATUS(MGSA_ALT_CHAT, INFO)
     --------------------------------OBS
-    INFO = MODUL(INFO, "SAMP-OBS") if MGSA_OBS then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = MODUL(INFO, "SAMP-OBS") INFO = STATUS(MGSA_OBS, INFO)
     INFO = INFO..MGSA_TAB..MGSA_TAB..OBS_WEBSOCKET_INFO
     --------------------------------OBS
-    INFO = MODUL(INFO, "MiniRadar") if MGSA_MINIRADAR then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = MODUL(INFO, "MiniRadar") INFO = STATUS(MGSA_MINIRADAR, INFO)
     --------------------------------OBS
-    INFO = MODUL(INFO, "AirBreak") if MGSA_AIRBREAK then INFO = UKLJUCENO(INFO) else INFO = ISKLJUCENO(INFO) end
+    INFO = MODUL(INFO, "AirBreak") INFO = STATUS(MGSA_AIRBREAK, INFO)
     --------------------------------
     INFO = INFO..'\n\n'..COLOR_TURQOISE.."* Ovaj dijalog obuhvata iskljucivo promjenjive odnosno varijabilne komponente sistema."
     ..'\n'.."Pod 'varijabilne' misli se na module koji se mogu gasiti-paliti po potrebi!"

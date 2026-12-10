@@ -259,6 +259,20 @@ local function drawRadar()
         },
         MGSA_RENDER_ALIGNMENT_LEFT
     )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff * 7,
+        {
+            {
+                text = "Brzina izvrsavanja: ",
+                color = TURQOISE
+            },
+            {
+                text = string.format("%d cps", MGSA_LOCAL_PLAYER_DATA.cps),
+                color = BRIGHT_TURQOISE
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
 
     renderDrawBox(rx - 2, ry - 2, rw + 4, rh + 4, 0xE610141A)
     renderDrawBox(rx, ry, rw, rh, 0xB3161C24)

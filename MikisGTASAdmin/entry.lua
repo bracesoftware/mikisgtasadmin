@@ -84,8 +84,10 @@ MGSA_LOCAL_PLAYER_DATA = {
         speed = 0,
         screen_width = 0,
         screen_height = 0
-    }
+    },
+    cps = 0
 }
+local MGSA_CPS_COUNTER = 0
 --KOMANDE
 local MGSA_COMMAND_NAMES = {
     SET_SKIN = "setskin",
@@ -474,9 +476,16 @@ function MGSA_UPDATE()
     MGSA_LOCAL_PLAYER_DATA.pos.angle = getViewHeadingDeg()
     MGSA_LOCAL_PLAYER_DATA.pos.cangle = getCameraAngle()
     MGSA_LOCAL_PLAYER_DATA.rendering.speed = MGSARender.getRenderCoefficient(MGSA_LOCAL_PLAYER_DATA.fps)
-
+    MGSA_CPS_COUNTER = MGSA_CPS_COUNTER + 1
     MGSA_LOCAL_PLAYER_DATA.rendering.screen_width, MGSA_LOCAL_PLAYER_DATA.rendering.screen_height = getScreenResolution()
 end
+
+MGSA_CPS_TIMER = MGSA_CHRONO.task(
+    1.0, function (id)
+        MGSA_LOCAL_PLAYER_DATA.cps = MGSA_CPS_COUNTER
+        MGSA_CPS_COUNTER = 0
+    end,true
+)
 
 function MGSA_PLAYER_DATA_LOAD()
     MGSA_LOCAL_PLAYER_DATA.nick = MGSA_API.sampGetLocalPlayerNickname()

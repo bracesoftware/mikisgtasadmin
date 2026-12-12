@@ -656,7 +656,6 @@ local function __loop()
             end
         end
     end
-
 end
 
 local function __math()

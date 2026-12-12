@@ -126,13 +126,14 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         MGSA_SAMPMSG("Nije moguce preuzeti informacije o mogucnosti azuriranja!")
         return false
     end
-    ok, result = pcall(dofile, roooooot .. AUTOUPDATE_FILE_NAME)
-    if not ok or type(result) ~= "boolean" then
+    local kk
+    ok, kk = pcall(dofile, roooooot .. AUTOUPDATE_FILE_NAME)
+    if not ok or type(kk) ~= "boolean" then
         MGSA_SAMPMSG("Preuzete nevaljane informacije sa servera!")
         MGSA_SAMPMSG("Pokusajte pokrenuti igru ponovo...")
         return false
     end
-    if not result then
+    if not kk then
         MGSA_SAMPMSG("Trenutno je automatsko azuriranje onemoguceno!")
     else
         MGSA_SAMPMSG("Automatsko azuriranje je ukljuceno!")

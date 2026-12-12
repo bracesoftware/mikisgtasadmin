@@ -1626,56 +1626,21 @@ local ADDR_PLAYER_PED = 0xB6F5F0
 local ADDR_PED_VEHICLE = 0x58C
 local ADDR_VEHICLE_MODEL = 0x22
 
-local function __isValidPtr(ptr)
-    if type(ptr) ~= "number" then
-        return false
-    end
-    return ptr >= 0x10000 and ptr <= 0x7FFFFFFF
-end
-
-local function __safeReadMem(addr, size, virtualProtect)
-    if type(readMemory) ~= "function" then
-        return nil
-    end
-    if not __isValidPtr(addr) then
-        return nil
-    end
-    local ok, val = pcall(readMemory, addr, size, virtualProtect == true)
-    if not ok or type(val) ~= "number" then
-        return nil
-    end
-    return val
-end
-
-local function __getSafePlayerVehiclePtr()
-    local pedPtr = __safeReadMem(ADDR_PLAYER_PED, 4, false)
-    if not __isValidPtr(pedPtr) then
-        return nil
-    end
-
-    local vehPtr = __safeReadMem(pedPtr + ADDR_PED_VEHICLE, 4, false)
-    if not __isValidPtr(vehPtr) then
-        return nil
-    end
-
-    return vehPtr
-end
-
 local function __gtasaIsPlayerInVehicle()
-    return __getSafePlayerVehiclePtr() ~= nil
+    local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
+    if not success or pedPtr == 0 then return false end
+    local successVeh, vehPtr = pcall(readMemory, PLAYER_PED + ADDR_PED_VEHICLE, 4, false)
+    if not successVeh then return false end
+    return vehPtr ~= 0
 end
 
 local function __gtasaGetPlayerVehicleModel()
-    local vehPtr = __getSafePlayerVehiclePtr()
-    if not vehPtr then
-        return 0
-    end
-
-    local model = __safeReadMem(vehPtr + ADDR_VEHICLE_MODEL, 2, false)
-    if not model or model < 400 or model > 611 then
-        return 0
-    end
-
+    local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
+    if not success or pedPtr == 0 then return 0 end
+    local successVeh, vehPtr = pcall(readMemory, PLAYER_PED + ADDR_PED_VEHICLE, 4, false)
+    if not successVeh or vehPtr == 0 then return 0 end
+    local successModel, model = pcall(readMemory, vehPtr + ADDR_VEHICLE_MODEL, 2, false)
+    if not successModel then return 0 end
     return model
 end
 

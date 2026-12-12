@@ -135,6 +135,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     end
     if not kk then
         MGSA_SAMPMSG("Trenutno je automatsko azuriranje onemoguceno!")
+        return true
     else
         MGSA_SAMPMSG("Automatsko azuriranje je ukljuceno!")
     end

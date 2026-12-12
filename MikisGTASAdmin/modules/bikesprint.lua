@@ -116,15 +116,9 @@ local function __bikeJump()
     local model = MGSA_API.gtasaGetPlayerVehicleModel()
     local bike = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
     if not bike then return end
-    local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
-    if not success or pedPtr == 0 then return end
-    local successVeh, vehPtr = pcall(
-        readMemory,
-        pedPtr + ADDR_PED_VEHICLE,
-        4,
-        false
-    )
-    if not successVeh or vehPtr == 0 then return end
+    local ped = MGSA_API.gtasaGetPlayerPointer()
+    if ped == nil then return end
+    local veh = MGSA_API.gtasaGetPlayerVehiclePointer(ped)
     ---------------------
     local lalt = isKeyDown(MGSA_KEY_LALT)
     if lalt then
@@ -132,7 +126,7 @@ local function __bikeJump()
     end
     if not lalt and MGSA_CHARGE > 0 then
         if MGSA_CHARGE % 10 == 0 then
-            writeMemory(vehPtr + 0x4c, 4, representFloatAsInt(0.4 + (0.12 / MGSA_CHARGE)), false)
+            writeMemory(veh + 0x4c, 4, representFloatAsInt(0.4 + (0.12 / MGSA_CHARGE)), false)
         end
         MGSA_CHARGE = MGSA_CHARGE - 1
     end

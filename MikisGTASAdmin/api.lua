@@ -1629,7 +1629,7 @@ local ADDR_VEHICLE_MODEL = 0x22
 local function __gtasaIsPlayerInVehicle()
     local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
     if not success or pedPtr == 0 then return false end
-    local successVeh, vehPtr = pcall(readMemory, PLAYER_PED + ADDR_PED_VEHICLE, 4, false)
+    local successVeh, vehPtr = pcall(readMemory, pedPtr + ADDR_PED_VEHICLE, 4, false)
     if not successVeh then return false end
     return vehPtr ~= 0
 end
@@ -1637,13 +1637,29 @@ end
 local function __gtasaGetPlayerVehicleModel()
     local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
     if not success or pedPtr == 0 then return 0 end
-    local successVeh, vehPtr = pcall(readMemory, PLAYER_PED + ADDR_PED_VEHICLE, 4, false)
+    local successVeh, vehPtr = pcall(readMemory, pedPtr + ADDR_PED_VEHICLE, 4, false)
     if not successVeh or vehPtr == 0 then return 0 end
     local successModel, model = pcall(readMemory, vehPtr + ADDR_VEHICLE_MODEL, 2, false)
     if not successModel then return 0 end
     return model
 end
 
+local function __gtasaGetPlayerPointer()
+    local s, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
+    if not s then return nil end
+    return pedPtr
+end
+
+local function __gtasaGetPlayerVehiclePointer(p)
+    local s, veh = pcall(
+        readMemory,
+        p + ADDR_PED_VEHICLE,
+        4,
+        false
+    )
+    if not s or veh == 0 then return nil end
+    return veh
+end
 
 local function __gtasaIsGameMinimized()
     return not isGameWindowForeground()
@@ -1694,6 +1710,8 @@ end
 
 
 return {
+    gtasaGetPlayerVehiclePointer = __gtasaGetPlayerVehiclePointer,
+    gtasaGetPlayerPointer = __gtasaGetPlayerPointer,
     gtasaGetPlayerVehicleModel = __gtasaGetPlayerVehicleModel,
     gtasaIsPlayerInVehicle = __gtasaIsPlayerInVehicle,
     wait = __wait,

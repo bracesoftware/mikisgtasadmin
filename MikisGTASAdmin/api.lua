@@ -1622,6 +1622,27 @@ function MGSA_DebugPlayer(pid)
     print("================================")
 end
 
+local ADDR_PLAYER_PED = 0xB6F5F0
+local ADDR_PED_VEHICLE = 0x58C
+local ADDR_VEHICLE_MODEL = 0x22
+local function __gtasaIsPlayerInVehicle()
+    local success, pedPtr = readMemory(ADDR_PLAYER_PED, 4, false)
+    if not success or pedPtr == 0 then return false end
+    local successVeh, vehPtr = readMemory(pedPtr + ADDR_PED_VEHICLE, 4, false)
+    if not successVeh then return false end
+    return vehPtr ~= 0
+end
+
+local function __gtasaGetPlayerVehicleModel()
+    local success, pedPtr = readMemory(ADDR_PLAYER_PED, 4, false)
+    if not success or pedPtr == 0 then return 0 end
+    local successVeh, vehPtr = readMemory(pedPtr + ADDR_PED_VEHICLE, 4, false)
+    if not successVeh or vehPtr == 0 then return 0 end
+    local successModel, model = readMemory(vehPtr + ADDR_VEHICLE_MODEL, 2, false)
+    if not successModel then return 0 end
+    return model
+end
+
 local function __gtasaIsGameMinimized()
     return not isGameWindowForeground()
 end
@@ -1671,6 +1692,8 @@ end
 
 
 return {
+    gtasaGetPlayerVehicleModel = __gtasaGetPlayerVehicleModel,
+    gtasaIsPlayerInVehicle = __gtasaIsPlayerInVehicle,
     wait = __wait,
     isSampLoaded = __isSampLoaded,
     isSampAvailable = __isSampAvailable,

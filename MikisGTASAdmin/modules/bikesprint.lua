@@ -1,29 +1,8 @@
 
 local MIKIGTASADMIN_CANSPRINT = true
 local MIKIGTASADMIN_CANSPRINT_OLD = true
-local ADDR_PLAYER_PED = 0xB6F5F0
-local ADDR_PED_VEHICLE = 0x58C
-local ADDR_VEHICLE_MODEL = 0x22
 local BUTTON_SPRINT = MGSA_KEY_R
 local bike = {[481] = true, [509] = true, [510] = true}
-
-local function getVehicleModel()
-    local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
-    if not success or pedPtr == 0 then return 0 end
-    local successVeh, vehPtr = pcall(readMemory, pedPtr + ADDR_PED_VEHICLE, 4, false)
-    if not successVeh or vehPtr == 0 then return 0 end
-    local successModel, model = pcall(readMemory, vehPtr + ADDR_VEHICLE_MODEL, 2, false)
-    if not successModel then return 0 end
-    return model
-end
-
-local function isInVehicle()
-    local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
-    if not success or pedPtr == 0 then return false end
-    local successVeh, vehPtr = pcall(readMemory, pedPtr + ADDR_PED_VEHICLE, 4, false)
-    if not successVeh then return false end
-    return vehPtr ~= 0
-end
 
 local function __toggle()
     MGSARender.loading(2)
@@ -103,8 +82,8 @@ local function __loop()
     end
 
     if MIKIGTASADMIN_CANSPRINT and isKeyDown(BUTTON_SPRINT) then
-        if isInVehicle() then
-            local model = getVehicleModel()
+        if MGSA_API.gtasaIsPlayerInVehicle() then
+            local model = MGSA_API.gtasaGetPlayerVehicleModel()
             if bike[model] then
                 local c = os.clock()
                 if c >= nextPressTime then
@@ -134,9 +113,9 @@ local function __bikeJump()
     if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_BIKE_TWEAKS then return end
     if not MIKIGTASADMIN_CANSPRINT then return end
-    local model = getVehicleModel()
-    local onBike = isInVehicle() and bike[model]
-    if not onBike then return end
+    local model = MGSA_API.gtasaGetPlayerVehicleModel()
+    local bike = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
+    if not bike then return end
     local success, pedPtr = pcall(readMemory, ADDR_PLAYER_PED, 4, false)
     if not success or pedPtr == 0 then return end
     local successVeh, vehPtr = pcall(

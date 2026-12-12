@@ -17,13 +17,13 @@ local function __1()
 
     return version
 end
---validan pointer
-local function __2(refFunction)
-    if type(refFunction) ~= "function" then
+--validan pointer, rf argument oznacava ref func
+local function __2(rf)
+    if type(rf) ~= "function" then
         return nil
     end
 
-    local ok, pointer = pcall(refFunction)
+    local ok, pointer = pcall(rf)
 
     if not ok or not __0(pointer) then
         return nil

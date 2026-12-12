@@ -273,6 +273,23 @@ local function drawRadar()
         },
         MGSA_RENDER_ALIGNMENT_LEFT
     )
+    MGSARender.renderComplexLabel(
+        MGSA_FONT, tx,ty + yoff * 8,
+        {
+            {
+                text = "Rendering logika: ",
+                color = TURQOISE
+            },
+            {
+                text = string.format("%d fps",
+                    MGSA_LOCAL_PLAYER_DATA.fps < MGSA_ANIMATION_FPS and
+                    MGSA_LOCAL_PLAYER_DATA.fps or MGSA_ANIMATION_FPS
+                ),
+                color = BRIGHT_TURQOISE
+            }
+        },
+        MGSA_RENDER_ALIGNMENT_LEFT
+    )
 
     renderDrawBox(rx - 2, ry - 2, rw + 4, rh + 4, 0xE610141A)
     renderDrawBox(rx, ry, rw, rh, 0xB3161C24)

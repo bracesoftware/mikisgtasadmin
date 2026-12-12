@@ -379,8 +379,8 @@ local function FADE_OUT_(handle)
                 handle.render = false
                 return
             end
-            handle.opacity = handle.opacity - math.floor(handle.max_opacity / handle.max_y_offset)
-            handle.pos.y = handle.pos.y + 1
+            handle.opacity = handle.opacity - math.floor(handle.max_opacity / handle.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+            handle.pos.y = handle.pos.y + 1 * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
         end, true
     )
 end
@@ -400,6 +400,7 @@ local function FADE_IN_(duration, handle)
     handle.opacity = 0
     handle.pos.y = handle.max_y_offset
     handle.render = true
+    handle.delay = MGSA_LOCAL_PLAYER_DATA.rendering.delay
 
     handle.timer2 = MGSA_CHRONO.task(
         duration, function (id)
@@ -416,8 +417,8 @@ local function FADE_IN_(duration, handle)
                 handle.timer = nil
                 return
             end
-            handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset)
-            handle.pos.y = handle.pos.y - 1
+            handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+            handle.pos.y = handle.pos.y - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
         end, true
     )
 end
@@ -435,24 +436,6 @@ local function __loop()
     if MGSA_API.gtasaIsGameMinimized() then return end
     --oscillating loading bar
     if LOADING_BAR_INFO.render then
-        if (
-            LOADING_BAR_INFO.bar_info.len < LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset
-            or LOADING_BAR_INFO.bar_info.len > LOADING_BAR_INFO.bar_info.avglen + LOADING_BAR_INFO.bar_info.max_offset
-        ) then
-            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.avglen
-        end
-        if LOADING_BAR_INFO.bar_info.mode == 0 then
-            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.len - 1
-        else
-            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.len + 1
-        end
-
-        if LOADING_BAR_INFO.bar_info.len >= LOADING_BAR_INFO.bar_info.avglen + LOADING_BAR_INFO.bar_info.max_offset then
-            LOADING_BAR_INFO.bar_info.mode = 0
-        elseif LOADING_BAR_INFO.bar_info.len <= LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset then
-            LOADING_BAR_INFO.bar_info.mode = 1
-        end
-
         local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - LOADING_BAR_INFO.dim.width) * 0.5) + LOADING_BAR_INFO.pos.x
         local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - LOADING_BAR_INFO.dim.height) * 0.5) + LOADING_BAR_INFO.pos.y
 
@@ -495,8 +478,6 @@ local function __loop()
             LOADING_BAR_INFO.bar_info.start_x = start_x
         end
 
-        LOADING_BAR_INFO.bar_info.start_x = LOADING_BAR_INFO.bar_info.start_x + 4
-
         local stop_x2 = LOADING_BAR_INFO.bar_info.start_x + LOADING_BAR_INFO.bar_info.len
         local remaining = 0
         if stop_x2 > stop_x then
@@ -519,27 +500,6 @@ local function __loop()
     end
     --rotating circle segment
     if LOADING_SCREEN_INFO.render then
-        LOADING_SCREEN_INFO.angle = LOADING_SCREEN_INFO.angle + 4
-        if LOADING_SCREEN_INFO.angle >= 361 then LOADING_SCREEN_INFO.angle = 0 end
-
-        if (
-            LOADING_SCREEN_INFO.arc.len < LOADING_SCREEN_INFO.arc.avglen - LOADING_SCREEN_INFO.arc.max_offset
-            or LOADING_SCREEN_INFO.arc.len > LOADING_SCREEN_INFO.arc.avglen + LOADING_SCREEN_INFO.arc.max_offset
-        ) then
-            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.avglen
-        end
-        if LOADING_SCREEN_INFO.arc.mode == 0 then
-            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.len - 1
-        else
-            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.len + 1
-        end
-
-        if LOADING_SCREEN_INFO.arc.len >= LOADING_SCREEN_INFO.arc.avglen + LOADING_SCREEN_INFO.arc.max_offset then
-            LOADING_SCREEN_INFO.arc.mode = 0
-        elseif LOADING_SCREEN_INFO.arc.len <= LOADING_SCREEN_INFO.arc.avglen - LOADING_SCREEN_INFO.arc.max_offset then
-            LOADING_SCREEN_INFO.arc.mode = 1
-        end
-
         local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - LOADING_SCREEN_INFO.dim.width) * 0.5) + LOADING_SCREEN_INFO.pos.x
         local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - LOADING_SCREEN_INFO.dim.height) * 0.5) + LOADING_SCREEN_INFO.pos.y
 
@@ -566,6 +526,64 @@ local function __loop()
         )
     end
 end
+
+local function __math()
+    --line
+    if LOADING_BAR_INFO.render then
+        if LOADING_BAR_INFO.bar_info.len < LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset then
+            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset
+        end
+        if LOADING_BAR_INFO.bar_info.len > LOADING_BAR_INFO.bar_info.avglen + LOADING_BAR_INFO.bar_info.max_offset then
+            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.avglen + LOADING_BAR_INFO.bar_info.max_offset
+        end
+        if LOADING_BAR_INFO.bar_info.mode == 0 then
+            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.len - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+        else
+            LOADING_BAR_INFO.bar_info.len = LOADING_BAR_INFO.bar_info.len + MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+        end
+
+        if LOADING_BAR_INFO.bar_info.len >= LOADING_BAR_INFO.bar_info.avglen + LOADING_BAR_INFO.bar_info.max_offset then
+            LOADING_BAR_INFO.bar_info.mode = 0
+        elseif LOADING_BAR_INFO.bar_info.len <= LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset then
+            LOADING_BAR_INFO.bar_info.mode = 1
+        end
+
+        LOADING_BAR_INFO.bar_info.start_x = LOADING_BAR_INFO.bar_info.start_x + 4 * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+    end
+    --rotating circle
+    if LOADING_SCREEN_INFO.render then
+        LOADING_SCREEN_INFO.angle = LOADING_SCREEN_INFO.angle + 5 * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+        if LOADING_SCREEN_INFO.angle > 360 then
+            LOADING_SCREEN_INFO.angle = 360 - LOADING_SCREEN_INFO.angle
+        end
+
+        if LOADING_SCREEN_INFO.arc.len < LOADING_SCREEN_INFO.arc.avglen - LOADING_SCREEN_INFO.arc.max_offset then
+            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.avglen - LOADING_SCREEN_INFO.arc.max_offset
+        end
+
+        if LOADING_SCREEN_INFO.arc.len > LOADING_SCREEN_INFO.arc.avglen + LOADING_SCREEN_INFO.arc.max_offset then
+            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.avglen + LOADING_SCREEN_INFO.arc.max_offset
+        end
+
+        if LOADING_SCREEN_INFO.arc.mode == 0 then
+            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.len - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+        else
+            LOADING_SCREEN_INFO.arc.len = LOADING_SCREEN_INFO.arc.len + MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+        end
+
+        if LOADING_SCREEN_INFO.arc.len >= LOADING_SCREEN_INFO.arc.avglen + LOADING_SCREEN_INFO.arc.max_offset then
+            LOADING_SCREEN_INFO.arc.mode = 0
+        elseif LOADING_SCREEN_INFO.arc.len <= LOADING_SCREEN_INFO.arc.avglen - LOADING_SCREEN_INFO.arc.max_offset then
+            LOADING_SCREEN_INFO.arc.mode = 1
+        end
+    end
+end
+
+MGSA_RENDER_LOOP = MGSA_CHRONO.task(
+    MGSA_LOCAL_PLAYER_DATA.rendering.delay, function (id)
+        __math()
+    end, true
+)
 
 return {
     setColorOpacity = __setColorOpacity,

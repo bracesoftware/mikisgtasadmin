@@ -60,13 +60,20 @@ local function __loop()
     return
 end
 
-MGSA_CHRONO.task(
-    0.001, function (id)
+local MGSA_ALT_CHAT_MATH_RENDERING = MGSA_CHRONO.task(
+    MGSA_LOCAL_PLAYER_DATA.rendering.delay, function (id)
         for _, msg in ipairs(MESSAGE_HISTORY) do
             if not (msg.x_offset <= 0) then
-                msg.x_offset = msg.x_offset - 1
+                msg.x_offset = msg.x_offset - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
             end
             if msg.x_offset < 0 then msg.x_offset = 0 end
+        end
+    end, true
+)
+
+local MGSA_ALT_CHAT_MATH = MGSA_CHRONO.task(
+    0.001, function (id)
+        for _, msg in ipairs(MESSAGE_HISTORY) do
             if msg.time > 0 then msg.time = msg.time - 1 end
         end
     end, true

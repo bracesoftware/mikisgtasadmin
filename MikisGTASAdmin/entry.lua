@@ -70,6 +70,7 @@ COLOR_BRIGHT_TURQOISE = "{97d4de}"
 -----------KOMANDE_----------------
 MGSA = "mgsa"
 MIKIS_GTASADMIN_HELP = "mikisgtasadmin"
+MGSA_ANIMATION_FPS = 60 --animation fps
 MGSA_LOCAL_PLAYER_DATA = {
     pos = {
         x = 0, y = 0, z = 0,
@@ -83,7 +84,9 @@ MGSA_LOCAL_PLAYER_DATA = {
     rendering = {
         speed = 0,
         screen_width = 0,
-        screen_height = 0
+        screen_height = 0,
+        delay = 1 / MGSA_ANIMATION_FPS, --anims in x fps
+        conversion_factor = 167 / MGSA_ANIMATION_FPS
     },
     cps = 0
 }

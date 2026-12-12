@@ -68,6 +68,7 @@ local function __open()
 
     CONSOLE_INFO.opacity = 0
     CONSOLE_INFO.pos.y = CONSOLE_INFO.max_y_offset
+    CONSOLE_INFO.delay = MGSA_LOCAL_PLAYER_DATA.rendering.delay
 
     CONSOLE_INFO.timer = MGSA_CHRONO.task(
         CONSOLE_INFO.delay, function (id)
@@ -78,8 +79,8 @@ local function __open()
                 CONSOLE_INFO.timer = nil
                 return
             end
-            CONSOLE_INFO.opacity = CONSOLE_INFO.opacity + math.floor(CONSOLE_INFO.max_opacity / CONSOLE_INFO.max_y_offset)
-            CONSOLE_INFO.pos.y = CONSOLE_INFO.pos.y - 1
+            CONSOLE_INFO.opacity = CONSOLE_INFO.opacity + math.floor(CONSOLE_INFO.max_opacity / CONSOLE_INFO.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+            CONSOLE_INFO.pos.y = CONSOLE_INFO.pos.y - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
         end, true
     )
 
@@ -123,8 +124,8 @@ local function __close()
                 render = false
                 return
             end
-            CONSOLE_INFO.opacity = CONSOLE_INFO.opacity - math.floor(CONSOLE_INFO.max_opacity / CONSOLE_INFO.max_y_offset)
-            CONSOLE_INFO.pos.y = CONSOLE_INFO.pos.y + 1
+            CONSOLE_INFO.opacity = CONSOLE_INFO.opacity - math.floor(CONSOLE_INFO.max_opacity / CONSOLE_INFO.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+            CONSOLE_INFO.pos.y = CONSOLE_INFO.pos.y + MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
         end, true
     )
 

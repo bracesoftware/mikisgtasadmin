@@ -150,7 +150,7 @@ MGSA_CHRONO.task(0.01, function (id)
         ICON_OPACITY = OPACITY_RANGE
     end
 end, true)
-
+local MGSA_LOL = MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB
 local function drawRadar()
     local rx, ry, rw, rh = getRadarRect()
     local cx = rx + rw * 0.5
@@ -213,8 +213,16 @@ local function drawRadar()
         MGSA_FONT, tx,ty + yoff * 2,
         {
             {
-                text = "Pozicija:",
+                text = "Pozicija: "..MGSA_LOL,
                 color = TURQOISE
+            },
+            {
+                text = "Model skina: ",
+                color = TURQOISE
+            },
+            {
+                text = string.format("%d", MGSA_LOCAL_PLAYER_DATA.skin),
+                color = BRIGHT_TURQOISE
             }
         },
         MGSA_RENDER_ALIGNMENT_LEFT

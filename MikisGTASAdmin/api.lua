@@ -558,6 +558,12 @@ local function __sampGetPlayerSkinModel(id)
     if not doesCharExist(ped) then return 0 end
     return getCharModel(ped)
 end
+
+local function __gtasaGetLocalPlayerSkinModel()
+    local ped = PLAYER_PED
+    if not doesCharExist(ped) then return 0 end
+    return getCharModel(ped)
+end
 ------------------------------------------------------
 local MGSA_WEAPON_LIST = {
     [0] = "Sake - Nije naoruzan",
@@ -1764,5 +1770,6 @@ return {
     sampGetLocalPlayerId = __sampGetLocalPlayerId,
     sampStringToLuaString = __sampStringToLuaString,
     gtasaGetCharBonePos = __gtasaGetCharBonePos,
-    gtasaGetPlayerBoneIdentifiers = __gtasaGetPlayerBoneIdentifiers
+    gtasaGetPlayerBoneIdentifiers = __gtasaGetPlayerBoneIdentifiers,
+    gtasaGetLocalPlayerSkinModel = __gtasaGetLocalPlayerSkinModel
 }

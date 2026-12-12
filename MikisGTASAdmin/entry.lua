@@ -81,6 +81,7 @@ MGSA_LOCAL_PLAYER_DATA = {
     score = 0,
     ping = 0,
     id = -1,
+    skin = 0,
     rendering = {
         speed = 0,
         screen_width = 0,
@@ -702,6 +703,11 @@ function MGSA_ENTRY()
         1.3, function (id)
             MGSA_LOCAL_PLAYER_DATA.ping = MGSA_API.sampGetLocalPlayerPing()
         end,true
+    )
+    MGSA_CHRONO.task(
+        3.4, function (id)
+            MGSA_LOCAL_PLAYER_DATA.skin = MGSA_API.gtasaGetLocalPlayerSkinModel()
+        end, true
     )
 
     while true do

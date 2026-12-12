@@ -117,9 +117,9 @@ local function __bikeJump()
     local bike = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
     if not bike then return end
     local ped = MGSA_API.gtasaGetPlayerPointer()
-    if ped == nil then return end
+    if ped == nil or ped == 0 then return end
     local veh = MGSA_API.gtasaGetPlayerVehiclePointer(ped)
-    if veh == nil then return end
+    if veh == nil or veh == 0 then return end
     ---------------------
     local lalt = isKeyDown(MGSA_KEY_LALT)
     if lalt then

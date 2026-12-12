@@ -645,8 +645,9 @@ local function __loop()
             )
             if cx1 ~= nil then
                 local int = baseint - (k * 18)
-                if int < 0 then int = 0 end
-
+                if int < 0 then
+                    int = 0
+                end
                 renderDrawLine(
                     cx1, cy1,
                     cx2, cy2,

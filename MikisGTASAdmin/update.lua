@@ -117,6 +117,27 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         return false
     end
 
+    local AUTOUPDATE_FILE_NAME = "autoupdate.lua"
+    local autoupdateFile = downfunc(
+        githubinf.BASE_URL.."MikisGTASAdmin/"..AUTOUPDATE_FILE_NAME,
+        roooooot..AUTOUPDATE_FILE_NAME
+    )
+    if not autoupdateFile then
+        MGSA_SAMPMSG("Nije moguce preuzeti informacije o mogucnosti azuriranja!")
+        return false
+    end
+    ok, result = pcall(dofile, roooooot .. AUTOUPDATE_FILE_NAME)
+    if not ok or type(result) ~= "boolean" then
+        MGSA_SAMPMSG("Preuzete nevaljane informacije sa servera!")
+        MGSA_SAMPMSG("Pokusajte pokrenuti igru ponovo...")
+        return false
+    end
+    if not result then
+        MGSA_SAMPMSG("Trenutno je automatsko azuriranje onemoguceno!")
+    else
+        MGSA_SAMPMSG("Automatsko azuriranje je ukljuceno!")
+    end
+
     MGSA_FILES = result
 
     for _, file in ipairs(MGSA_FILES) do

@@ -5,6 +5,9 @@ local inputText = ""
 local maxLength = 96
 local render = false
 
+local POS = {
+    x = 0, y = 0
+}
 local WIDTH = 500
 local HEIGHT = 145
 local MGSA_COMMAND_CONSOLE_OPEN = false
@@ -19,6 +22,7 @@ local COLORS = {
     inputBorder = TURQOISE,
     footer = WINDOW_TEXT_COL
 }
+local ANIMATION_ID = nil
 
 local CONSOLE_INFO = {
     timer = nil,
@@ -66,6 +70,11 @@ local function __open()
         CONSOLE_INFO.timer = nil
     end
 
+    if ANIMATION_ID ~= nil then
+        MGSARender.killShiningAnimation(ANIMATION_ID)
+        ANIMATION_ID = nil
+    end
+
     CONSOLE_INFO.opacity = 0
     CONSOLE_INFO.pos.y = CONSOLE_INFO.max_y_offset
     CONSOLE_INFO.delay = MGSA_LOCAL_PLAYER_DATA.rendering.delay
@@ -77,6 +86,7 @@ local function __open()
                 CONSOLE_INFO.pos.y = 0
                 MGSA_CHRONO.kill(CONSOLE_INFO.timer)
                 CONSOLE_INFO.timer = nil
+                ANIMATION_ID = MGSARender.renderShiningAnimation(POS.x, POS.y, WIDTH,HEIGHT)
                 return
             end
             CONSOLE_INFO.opacity = CONSOLE_INFO.opacity + math.floor(CONSOLE_INFO.max_opacity / CONSOLE_INFO.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
@@ -114,6 +124,11 @@ local function __close()
     if CONSOLE_INFO.timer ~= nil then
         MGSA_CHRONO.kill(CONSOLE_INFO.timer)
         CONSOLE_INFO.timer = nil
+    end
+
+    if ANIMATION_ID ~= nil then
+        MGSARender.killShiningAnimation(ANIMATION_ID)
+        ANIMATION_ID = nil
     end
 
     CONSOLE_INFO.timer = MGSA_CHRONO.task(
@@ -244,7 +259,8 @@ local function __render()
 
     local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) + CONSOLE_INFO.pos.x
     local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - HEIGHT) * 0.5) + CONSOLE_INFO.pos.y
-
+    POS.x = x
+    POS.y = y
     renderDrawBoxWithBorder(
         x, y,
         WIDTH, HEIGHT,

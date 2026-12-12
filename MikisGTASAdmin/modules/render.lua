@@ -312,6 +312,7 @@ end
 
 -------------------------------------- funny
 local LOADING_SCREEN_INFO = {
+    x = 0, y = 0,
     opacity = 0,
     timer = nil,
     pos = {
@@ -332,10 +333,11 @@ local LOADING_SCREEN_INFO = {
         mode = 1,
         max_offset = 100,
         len = 0
-    }
+    },anim = nil
 }
 
 local LOADING_BAR_INFO = {
+    x = 0, y = 0,
     opacity = 0,
     timer = nil,
     timer2 = nil,
@@ -357,9 +359,95 @@ local LOADING_BAR_INFO = {
         len = 0,
         start_x = 0,
         temp = 300
-    }
+    }, anim = nil
 }
+---------------------------------------------------------------
+local MGSA_SHINING_ANIMATIONS = {}
+local MGSA_SHINING_ANIM_ANGLE = 78
+local MGSA_SHINING_ANIM_TAN = math.tan(math.rad(MGSA_SHINING_ANIM_ANGLE))
+local ANIM_ID = 1
 
+local function __clipLineToBox(x1, y1, x2, y2, bx, by, bw, bh)
+    local dx = x2 - x1
+    local dy = y2 - y1
+    local t0, t1 = 0.0, 1.0
+
+    local minX, maxX = bx, bx + bw
+    local minY, maxY = by, by + bh
+
+    local p = { -dx, dx, -dy, dy }
+    local q = { x1 - minX, maxX - x1, y1 - minY, maxY - y1 }
+
+    for i = 1, 4 do
+        if p[i] == 0 then
+            if q[i] < 0 then
+                return nil
+            end
+        else
+            local r = q[i] / p[i]
+            if p[i] < 0 then
+                if r > t1 then return nil end
+                if r > t0 then t0 = r end
+            else
+                if r < t0 then return nil end
+                if r < t1 then t1 = r end
+            end
+        end
+    end
+
+    if t0 > t1 then return nil end
+
+    return x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy
+end
+
+
+local function __renderShiningAnimationComplex(x, y, w, h, lc, ss, v)
+    if w <= 0 or h <= 0 or lc <= 0 or ss <= 0 or v <= 0 then
+        return nil
+    end
+    local dySpan = h
+    local dxSpan = dySpan / MGSA_SHINING_ANIM_TAN
+    local totalTravel = w + math.abs(dxSpan) + (lc * ss) + 20
+
+    local id = ANIM_ID
+    ANIM_ID = ANIM_ID + 1
+    MGSA_SHINING_ANIMATIONS[id] = {
+        x = x,
+        y = y,
+        w = w,
+        h = h,
+        dxSpan = dxSpan,
+        dySpan = dySpan,
+        offset = -(lc * ss),
+        maxOffset = totalTravel,
+        speed = v,
+        lc = lc,
+        spacing = ss
+    }
+    return id
+end
+
+local function __renderShiningAnimation(x, y, w, h)
+    return __renderShiningAnimationComplex(x,y,w,h, 8, 18, 3.5)
+end
+
+local function __killShiningAnimation(id)
+    if id == nil then return end
+    local anim = MGSA_SHINING_ANIMATIONS[id]
+    if anim ~= nil then
+        anim.killop = 100
+    end
+end
+
+
+local function __renderDrawLinePoints(point1, point2, thickness, col)
+    renderDrawLine(
+        point1.x, point1.y,
+        point2.x, point2.y,
+        thickness, col
+    )
+end
+-----------------------------------------------------------------
 local function FADE_OUT_(handle)
     if handle.timer ~= nil then
         MGSA_CHRONO.kill(handle.timer)
@@ -369,6 +457,11 @@ local function FADE_OUT_(handle)
     if handle.timer2 ~= nil then
         MGSA_CHRONO.kill(handle.timer2)
         handle.timer2 = nil
+    end
+
+    if handle.anim ~= nil then
+        __killShiningAnimation(handle.anim)
+        handle.anim = nil
     end
 
     handle.timer = MGSA_CHRONO.task(
@@ -408,6 +501,11 @@ local function FADE_IN_(duration, handle)
         end,false
     )
 
+    if handle.anim ~= nil then
+        __killShiningAnimation(handle.anim)
+        handle.anim = nil
+    end
+
     handle.timer = MGSA_CHRONO.task(
         handle.delay, function (id)
             if handle.opacity >= 100 or handle.pos.y <= 0 then
@@ -415,6 +513,7 @@ local function FADE_IN_(duration, handle)
                 handle.pos.y = 0
                 MGSA_CHRONO.kill(handle.timer)
                 handle.timer = nil
+                handle.anim = __renderShiningAnimation(handle.x,handle.y,handle.dim.width,handle.dim.height)
                 return
             end
             handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
@@ -438,7 +537,8 @@ local function __loop()
     if LOADING_BAR_INFO.render then
         local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - LOADING_BAR_INFO.dim.width) * 0.5) + LOADING_BAR_INFO.pos.x
         local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - LOADING_BAR_INFO.dim.height) * 0.5) + LOADING_BAR_INFO.pos.y
-
+        LOADING_BAR_INFO.x = x
+        LOADING_BAR_INFO.y = y
         renderDrawBoxWithBorder(
             x, y,
             LOADING_BAR_INFO.dim.width, LOADING_BAR_INFO.dim.height,
@@ -502,7 +602,8 @@ local function __loop()
     if LOADING_SCREEN_INFO.render then
         local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - LOADING_SCREEN_INFO.dim.width) * 0.5) + LOADING_SCREEN_INFO.pos.x
         local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - LOADING_SCREEN_INFO.dim.height) * 0.5) + LOADING_SCREEN_INFO.pos.y
-
+        LOADING_SCREEN_INFO.x = x
+        LOADING_SCREEN_INFO.y = y
         renderDrawBoxWithBorder(
             x, y,
             LOADING_SCREEN_INFO.dim.width, LOADING_SCREEN_INFO.dim.height,
@@ -525,9 +626,54 @@ local function __loop()
             32,4.0,LOADING_SCREEN_INFO.arc.len,LOADING_SCREEN_INFO.angle
         )
     end
+    --shining anim
+    for id, anim in pairs(MGSA_SHINING_ANIMATIONS) do
+        local baseint = 85
+        if anim.killop ~= nil then
+            baseint = math.max(0, math.min(85, anim.killop))
+        end
+
+        for k = 0, anim.lc - 1 do
+            local off = anim.offset - (k * anim.spacing)
+            local x1 = anim.x + off
+            local y1 = anim.y
+            local x2 = x1 - anim.dxSpan
+            local y2 = anim.y + anim.dySpan
+            local cx1, cy1, cx2, cy2 = __clipLineToBox(
+                x1, y1, x2, y2,
+                anim.x, anim.y, anim.w, anim.h
+            )
+            if cx1 ~= nil then
+                local int = baseint - (k * 18)
+                if int < 0 then int = 0 end
+
+                renderDrawLine(
+                    cx1, cy1,
+                    cx2, cy2,
+                    2.0,
+                    __setColorOpacity(SVIJETLO_SIVA, int)
+                )
+            end
+        end
+    end
+
 end
 
 local function __math()
+    --shining anim
+    for id, anim in pairs(MGSA_SHINING_ANIMATIONS) do
+        if anim ~= nil then
+            anim.offset = anim.offset + (anim.speed * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor)
+            if anim.killop ~= nil then
+                anim.killop = anim.killop - (8 * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor)
+                if anim.killop <= 0 then
+                    MGSA_SHINING_ANIMATIONS[id] = nil
+                end
+            elseif anim.offset > anim.maxOffset then
+                MGSA_SHINING_ANIMATIONS[id] = nil
+            end
+        end
+    end
     --line
     if LOADING_BAR_INFO.render then
         if LOADING_BAR_INFO.bar_info.len < LOADING_BAR_INFO.bar_info.avglen - LOADING_BAR_INFO.bar_info.max_offset then
@@ -602,5 +748,7 @@ return {
     renderComplexLabel = __renderComplexLabel,
     load = __load,
     drawCircle = __drawCircle,
-    getRenderCoefficient = __getRenderCoefficient
+    getRenderCoefficient = __getRenderCoefficient,
+    renderShiningAnimation = __renderShiningAnimation,
+    killShiningAnimation = __killShiningAnimation
 }

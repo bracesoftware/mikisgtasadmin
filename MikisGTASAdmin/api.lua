@@ -1626,20 +1626,18 @@ local ADDR_PLAYER_PED = 0xB6F5F0
 local ADDR_PED_VEHICLE = 0x58C
 local ADDR_VEHICLE_MODEL = 0x22
 local function __gtasaIsPlayerInVehicle()
-    local success, pedPtr = readMemory(ADDR_PLAYER_PED, 4, false)
-    if not success or pedPtr == 0 then return false end
-    local successVeh, vehPtr = readMemory(pedPtr + ADDR_PED_VEHICLE, 4, false)
-    if not successVeh then return false end
+    local pedPtr = readMemory(ADDR_PLAYER_PED, 4, false)
+    if pedPtr == 0 then return false end
+    local vehPtr = readMemory(pedPtr + ADDR_PED_VEHICLE, 4, false)
     return vehPtr ~= 0
 end
 
 local function __gtasaGetPlayerVehicleModel()
-    local success, pedPtr = readMemory(ADDR_PLAYER_PED, 4, false)
-    if not success or pedPtr == 0 then return 0 end
-    local successVeh, vehPtr = readMemory(pedPtr + ADDR_PED_VEHICLE, 4, false)
-    if not successVeh or vehPtr == 0 then return 0 end
-    local successModel, model = readMemory(vehPtr + ADDR_VEHICLE_MODEL, 2, false)
-    if not successModel then return 0 end
+    local pedPtr = readMemory(ADDR_PLAYER_PED, 4, false)
+    if pedPtr == 0 then return 0 end
+    local vehPtr = readMemory(pedPtr + ADDR_PED_VEHICLE, 4, false)
+    if vehPtr == 0 then return 0 end
+    local model = readMemory(vehPtr + ADDR_VEHICLE_MODEL, 2, false)
     return model
 end
 

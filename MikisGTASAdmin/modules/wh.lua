@@ -335,7 +335,11 @@ local function whRenderPlayer(id)
                     font, sx, sy + linesize * 3,
                     {
                         {
-                            text = afk and "Moguc AFK!"..MGSA_TAB or "",
+                            text = afk and "Moguc AFK!" or "",
+                            color = SIVA
+                        },
+                        {
+                            text = MGSA_TAB and (afk and air) or "",
                             color = SIVA
                         },
                         {

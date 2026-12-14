@@ -1714,8 +1714,16 @@ local function __gtasaGetPlayerBoneIdentifiers()
     }
 end
 
+local function __sampIsPlayerInAir(playerid)
+    local ok, ped = __sampGetCharHandleBySampPlayerId(playerid)
+    if ok then
+        return isCharInAir(ped)
+    end
+    return false
+end
 
 return {
+    sampIsPlayerInAir = __sampIsPlayerInAir,
     gtasaGetPlayerVehiclePointer = __gtasaGetPlayerVehiclePointer,
     gtasaGetPlayerPointer = __gtasaGetPlayerPointer,
     gtasaGetPlayerVehicleModel = __gtasaGetPlayerVehicleModel,

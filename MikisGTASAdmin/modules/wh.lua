@@ -301,6 +301,7 @@ local function whRenderPlayer(id)
                     font = MGSA_FONT_SMALL
                     linesize = 12
                 end
+                local air = MGSA_API.sampIsPlayerInAir(id)
                 --------------------------------------
                 whRenderPlayerStickman(ped, MGSA_STICKMAN_COLOR)
                 sy = sy - linesize * 3
@@ -330,11 +331,19 @@ local function whRenderPlayer(id)
                 )
                 MGSARender.renderHealthBar(font, hp, sx, sy + linesize)
                 MGSARender.renderArmorBar(font, armor, sx, sy + 2 * linesize)
-                if afk then
-                    MGSARender.renderCenteredText(
-                        font, "Moguc AFK!", sx, sy + linesize * 3, SIVA
-                    )
-                end
+                MGSA_COMPLEX_LABEL_RENDER(
+                    font, sx, sy + linesize * 3,
+                    {
+                        {
+                            text = afk and "Moguc AFK!"..MGSA_TAB or "",
+                            color = SIVA
+                        },
+                        {
+                            text = air and "Moguc FlyHack!" or "",
+                            color = SIVA
+                        }
+                    }
+                )
                 MGSA_COMPLEX_LABEL_RENDER(
                     font, sx, sy + linesize * 4,
                     {

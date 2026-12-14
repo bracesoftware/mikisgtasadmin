@@ -123,7 +123,7 @@ local function __bikeJump()
     ---------------------
     local lalt = isKeyDown(MGSA_KEY_LALT)
     if lalt then
-        if not isCharInAir(PLAYER_PED) then
+        if not (getCharHeightAboveGround(PLAYER_PED) >= 2) then
             MGSA_CHARGE = MGSA_CHARGE + 1
         end
     end

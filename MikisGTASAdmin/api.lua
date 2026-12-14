@@ -696,6 +696,14 @@ local function __loop()
         MGSA_DIALOG_OPEN = dialog.m_bIsActive ~= 0
     end
 end
+
+local function __sampIsPlayerInAir(playerid)
+    local ok, ped = __sampGetCharHandleBySampPlayerId(playerid)
+    if ok then
+        return isCharInAir(ped)
+    end
+    return false
+end
 ---------------------------------------------------------
 local MGSA_PLAYERS_INFO = {
     POOL = {},
@@ -765,6 +773,7 @@ local function updatePlayerPoolBatch()
             end
             local weapid, weapname = __sampGetPlayerWeaponInfo(id)
             local afk = __sampIsPlayerPossiblyAway(id)
+            local air = __sampIsPlayerInAir(id)
             pool[id] = {
                 id = id,
                 nickname = nickname,
@@ -777,7 +786,8 @@ local function updatePlayerPoolBatch()
                 color = col,
                 weapid = weapid,
                 weapname = weapname,
-                afk = afk
+                afk = afk,
+                air = air
             }
         else
             pool[id] = nil
@@ -859,6 +869,13 @@ local function __sampIsPlayerPossiblyAwayFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
         return player.afk
+    end
+    return true
+end
+local function __sampIsPlayerInAirFromPool(id)
+    local player = MGSA_PLAYERS_INFO.POOL[id]
+    if player then
+        return player.air
     end
     return true
 end
@@ -1714,16 +1731,9 @@ local function __gtasaGetPlayerBoneIdentifiers()
     }
 end
 
-local function __sampIsPlayerInAir(playerid)
-    local ok, ped = __sampGetCharHandleBySampPlayerId(playerid)
-    if ok then
-        return isCharInAir(ped)
-    end
-    return false
-end
-
 return {
     sampIsPlayerInAir = __sampIsPlayerInAir,
+    sampIsPlayerInAirFromPool = __sampIsPlayerInAirFromPool,
     gtasaGetPlayerVehiclePointer = __gtasaGetPlayerVehiclePointer,
     gtasaGetPlayerPointer = __gtasaGetPlayerPointer,
     gtasaGetPlayerVehicleModel = __gtasaGetPlayerVehicleModel,

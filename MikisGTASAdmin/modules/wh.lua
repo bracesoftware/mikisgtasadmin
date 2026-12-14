@@ -301,7 +301,7 @@ local function whRenderPlayer(id)
                     font = MGSA_FONT_SMALL
                     linesize = 12
                 end
-                local air = MGSA_API.sampIsPlayerInAir(id)
+                local air = MGSA_API.sampIsPlayerInAirFromPool(id)
                 --------------------------------------
                 whRenderPlayerStickman(ped, MGSA_STICKMAN_COLOR)
                 sy = sy - linesize * 3

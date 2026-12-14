@@ -123,7 +123,9 @@ local function __bikeJump()
     ---------------------
     local lalt = isKeyDown(MGSA_KEY_LALT)
     if lalt then
-        MGSA_CHARGE = MGSA_CHARGE + 1
+        if not isCharInAir(PLAYER_PED) then
+            MGSA_CHARGE = MGSA_CHARGE + 1
+        end
     end
     if not lalt and MGSA_CHARGE > 0 then
         if MGSA_CHARGE % 10 == 0 then

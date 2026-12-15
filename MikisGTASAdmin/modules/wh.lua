@@ -339,7 +339,7 @@ local function whRenderPlayer(id)
                             color = SIVA
                         },
                         {
-                            text = MGSA_TAB and (afk and air) or "",
+                            text = (afk and air) and MGSA_TAB or "",
                             color = SIVA
                         },
                         {

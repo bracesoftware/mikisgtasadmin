@@ -311,6 +311,9 @@ local function __load()
 end
 
 -------------------------------------- funny
+local RENDER_ELEMENTS_GENINF = {
+    border_thickness = 1.5
+}
 local LOADING_SCREEN_INFO = {
     x = 0, y = 0,
     opacity = 0,
@@ -513,7 +516,12 @@ local function FADE_IN_(duration, handle)
                 handle.pos.y = 0
                 MGSA_CHRONO.kill(handle.timer)
                 handle.timer = nil
-                handle.anim = __renderShiningAnimation(handle.x,handle.y,handle.dim.width,handle.dim.height)
+                handle.anim = __renderShiningAnimation(
+                    handle.x + RENDER_ELEMENTS_GENINF.border_thickness,
+                    handle.y + RENDER_ELEMENTS_GENINF.border_thickness,
+                    handle.dim.width - RENDER_ELEMENTS_GENINF.border_thickness * 2,
+                    handle.dim.height - RENDER_ELEMENTS_GENINF.border_thickness * 2
+                )
                 return
             end
             handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
@@ -543,7 +551,7 @@ local function __loop()
             x, y,
             LOADING_BAR_INFO.dim.width, LOADING_BAR_INFO.dim.height,
             __setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_BAR_INFO.opacity - 25),
-            1.5,
+            RENDER_ELEMENTS_GENINF.border_thickness,
             __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_BAR_INFO.opacity - 10)
         )
 
@@ -608,7 +616,7 @@ local function __loop()
             x, y,
             LOADING_SCREEN_INFO.dim.width, LOADING_SCREEN_INFO.dim.height,
             __setColorOpacity(WINDOW_BACKGROUND_COL, LOADING_SCREEN_INFO.opacity - 25),
-            1.5,
+            RENDER_ELEMENTS_GENINF.border_thickness,
             __setColorOpacity(MGSA_STICKMAN_COLOR, LOADING_SCREEN_INFO.opacity - 10)
         )
 

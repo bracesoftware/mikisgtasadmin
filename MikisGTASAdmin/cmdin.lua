@@ -23,7 +23,9 @@ local COLORS = {
     footer = WINDOW_TEXT_COL
 }
 local ANIMATION_ID = nil
-
+local CONSOLE_RENDER_INF = {
+    border_thickness = 2
+}
 local CONSOLE_INFO = {
     timer = nil,
     pos = {
@@ -86,7 +88,12 @@ local function __open()
                 CONSOLE_INFO.pos.y = 0
                 MGSA_CHRONO.kill(CONSOLE_INFO.timer)
                 CONSOLE_INFO.timer = nil
-                ANIMATION_ID = MGSARender.renderShiningAnimation(POS.x, POS.y, WIDTH,HEIGHT)
+                ANIMATION_ID = MGSARender.renderShiningAnimation(
+                    POS.x + CONSOLE_RENDER_INF.border_thickness,
+                    POS.y + CONSOLE_RENDER_INF.border_thickness,
+                    WIDTH - CONSOLE_RENDER_INF.border_thickness * 2,
+                    HEIGHT - CONSOLE_RENDER_INF.border_thickness * 2
+                )
                 return
             end
             CONSOLE_INFO.opacity = CONSOLE_INFO.opacity + math.floor(CONSOLE_INFO.max_opacity / CONSOLE_INFO.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
@@ -265,7 +272,7 @@ local function __render()
         x, y,
         WIDTH, HEIGHT,
         MGSARender.setColorOpacity(COLORS.background, CONSOLE_INFO.opacity - 25),
-        2,
+        CONSOLE_RENDER_INF.border_thickness,
         MGSARender.setColorOpacity(MGSA_STICKMAN_COLOR, CONSOLE_INFO.opacity - 10)--COLORS.border
     )
 

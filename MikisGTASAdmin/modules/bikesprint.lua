@@ -128,10 +128,12 @@ local function __bikeJump()
         end
     end
     if not lalt and MGSA_CHARGE > 0 then
-        if MGSA_CHARGE % 10 == 0 then
-            writeMemory(veh + 0x4c, 4, representFloatAsInt(0.4 + (0.12 / MGSA_CHARGE)), false)
-        end
-        MGSA_CHARGE = MGSA_CHARGE - 1
+        local rc = math.ceil(MGSA_CHARGE / (10 + math.random(10))) + 1
+        repeat
+            writeMemory(veh + 0x4c, 4, representFloatAsInt(0.4 + (0.12 / rc)), false)
+            rc = rc - 1
+        until rc <= 0
+        MGSA_CHARGE = 0
     end
 end
 

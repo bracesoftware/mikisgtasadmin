@@ -31,13 +31,14 @@ end
 
 local func1 = MGSA_MEMORY.getfloat
 local func2 = MGSA_MEMORY.setfloat
+local OLD_RATE = 0
 local function __loop()
-    if not MGSA_QUICK_TURN then return end
     local pp = getCharPointer(PLAYER_PED)
     if pp ~= 0 then
         local currentRate = func1(pp + 0x560, false)
+        OLD_RATE = currentRate
         if currentRate < FAST_TURN_RATE then
-            func2(pp + 0x560, FAST_TURN_RATE, false)
+            func2(pp + 0x560, MGSA_QUICK_TURN and FAST_TURN_RATE or OLD_RATE, false)
         end
     end
 end

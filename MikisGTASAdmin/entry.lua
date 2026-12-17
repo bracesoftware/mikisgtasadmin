@@ -107,7 +107,8 @@ local MGSA_COMMAND_NAMES = {
     STATUS = "status",
     RADAR = "radar",
     TOGGLE_OBS_MODULE = "obsm",
-    AIRB = "airb"
+    AIRB = "airb",
+    QT = "qt"
 }
 
 --------------LIBRARIES-----------
@@ -172,6 +173,7 @@ MGSA_WALLHACK = true
 MGSA_OBS = true
 MGSA_MINIRADAR = true
 MGSA_AIRBREAK = true
+MGSA_QUICK_TURN = true
 
 --*************************************************************
 MGSA_TAB = "   "
@@ -274,6 +276,7 @@ MGSA_STATIC_INCLUDE("dynamic/obscfg.lua")
 MGSAObsConnect = MGSA_STATIC_INCLUDE("modules/obsconnect.lua")
 MGSAMiniRadar = MGSA_STATIC_INCLUDE("modules/radar.lua")
 MGSAAirBreak = MGSA_STATIC_INCLUDE("modules/airb.lua")
+MGSAQuickTurn = MGSA_STATIC_INCLUDE("modules/qt.lua")
 
 -------------------------------------------------------
 ---  MGSA ---------------------------------------------
@@ -404,6 +407,8 @@ function MGSA_STATUS()
     INFO = MODUL(INFO, "MiniRadar") INFO = STATUS(MGSA_MINIRADAR, INFO)
     --------------------------------OBS
     INFO = MODUL(INFO, "AirBreak") INFO = STATUS(MGSA_AIRBREAK, INFO)
+    --------------------------------QuickTurn
+    INFO = MODUL(INFO, "QuickTurn") INFO = STATUS(MGSA_QUICK_TURN, INFO)
     --------------------------------
     INFO = INFO..'\n\n'..COLOR_TURQOISE.."* Ovaj dijalog obuhvata iskljucivo promjenjive odnosno varijabilne komponente sistema."
     ..'\n'.."Pod 'varijabilne' misli se na module koji se mogu gasiti-paliti po potrebi!"
@@ -638,6 +643,15 @@ function MGSA_ENTRY()
             desc = "Ukljucite/iskljucite airbreak modul-onemogucava koristenje airbreaka preko tipke "..MGSAAirBreak.getKeyCombination().text.."."
         }
     )
+    MGSA_REGISTER_COMMAND(
+        {
+            name = MGSA_COMMAND_NAMES.QT,
+            func = MGSAQuickTurn.toggle,
+            warn = true,
+            args = false,
+            desc = "Ukljucite/iskljucite QuickTurn modul!"
+        }
+    )
     -------------------------
     MGSA_UPDATE()
     MGSA_SAFE(function()
@@ -652,6 +666,7 @@ function MGSA_ENTRY()
         MGSACommandInput.load()
         MGSAMiniRadar.load()
         MGSAAirBreak.load()
+        MGSAQuickTurn.load()
     end)
 
     sendSuccessMessage(COLOR_PEACH.."Uspjesno ucitano "..tostring(#MGSA_LOADED_MODULES).." modula i "..tostring(#MGSA_COMMANDS).." komandi!")
@@ -727,6 +742,7 @@ function MGSA_ENTRY()
         MGSAMiniRadar.loop()
         MGSAAirBreak.loop()
         MGSARender.loop()
+        MGSAQuickTurn.loop()
         --
         MGSA_API.loop()
         MGSA_CHRONO.proc()
@@ -745,6 +761,7 @@ local MGSA_TIPS = {
     "Mozes obustaviti konekciju sa BikeTweaks modulom komandom ["..MGSA_COMMAND_NAMES.BIKE.."].",
     "Pomocu komande ["..MGSA_COMMAND_NAMES.SET_SKIN.."] mozes postaviti sebi skin.",
     "Pomocu komande ["..MGSA_COMMAND_NAMES.AIRB.."] gasite/palite admin airbreak modul.",
+    "Pomocu komande ["..MGSA_COMMAND_NAMES.QT.."] gasite/palite admin QuickTurn modul.",
     "Klikom na "..MGSAAirBreak.getKeyCombination().text.." palis admin airbreak rezim kretanja!"
 }
 

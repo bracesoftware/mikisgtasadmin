@@ -17,5 +17,6 @@ return {
     "MikisGTASAdmin/modules/wh.lua",
     "MikisGTASAdmin/modules/obsconnect.lua",
     "MikisGTASAdmin/modules/radar.lua",
-    "MikisGTASAdmin/modules/airb.lua"
+    "MikisGTASAdmin/modules/airb.lua",
+    "MikisGTASAdmin/modules/qt.lua"
 }

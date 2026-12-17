@@ -128,7 +128,7 @@ local function __bikeJump()
         end
     end
     if not lalt and MGSA_CHARGE > 0 then
-        local rc = MGSA_CHARGE * 0.006 - math.random(MGSA_CHARGE) * 0.0001
+        local rc = MGSA_CHARGE * 0.006 - (MGSA_CHARGE * 0.5) * 0.0001
         writeMemory(veh + 0x4c, 4, representFloatAsInt(rc), false)
         MGSA_CHARGE = 0
     end

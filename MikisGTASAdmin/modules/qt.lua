@@ -1,5 +1,5 @@
 local FAST_TURN_RATE = 15.0
-
+local SLOW_TURN_RATE = 8.0
 local function __toggle()
     MGSARender.loading(2)
     MGSA_QUICK_TURN = not MGSA_QUICK_TURN
@@ -29,17 +29,12 @@ local function __toggle()
     )
 end
 
-local func1 = MGSA_MEMORY.getfloat
-local func2 = MGSA_MEMORY.setfloat
-local OLD_RATE = 0
+local ff = MGSA_MEMORY.setfloat
+
 local function __loop()
     local pp = getCharPointer(PLAYER_PED)
     if pp ~= 0 then
-        local currentRate = func1(pp + 0x560, false)
-        OLD_RATE = currentRate
-        if currentRate < FAST_TURN_RATE then
-            func2(pp + 0x560, MGSA_QUICK_TURN and FAST_TURN_RATE or OLD_RATE, false)
-        end
+        ff(pp + 0x560, MGSA_QUICK_TURN and FAST_TURN_RATE or SLOW_TURN_RATE, false)
     end
 end
 

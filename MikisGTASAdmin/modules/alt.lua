@@ -52,7 +52,7 @@ local function __loop()
     local font = MGSA_FONT_SMALL
     local h = renderGetFontDrawHeight(font)
     local x = 45
-    local y = 600
+    local y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.48)
     for i,format in ipairs(MESSAGE_HISTORY) do
         y = y + h + 3
         MGSARender.renderComplexLabel(font, x + format.x_offset,y,format.format,MGSA_RENDER_ALIGNMENT_LEFT)

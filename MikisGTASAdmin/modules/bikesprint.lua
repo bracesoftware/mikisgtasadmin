@@ -123,16 +123,13 @@ local function __bikeJump()
     ---------------------
     local lalt = isKeyDown(MGSA_KEY_LALT)
     if lalt then
-        if not (getCharHeightAboveGround(PLAYER_PED) >= 2) then
+        if not (getCharHeightAboveGround(PLAYER_PED) >= 3.0) then
             MGSA_CHARGE = MGSA_CHARGE + 1
         end
     end
     if not lalt and MGSA_CHARGE > 0 then
-        local rc = math.ceil(MGSA_CHARGE / (10 + math.random(10))) + 1
-        repeat
-            writeMemory(veh + 0x4c, 4, representFloatAsInt(0.4 + (0.12 / rc)), false)
-            rc = rc - 1
-        until rc <= 0
+        local rc = MGSA_CHARGE * 0.006 - math.random(MGSA_CHARGE) * 0.0001
+        writeMemory(veh + 0x4c, 4, representFloatAsInt(rc), false)
         MGSA_CHARGE = 0
     end
 end

@@ -733,9 +733,64 @@ local function __math()
     end
 end
 
+
+local FADE_ANIMATION_INFO = {
+    alpha = 0,
+    start_alpha = 0,
+    target_alpha = 0,
+    duration = 1000,
+    start_time = 0,
+    active = false
+}
+
+local function __fadein(duration)
+    duration = duration * 1000
+    FADE_ANIMATION_INFO.start_alpha = FADE_ANIMATION_INFO.alpha
+    FADE_ANIMATION_INFO.target_alpha = 255
+    FADE_ANIMATION_INFO.duration = duration or 1000
+    FADE_ANIMATION_INFO.start_time = getGameTimer()
+    FADE_ANIMATION_INFO.active = true
+end
+
+local function __fadeout(duration)
+    duration = duration * 1000
+    FADE_ANIMATION_INFO.start_alpha = FADE_ANIMATION_INFO.alpha
+    FADE_ANIMATION_INFO.target_alpha = 0
+    FADE_ANIMATION_INFO.duration = duration or 1000
+    FADE_ANIMATION_INFO.start_time = getGameTimer()
+    FADE_ANIMATION_INFO.active = true
+end
+
+local function __fade()
+    if FADE_ANIMATION_INFO.active then
+        local elapsed = getGameTimer() - FADE_ANIMATION_INFO.start_time
+        local progress = math.min(elapsed / FADE_ANIMATION_INFO.duration, 1)
+        progress = progress * progress * (3 - 2 * progress)
+        FADE_ANIMATION_INFO.alpha = FADE_ANIMATION_INFO.start_alpha + (FADE_ANIMATION_INFO.target_alpha - FADE_ANIMATION_INFO.start_alpha) * progress
+        if elapsed >= FADE_ANIMATION_INFO.duration then
+            FADE_ANIMATION_INFO.alpha = FADE_ANIMATION_INFO.target_alpha
+            FADE_ANIMATION_INFO.active = false
+        end
+    end
+
+    if FADE_ANIMATION_INFO.alpha > 0 then
+        local alpha = math.floor(FADE_ANIMATION_INFO.alpha)
+
+        renderDrawBox(
+            0,
+            0,
+            MGSA_LOCAL_PLAYER_DATA.rendering.screen_width,
+            MGSA_LOCAL_PLAYER_DATA.rendering.screen_height,
+            alpha * 0x1000000
+        )
+    end
+end
+
+
 MGSA_RENDER_LOOP = MGSA_CHRONO.task(
     MGSA_LOCAL_PLAYER_DATA.rendering.delay, function (id)
         __math()
+        __fade()
     end, true
 )
 
@@ -758,5 +813,7 @@ return {
     drawCircle = __drawCircle,
     getRenderCoefficient = __getRenderCoefficient,
     renderShiningAnimation = __renderShiningAnimation,
-    killShiningAnimation = __killShiningAnimation
+    killShiningAnimation = __killShiningAnimation,
+    fadeIn = __fadein,
+    fadeOut = __fadeout
 }

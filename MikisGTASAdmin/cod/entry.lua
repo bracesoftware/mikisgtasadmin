@@ -774,6 +774,7 @@ function MGSA_ENTRY()
     MGSA_CHRONO.task(
         5.0, function (id)
             MGSA_LOADING_SCREEN = false
+            MGSARender.fadeOut(3)
         end, false
     )
 

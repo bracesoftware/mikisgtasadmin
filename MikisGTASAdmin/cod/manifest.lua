@@ -1,0 +1,22 @@
+return {
+    "MikisGTASAdmin/cod/entry.lua",
+    "MikisGTASAdmin/cod/keys.lua",
+    "MikisGTASAdmin/cod/cmdin.lua",
+    "MikisGTASAdmin/cod/chrono.lua",
+    "MikisGTASAdmin/cod/api.lua",
+
+    "MikisGTASAdmin/cod/dynamic/obscfg.lua",
+
+    "MikisGTASAdmin/cod/modules/alt.lua",
+    "MikisGTASAdmin/cod/modules/bikesprint.lua",
+    "MikisGTASAdmin/cod/modules/dialog.lua",
+    "MikisGTASAdmin/cod/modules/render.lua",
+    "MikisGTASAdmin/cod/modules/skin.lua",
+    "MikisGTASAdmin/cod/modules/spec.lua",
+    "MikisGTASAdmin/cod/modules/sprinthook.lua",
+    "MikisGTASAdmin/cod/modules/wh.lua",
+    "MikisGTASAdmin/cod/modules/obsconnect.lua",
+    "MikisGTASAdmin/cod/modules/radar.lua",
+    "MikisGTASAdmin/cod/modules/airb.lua",
+    "MikisGTASAdmin/cod/modules/qt.lua"
+}

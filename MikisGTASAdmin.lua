@@ -66,7 +66,8 @@ local MGSA_FILES = nil
 
 ------------------------------------------
 
-local function MGSA_Download(url, path)
+local function MGSA_Download(url, pp)
+    local path = pp:gsub("/", "\\")
     local folder = path:match("^(.*)\\[^\\]+$")
 
     if folder then
@@ -127,11 +128,11 @@ end
 
 function main()
     local updater = MGSA_Download(
-        MGSA_GITHUB.BASE_URL.."MikisGTASAdmin/"..MGSA_GITHUB.UPDATE,
-        MGSA_ROOT .. MGSA_GITHUB.UPDATE
+        MGSA_GITHUB.BASE_URL.."MikisGTASAdmin/cod/"..MGSA_GITHUB.UPDATE,
+        MGSA_ROOT .."cod/".. MGSA_GITHUB.UPDATE
     )
     if updater then
-        dofile(MGSA_ROOT..MGSA_GITHUB.UPDATE)
+        dofile(MGSA_ROOT.."cod/"..MGSA_GITHUB.UPDATE)
     else
         print("Nije moguce skinuti updater!")
     end
@@ -140,7 +141,7 @@ function main()
         print("[MGSA] UPDATE NIJE ZAVRSEN! ENTRY SE NECE POKRENUTI -> "..tostring(res))
         return
     end
-    local entry = MGSA_ROOT .. "entry.lua"
+    local entry = MGSA_ROOT.."cod/entry.lua"
     if doesFileExist(entry) then
         dofile(entry)
         print("[MGSA] GTASADMIN UCITAN!")

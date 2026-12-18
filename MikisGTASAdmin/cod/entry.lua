@@ -117,7 +117,10 @@ function MGSA_LOADED_MODULE(module)
 end
 
 function MGSA_STATIC_INCLUDE(text)
-    return dofile(getWorkingDirectory().."\\MikisGTASAdmin\\"..text)
+    return dofile(getWorkingDirectory().."\\MikisGTASAdmin\\cod\\"..text)
+end
+function MGSA_RESOURCE_PATH(text)
+    return getWorkingDirectory().."\\MikisGTASAdmin\\res\\"..text
 end
 
 MGSA_VERSION = MGSA_STATIC_INCLUDE("version.lua")

@@ -53,9 +53,13 @@ function MGSA_SAMPMSG(text)
     end, text)
 
 end
+local MGSA_CODE_DIR = "cod"
+local MGSA_RESOURCE_DIR = "res"
 --Pokrece azuriranje kompletnog sistema!
 function MGSA_Update(githubinf,roooooot,downfunc)
     createDirectory(roooooot)
+    createDirectory(roooooot..MGSA_CODE_DIR.."/")
+    createDirectory(roooooot..MGSA_RESOURCE_DIR.."/")
     local ok
     local result
 
@@ -65,7 +69,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     local VERSION_NOW = "-"
     local VERSION_ON_SERVER = "--"
 
-    ok, result = pcall(dofile, roooooot .. githubinf.VERSION)
+    ok, result = pcall(dofile, roooooot ..MGSA_CODE_DIR.."/".. githubinf.VERSION)
     if ok and type(result) == "string" then
         VERSION_NOW = result
     end
@@ -73,9 +77,9 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     print("Trenutna verzija: v"..VERSION_NOW)
     print("SKIDAM INFORMACIJE O NAJNOVIJOJ VERZIJI")
     MGSA_SAMPMSG("Skidam informacije o novom azuriranju!")
-    local tmpver = roooooot .. githubinf.VERSION .. ".tmp"
+    local tmpver = roooooot ..MGSA_CODE_DIR.."/".. githubinf.VERSION .. ".tmp"
     local ver = downfunc(
-        githubinf.BASE_URL.."MikisGTASAdmin/".. githubinf.VERSION,
+        githubinf.BASE_URL.."MikisGTASAdmin/".. MGSA_CODE_DIR.."/"..githubinf.VERSION,
         tmpver
     )
 
@@ -101,8 +105,8 @@ function MGSA_Update(githubinf,roooooot,downfunc)
 
     MGSA_SAMPMSG("Skidanje manifesta...")
     local manifest = downfunc(
-        githubinf.BASE_URL.."MikisGTASAdmin/"..githubinf.MANIFEST,
-        roooooot .. githubinf.MANIFEST
+        githubinf.BASE_URL.."MikisGTASAdmin/"..MGSA_CODE_DIR.."/"..githubinf.MANIFEST,
+        roooooot ..MGSA_CODE_DIR.."/".. githubinf.MANIFEST
     )
 
     if not manifest then
@@ -110,7 +114,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         return false
     end
 
-    ok, result = pcall(dofile, roooooot .. githubinf.MANIFEST)
+    ok, result = pcall(dofile, roooooot ..MGSA_CODE_DIR.."/".. githubinf.MANIFEST)
 
     if not ok or type(result) ~= "table" then
         MGSA_SAMPMSG("Nije moguce preuzeti azuriranje: manifest ne postoji!")
@@ -119,15 +123,15 @@ function MGSA_Update(githubinf,roooooot,downfunc)
 
     local AUTOUPDATE_FILE_NAME = "autoupdate.lua"
     local autoupdateFile = downfunc(
-        githubinf.BASE_URL.."MikisGTASAdmin/"..AUTOUPDATE_FILE_NAME,
-        roooooot..AUTOUPDATE_FILE_NAME
+        githubinf.BASE_URL.."MikisGTASAdmin/"..MGSA_CODE_DIR.."/"..AUTOUPDATE_FILE_NAME,
+        roooooot..MGSA_CODE_DIR.."/"..AUTOUPDATE_FILE_NAME
     )
     if not autoupdateFile then
         MGSA_SAMPMSG("Nije moguce preuzeti informacije o mogucnosti azuriranja!")
         return false
     end
     local kk
-    ok, kk = pcall(dofile, roooooot .. AUTOUPDATE_FILE_NAME)
+    ok, kk = pcall(dofile, roooooot .. MGSA_CODE_DIR.."/"..AUTOUPDATE_FILE_NAME)
     if not ok or type(kk) ~= "boolean" then
         MGSA_SAMPMSG("Preuzete nevaljane informacije sa servera!")
         MGSA_SAMPMSG("Pokusajte pokrenuti igru ponovo...")
@@ -159,8 +163,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
             end
         end
 
-        local d = roooooot ..
-            rrr:gsub("/", "\\")
+        local d = roooooot..rrr:gsub("/", "\\")
 
         local tt = d .. ".tmp"
 
@@ -168,7 +171,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
 
 
         if not downfunc(
-            githubinf.BASE_URL .. file,
+            githubinf.BASE_URL..file:gsub("/","\\"),
             tt
         ) then
             os.remove(tt)
@@ -209,7 +212,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     end
 
     local mainfile = "MikisGTASAdmin.lua"
-    local tempFile = roooooot .. mainfile .. ".tmp"
+    local tempFile = roooooot ..MGSA_CODE_DIR.."/".. mainfile .. ".tmp"
     local mainPath = getWorkingDirectory() .. "\\" .. mainfile
 
     local ah = downfunc(
@@ -236,7 +239,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
 
     MGSA_SAMPMSG("Update modula uspjesno zavrsen!")
     if entryUpdated then
-        local file = io.open(roooooot .. githubinf.VERSION, 'w')
+        local file = io.open(roooooot .. MGSA_CODE_DIR.."/"..githubinf.VERSION, 'w')
         if file then
             file:write("return '"..VERSION_ON_SERVER.."'")
             file:close()

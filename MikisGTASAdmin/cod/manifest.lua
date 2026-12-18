@@ -21,5 +21,6 @@ return {
     "MikisGTASAdmin/cod/modules/airb.lua",
     "MikisGTASAdmin/cod/modules/qt.lua",
     --resources
-    "MikisGTASAdmin/res/mgsa.png"
+    "MikisGTASAdmin/res/mgsa.png",
+    "MikisGTASAdmin/res/typewriter.wav"
 }

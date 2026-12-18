@@ -115,12 +115,12 @@ local MGSA_COMMAND_NAMES = {
 function MGSA_LOADED_MODULE(module)
     table.insert(MGSA_LOADED_MODULES, module)
 end
-
+local dd = getWorkingDirectory()
 function MGSA_STATIC_INCLUDE(text)
-    return dofile(getWorkingDirectory().."\\MikisGTASAdmin\\cod\\"..text)
+    return dofile(dd.."\\MikisGTASAdmin\\cod\\"..text)
 end
 function MGSA_RESOURCE_PATH(text)
-    return getWorkingDirectory().."\\MikisGTASAdmin\\res\\"..text
+    return dd.."\\MikisGTASAdmin\\res\\"..text
 end
 
 MGSA_VERSION = MGSA_STATIC_INCLUDE("version.lua")

@@ -1731,7 +1731,30 @@ local function __gtasaGetPlayerBoneIdentifiers()
     }
 end
 
+MGSA_FFI.cdef[[
+    int PlaySoundA(
+        const char* pszSound,
+        void* hmod,
+        unsigned int fdwSound
+    );
+]]
+
+local winmm = MGSA_FFI.load('winmm.dll')
+
+local SND_ASYNC = 0x0001
+local SND_FILENAME = 0x00020000
+local SND_NODEFAULT = 0x0002
+
+local function __gtasaPlaySound(path)
+    winmm.PlaySoundA(
+        path,
+        nil,
+        SND_ASYNC + SND_FILENAME + SND_NODEFAULT
+    )
+end
+
 return {
+    gtasaPlaySound = __gtasaPlaySound,
     sampIsPlayerInAir = __sampIsPlayerInAir,
     sampIsPlayerInAirFromPool = __sampIsPlayerInAirFromPool,
     gtasaGetPlayerVehiclePointer = __gtasaGetPlayerVehiclePointer,

@@ -182,6 +182,8 @@ local function __execute()
     return true
 end
 
+local function s() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("typewriter.wav")) end
+
 local function __loop()
     if not active then
         if (
@@ -196,20 +198,24 @@ local function __loop()
     end
 
     if wasKeyPressed(MGSA_KEY_ENTER) then
+        s()
         __execute()
         return
     end
 
     if wasKeyPressed(MGSA_KEY_ESC) then
+        s()
         __close()
         return
     end
 
     if wasKeyPressed(MGSA_KEY_BACKSPACE) then
+        s()
         inputText = inputText:sub(1, -2)
     end
 
     if wasKeyPressed(MGSA_KEY_UP) then
+        s()
         if #CONSOLE_INFO.clipboard < 1 then return end
         inputText = CONSOLE_INFO.clipboard[CONSOLE_INFO.clipboard_idx]
         CONSOLE_INFO.clipboard_idx = CONSOLE_INFO.clipboard_idx - 1
@@ -218,6 +224,7 @@ local function __loop()
         end
     end
     if wasKeyPressed(MGSA_KEY_DOWN) then
+        s()
         if #CONSOLE_INFO.clipboard < 1 then return end
         inputText = CONSOLE_INFO.clipboard[CONSOLE_INFO.clipboard_idx]
         CONSOLE_INFO.clipboard_idx = CONSOLE_INFO.clipboard_idx + 1
@@ -230,6 +237,7 @@ local function __loop()
         local key = 0x30 + i
         if wasKeyPressed(key) and #inputText < maxLength then
             inputText = inputText .. tostring(i)
+            s()
         end
     end
 
@@ -249,11 +257,13 @@ local function __loop()
             end
 
             inputText = inputText .. char
+            s()
         end
     end
 
     if wasKeyPressed(MGSA_KEY_SPACE) and #inputText < maxLength then
         inputText = inputText .. " "
+        s()
     end
 end
 

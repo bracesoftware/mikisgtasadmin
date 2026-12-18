@@ -22,5 +22,8 @@ return {
     "MikisGTASAdmin/cod/modules/qt.lua",
     --resources
     "MikisGTASAdmin/res/mgsa.png",
-    "MikisGTASAdmin/res/typewriter.wav"
+    "MikisGTASAdmin/res/typewriter.wav",
+    "MikisGTASAdmin/res/close.wav",
+    "MikisGTASAdmin/res/intro.wav",
+    "MikisGTASAdmin/res/select.wav"
 }

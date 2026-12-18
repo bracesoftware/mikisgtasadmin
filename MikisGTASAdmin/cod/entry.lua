@@ -161,6 +161,10 @@ MGSA_SAFE = MGSA_SAFE_GUARD_THAT_ISNT_SO_SAFE
 MGSA_CHRONO = MGSA_STATIC_INCLUDE("chrono.lua")
 MGSA_KEYS = MGSA_STATIC_INCLUDE("keys.lua")
 MGSA_API = MGSA_STATIC_INCLUDE("api.lua")
+function typeSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("typewriter.wav")) end
+function closeSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("close.wav")) end
+function selectSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("select.wav")) end
+function introSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("intro.wav")) end
 
 --------------------------------------------------------
 
@@ -184,7 +188,7 @@ MGSA_TAB = "   "
 MGSA_LOADED_MODULES = {}
 --*************************************************************
 function sendFormattedChat(fullMessage)
-    fullMessage = tostring(fullMessage) 
+    fullMessage = tostring(fullMessage)
     local maxLength = 100
     local lines = {}
     if #fullMessage <= maxLength then
@@ -766,17 +770,15 @@ function MGSA_ENTRY()
         end, true
     )
     MGSA_CHRONO.task(
-        5.0, function (id)
+        13.0, function (id)
             MGSA_LOADING_SCREEN = false
             MGSARender.fadeOut()
             ll()
         end, false
     )
 
-    while true do
-        MGSA_UPDATE()
-        --
-        wait(0)
+    local function eh()
+        if MGSA_LOADING_SCREEN then return end
         MGSAWallhack.render()
         MGSASprinthookHandle.loop()
         MGSAAutoBikeSprint.loop()
@@ -789,8 +791,18 @@ function MGSA_ENTRY()
         MGSACommandInput.render()
         MGSAMiniRadar.loop()
         MGSAAirBreak.loop()
-        MGSARender.loop()
         MGSAQuickTurn.loop()
+    end
+
+    MGSARender.fadeOut()
+    introSound()
+
+    while true do
+        MGSA_UPDATE()
+        --
+        wait(0)
+        eh()
+        MGSARender.loop()
         --
         MGSA_API.loop()
         MGSA_CHRONO.proc()

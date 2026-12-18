@@ -768,8 +768,8 @@ end
 
 local function __fadeout()
     FADE_ANIMATION_INFO.active = true
-    FADE_ANIMATION_INFO.mode = 1
-    FADE_ANIMATION_INFO.opacity = 0
+    FADE_ANIMATION_INFO.mode = 0
+    FADE_ANIMATION_INFO.opacity = 100
 end
 
 MGSA_RENDER_LOOP = MGSA_CHRONO.task(

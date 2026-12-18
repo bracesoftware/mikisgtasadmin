@@ -142,6 +142,7 @@ function main()
         return
     end
     local entry = MGSA_ROOT.."cod/entry.lua"
+    print("Pokusavamo otvoriti: "..entry)
     if doesFileExist(entry) then
         dofile(entry)
         print("[MGSA] GTASADMIN UCITAN!")

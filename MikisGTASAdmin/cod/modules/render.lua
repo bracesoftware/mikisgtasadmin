@@ -749,7 +749,13 @@ local function __math()
     end
     --fade animation
     if FADE_ANIMATION_INFO.active then
-        if FADE_ANIMATION_INFO.opacity <= 0 or FADE_ANIMATION_INFO.opacity >= 100 then
+        if (
+            FADE_ANIMATION_INFO.opacity <= 0 and
+            FADE_ANIMATION_INFO.mode == 0
+        ) or (
+            FADE_ANIMATION_INFO.opacity >= 100 and
+            FADE_ANIMATION_INFO.mode == 1
+        ) then
             FADE_ANIMATION_INFO.active = false
         end
         if FADE_ANIMATION_INFO.mode == 0 and FADE_ANIMATION_INFO.opacity > 0 then

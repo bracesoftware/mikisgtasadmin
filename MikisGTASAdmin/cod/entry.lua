@@ -526,10 +526,10 @@ local function MGSA_LOADING_SCREEN_LOOP()
     if not MGSA_LOADING_SCREEN then return end
     if tex == nil then return end
     renderDrawTexture(
-        tex, 0,0,
+        tex, 0, 0,
         MGSA_LOCAL_PLAYER_DATA.rendering.screen_width,
         MGSA_LOCAL_PLAYER_DATA.rendering.screen_height,
-        0xffffffff
+        0, 0xffffffff
     )
 end
 

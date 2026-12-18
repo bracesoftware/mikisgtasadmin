@@ -13,7 +13,6 @@ local function __load()
         desc = "Modul koji ugradjuje alternativni chat."
     })
     loaded = true
-    return
 end
 
 

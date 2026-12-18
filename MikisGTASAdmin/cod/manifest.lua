@@ -1,4 +1,5 @@
 return {
+    --functional code
     "MikisGTASAdmin/cod/entry.lua",
     "MikisGTASAdmin/cod/keys.lua",
     "MikisGTASAdmin/cod/cmdin.lua",
@@ -18,5 +19,7 @@ return {
     "MikisGTASAdmin/cod/modules/obsconnect.lua",
     "MikisGTASAdmin/cod/modules/radar.lua",
     "MikisGTASAdmin/cod/modules/airb.lua",
-    "MikisGTASAdmin/cod/modules/qt.lua"
+    "MikisGTASAdmin/cod/modules/qt.lua",
+    --resources
+    "MikisGTASAdmin/res/mgsa.png"
 }

@@ -506,7 +506,35 @@ function MGSA_PLAYER_DATA_LOAD()
     MGSA_LOCAL_PLAYER_DATA.score = MGSA_API.sampGetLocalPlayerScore()
 end
 
+local tex = nil
+local MGSA_LOADING_SCREEN = true
+local function MGSA_PREPARE_LOADING_SCREEN()
+    local path = MGSA_RESOURCE_PATH("mgsa.png")
+    local vv = doesFileExist(path)
+    if not vv then
+        print("Ne postoji tekstura!")
+    end
+    if vv then
+        tex = renderLoadTextureFromFile(path)
+        if not tex then
+            print("Nije moguce ucitati teksturu!")
+        end
+    end
+end
+
+local function MGSA_LOADING_SCREEN_LOOP()
+    if not MGSA_LOADING_SCREEN then return end
+    if tex == nil then return end
+    renderDrawTexture(
+        tex, 0,0,
+        MGSA_LOCAL_PLAYER_DATA.rendering.screen_width,
+        MGSA_LOCAL_PLAYER_DATA.rendering.screen_height,
+        0xffffffff
+    )
+end
+
 function MGSA_ENTRY()
+    MGSA_PREPARE_LOADING_SCREEN()
     MGSA_DUMP_STACK("ENTRY POZIV")
     if MGSA_LOADED then return end
     MGSA_LOADED = true
@@ -727,6 +755,11 @@ function MGSA_ENTRY()
             MGSA_LOCAL_PLAYER_DATA.skin = MGSA_API.gtasaGetLocalPlayerSkinModel()
         end, true
     )
+    MGSA_CHRONO.task(
+        5.0, function (id)
+            MGSA_LOADING_SCREEN = false
+        end, false
+    )
 
     while true do
         MGSA_UPDATE()
@@ -749,6 +782,7 @@ function MGSA_ENTRY()
         --
         MGSA_API.loop()
         MGSA_CHRONO.proc()
+        MGSA_LOADING_SCREEN_LOOP()
         --MGSA_PingAccessTest()
     end
 end

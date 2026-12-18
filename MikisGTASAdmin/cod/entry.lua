@@ -510,16 +510,32 @@ local tex = nil
 local MGSA_LOADING_SCREEN = true
 local function MGSA_PREPARE_LOADING_SCREEN()
     local path = MGSA_RESOURCE_PATH("mgsa.png")
-    local vv = doesFileExist(path)
-    if not vv then
-        print("Ne postoji tekstura!")
+
+    print("[MGSA] Texture path: " .. path)
+
+    if not doesFileExist(path) then
+        print("[MGSA ERROR] Fajl ne postoji!")
+        return
     end
-    if vv then
-        tex = renderLoadTextureFromFile(path)
-        if not tex then
-            print("Nije moguce ucitati teksturu!")
-        end
+
+    local success, result = pcall(
+        renderLoadTextureFromFile,
+        path
+    )
+
+    if not success then
+        print("[MGSA ERROR] " .. tostring(result))
+        return
     end
+
+    if not result then
+        print("[MGSA ERROR] Texture handle je NIL!")
+        return
+    end
+
+    tex = result
+
+    print("[MGSA] Texture loaded successfully!")
 end
 
 local function MGSA_LOADING_SCREEN_LOOP()
@@ -534,7 +550,6 @@ local function MGSA_LOADING_SCREEN_LOOP()
 end
 
 function MGSA_ENTRY()
-    MGSA_PREPARE_LOADING_SCREEN()
     MGSA_DUMP_STACK("ENTRY POZIV")
     if MGSA_LOADED then return end
     MGSA_LOADED = true
@@ -698,6 +713,7 @@ function MGSA_ENTRY()
         MGSAMiniRadar.load()
         MGSAAirBreak.load()
         MGSAQuickTurn.load()
+        MGSA_PREPARE_LOADING_SCREEN()
     end)
 
     sendSuccessMessage(COLOR_PEACH.."Uspjesno ucitano "..tostring(#MGSA_LOADED_MODULES).." modula i "..tostring(#MGSA_COMMANDS).." komandi!")

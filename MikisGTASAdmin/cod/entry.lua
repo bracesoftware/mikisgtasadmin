@@ -573,12 +573,6 @@ function MGSA_ENTRY()
     MGSA_MASSDEBUG()
     MGSA_TestVersion()
 
-    sendInfoMessage(COLOR_ELECTRIC_VIOLET.."v"..MGSA_VERSION..COLOR_GOLD.." by Mikhail Elyfterov")
-    sendInfoMessage("Koristite tipku Z pa ENTER za pomoc! "..COLOR_RED.."[konzola]")
-
-    --sampRegisterChatCommand(MIKIS_GTASADMIN_HELP, MGSA_KOMANDE)
-    --sampRegisterChatCommand(MGSA, MGSA_KOMANDE)
-
     MGSA_REGISTER_COMMAND({
         name = MGSA_COMMAND_NAMES.RECORD_STATUS,
         func = MGSAObsConnect.status,
@@ -716,39 +710,39 @@ function MGSA_ENTRY()
         MGSA_PREPARE_LOADING_SCREEN()
     end)
 
-    sendSuccessMessage(COLOR_PEACH.."Uspjesno ucitano "..tostring(#MGSA_LOADED_MODULES).." modula i "..tostring(#MGSA_COMMANDS).." komandi!")
-
-    MGSAAltChat.send(
-        {{
-            text = "Dobrodosli u ",
-            color = ZLATNA
-        },
-        {
-            text = MGSA_PROJECT_NAME.." ",
-            color = TAMNO_ZELENA
-        },
-        {
-            text = "kolekciju esencijalnih skripti!",
-            color = ZUTA
-        }}
-    )
-
-    MGSAAltChat.send(
-        {
-            {
-                text = "Instalirana verzija: ",
-                color = LJUBICASTA
+    local function ll()
+        sendInfoMessage(COLOR_ELECTRIC_VIOLET.."v"..MGSA_VERSION..COLOR_GOLD.." by Mikhail Elyfterov")
+        sendInfoMessage("Koristite tipku Z pa ENTER za pomoc! "..COLOR_RED.."[konzola]")
+        sendSuccessMessage(COLOR_PEACH.."Uspjesno ucitano "..tostring(#MGSA_LOADED_MODULES).." modula i "..tostring(#MGSA_COMMANDS).." komandi!")
+        MGSAAltChat.send(
+            {{
+                text = "Dobrodosli u ",
+                color = ZLATNA
             },
             {
-                text = string.format("v%s", MGSA_VERSION),
-                color = BLUE_AS_SEA
+                text = MGSA_PROJECT_NAME.." ",
+                color = TAMNO_ZELENA
+            },
+            {
+                text = "kolekciju esencijalnih skripti!",
+                color = ZUTA
+            }}
+        )
+        MGSAAltChat.send(
+            {
+                {
+                    text = "Instalirana verzija: ",
+                    color = LJUBICASTA
+                },
+                {
+                    text = string.format("v%s", MGSA_VERSION),
+                    color = BLUE_AS_SEA
+                }
             }
-        }
-    )
-
+        )
+        MGSARender.loadingbar(10)
+    end
     MGSA_PLAYER_DATA_LOAD()
-
-    MGSARender.loadingbar(10)
 
     MGSA_CHRONO.task(
         1.0, function (id)
@@ -775,6 +769,7 @@ function MGSA_ENTRY()
         5.0, function (id)
             MGSA_LOADING_SCREEN = false
             MGSARender.fadeOut()
+            ll()
         end, false
     )
 

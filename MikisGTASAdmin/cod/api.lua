@@ -1745,13 +1745,35 @@ local SND_ASYNC = 0x0001
 local SND_FILENAME = 0x00020000
 local SND_NODEFAULT = 0x0002
 
-local function __gtasaPlaySound(path)
+local function __gtasaPlaySoundOld(path)
     winmm.PlaySoundA(
         path,
         nil,
         SND_ASYNC + SND_FILENAME + SND_NODEFAULT
     )
 end
+
+local audioState = MGSA_MOONLOADER.audiostream_state
+local function __gtasaPlaySound(path)
+    if not doesFileExist(path) then return false end
+
+    local ok, stream = pcall(loadAudioStream, path)
+    if not ok or not stream then return false end
+
+    pcall(setAudioStreamVolume, stream, 1.0)
+    pcall(setAudioStreamState, stream, audioState.PLAY)
+
+    lua_thread.create(function()
+        wait(100)
+        while getAudioStreamState and getAudioStreamState(stream) == audioState.PLAY do
+            wait(100)
+        end
+        pcall(releaseAudioStream, stream)
+    end)
+
+    return true
+end
+
 
 return {
     gtasaPlaySound = __gtasaPlaySound,

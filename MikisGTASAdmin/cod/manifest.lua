@@ -23,7 +23,6 @@ return {
     --resources
     "MikisGTASAdmin/res/mgsa.png",
     "MikisGTASAdmin/res/typewriter.wav",
-    "MikisGTASAdmin/res/close.wav",
     "MikisGTASAdmin/res/intro.wav",
     "MikisGTASAdmin/res/select.wav"
 }

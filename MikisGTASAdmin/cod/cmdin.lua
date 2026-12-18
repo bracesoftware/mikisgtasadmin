@@ -196,15 +196,13 @@ local function __loop()
     end
 
     if wasKeyPressed(MGSA_KEY_ENTER) then
-        typeSound()
         selectSound()
         __execute()
         return
     end
 
     if wasKeyPressed(MGSA_KEY_ESC) then
-        typeSound()
-        closeSound()
+        selectSound()
         __close()
         return
     end

@@ -162,7 +162,6 @@ MGSA_CHRONO = MGSA_STATIC_INCLUDE("chrono.lua")
 MGSA_KEYS = MGSA_STATIC_INCLUDE("keys.lua")
 MGSA_API = MGSA_STATIC_INCLUDE("api.lua")
 function typeSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("typewriter.wav")) end
-function closeSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("close.wav")) end
 function selectSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("select.wav")) end
 function introSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("intro.wav")) end
 

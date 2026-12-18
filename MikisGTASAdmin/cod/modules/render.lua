@@ -775,7 +775,6 @@ local function __fade()
 
     if FADE_ANIMATION_INFO.alpha > 0 then
         local alpha = math.floor(FADE_ANIMATION_INFO.alpha)
-
         renderDrawBox(
             0,
             0,

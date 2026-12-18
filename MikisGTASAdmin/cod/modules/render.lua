@@ -364,6 +364,12 @@ local LOADING_BAR_INFO = {
         temp = 300
     }, anim = nil
 }
+
+local FADE_ANIMATION_INFO = {
+    active = false,
+    opacity = 0,
+    mode = 0
+}
 ---------------------------------------------------------------
 local MGSA_SHINING_ANIMATIONS = {}
 local MGSA_SHINING_ANIM_ANGLE = 78
@@ -634,6 +640,16 @@ local function __loop()
             32,4.0,LOADING_SCREEN_INFO.arc.len,LOADING_SCREEN_INFO.angle
         )
     end
+    --fade animation
+    if FADE_ANIMATION_INFO.active then
+        renderDrawBox(
+            0,
+            0,
+            MGSA_LOCAL_PLAYER_DATA.rendering.screen_width,
+            MGSA_LOCAL_PLAYER_DATA.rendering.screen_height,
+            __setColorOpacity(CRNA, FADE_ANIMATION_INFO.opacity)
+        )
+    end
     --shining anim
     for id, anim in pairs(MGSA_SHINING_ANIMATIONS) do
         local baseint = 85
@@ -731,65 +747,34 @@ local function __math()
             LOADING_SCREEN_INFO.arc.mode = 1
         end
     end
-end
-
-
-local FADE_ANIMATION_INFO = {
-    alpha = 0,
-    start_alpha = 0,
-    target_alpha = 0,
-    duration = 1000,
-    start_time = 0,
-    active = false
-}
-
-local function __fadein(duration)
-    duration = duration * 1000
-    FADE_ANIMATION_INFO.start_alpha = FADE_ANIMATION_INFO.alpha
-    FADE_ANIMATION_INFO.target_alpha = 255
-    FADE_ANIMATION_INFO.duration = duration or 1000
-    FADE_ANIMATION_INFO.start_time = getGameTimer()
-    FADE_ANIMATION_INFO.active = true
-end
-
-local function __fadeout(duration)
-    duration = duration * 1000
-    FADE_ANIMATION_INFO.start_alpha = FADE_ANIMATION_INFO.alpha
-    FADE_ANIMATION_INFO.target_alpha = 0
-    FADE_ANIMATION_INFO.duration = duration or 1000
-    FADE_ANIMATION_INFO.start_time = getGameTimer()
-    FADE_ANIMATION_INFO.active = true
-end
-
-local function __fade()
+    --fade animation
     if FADE_ANIMATION_INFO.active then
-        local elapsed = getGameTimer() - FADE_ANIMATION_INFO.start_time
-        local progress = math.min(elapsed / FADE_ANIMATION_INFO.duration, 1)
-        progress = progress * progress * (3 - 2 * progress)
-        FADE_ANIMATION_INFO.alpha = FADE_ANIMATION_INFO.start_alpha + (FADE_ANIMATION_INFO.target_alpha - FADE_ANIMATION_INFO.start_alpha) * progress
-        if elapsed >= FADE_ANIMATION_INFO.duration then
-            FADE_ANIMATION_INFO.alpha = FADE_ANIMATION_INFO.target_alpha
+        if FADE_ANIMATION_INFO.opacity <= 0 or FADE_ANIMATION_INFO.opacity >= 100 then
             FADE_ANIMATION_INFO.active = false
         end
-    end
-
-    if FADE_ANIMATION_INFO.alpha > 0 then
-        local alpha = math.floor(FADE_ANIMATION_INFO.alpha)
-        renderDrawBox(
-            0,
-            0,
-            MGSA_LOCAL_PLAYER_DATA.rendering.screen_width,
-            MGSA_LOCAL_PLAYER_DATA.rendering.screen_height,
-            alpha * 0x1000000
-        )
+        if FADE_ANIMATION_INFO.mode == 0 and FADE_ANIMATION_INFO.opacity > 0 then
+            FADE_ANIMATION_INFO.opacity = FADE_ANIMATION_INFO.opacity - 1
+        elseif FADE_ANIMATION_INFO.mode == 1 and FADE_ANIMATION_INFO.opacity < 100 then
+            FADE_ANIMATION_INFO.opacity = FADE_ANIMATION_INFO.opacity + 1
+        end
     end
 end
 
+local function __fadein()
+    FADE_ANIMATION_INFO.active = true
+    FADE_ANIMATION_INFO.mode = 1
+    FADE_ANIMATION_INFO.opacity = 0
+end
+
+local function __fadeout()
+    FADE_ANIMATION_INFO.active = true
+    FADE_ANIMATION_INFO.mode = 1
+    FADE_ANIMATION_INFO.opacity = 0
+end
 
 MGSA_RENDER_LOOP = MGSA_CHRONO.task(
     MGSA_LOCAL_PLAYER_DATA.rendering.delay, function (id)
         __math()
-        __fade()
     end, true
 )
 

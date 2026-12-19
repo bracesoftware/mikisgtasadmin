@@ -1805,6 +1805,7 @@ local function __gtasaGetVehicleCornersOnScreen(v)
 end
 
 return {
+    gtasaGetVehicleModelDimensions = __gtasaGetVehicleModelDimensions,
     gtasaGetVehicleCornersOnScreen = __gtasaGetVehicleCornersOnScreen,
     gtasaPlaySound = __gtasaPlaySound,
     sampIsPlayerInAir = __sampIsPlayerInAir,

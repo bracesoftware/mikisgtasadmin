@@ -317,6 +317,10 @@ local function __render()
         textColor = MGSARender.setColorOpacity(COLORS.placeholder, CONSOLE_INFO.opacity)
     end
 
+    if displayText:len() > 48 then
+        displayText = displayText:sub(-48)
+    end
+
     if math.floor(os.clock() * 2) % 2 == 0 then
         if inputText ~= "" then displayText = displayText .. "_" end
     end

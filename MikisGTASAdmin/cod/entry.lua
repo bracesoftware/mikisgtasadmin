@@ -164,6 +164,7 @@ MGSA_API = MGSA_STATIC_INCLUDE("api.lua")
 function typeSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("typewriter.wav")) end
 function selectSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("select.wav")) end
 function introSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("intro.wav")) end
+function clickSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("click.wav")) end
 
 --------------------------------------------------------
 
@@ -541,7 +542,7 @@ local function MGSA_PREPARE_LOADING_SCREEN()
     print("[MGSA] Texture loaded successfully!")
 end
 
-local function MGSA_LOADING_SCREEN_LOOP()
+function MGSA_LOADING_SCREEN_LOOP()
     if not MGSA_LOADING_SCREEN then return end
     if tex == nil then return end
     renderDrawTexture(
@@ -775,6 +776,23 @@ function MGSA_ENTRY()
             ll()
         end, false
     )
+    local mod = 1
+    MGSARender.setFadeAnimationOpacity(100)
+    MGSA_CHRONO.task(
+        0.3, function (id)
+            if not MGSA_LOADING_SCREEN then
+                MGSA_CHRONO.kill(id)
+                return
+            end
+            if mod == 0 then
+                MGSARender.fadeIn(0)
+                mod = 1
+            elseif mod == 1 then
+                MGSARender.fadeOut(0)
+                mod = 0
+            end
+        end, true
+    )
 
     local function eh()
         if MGSA_LOADING_SCREEN then return end
@@ -805,7 +823,6 @@ function MGSA_ENTRY()
         --
         MGSA_API.loop()
         MGSA_CHRONO.proc()
-        MGSA_LOADING_SCREEN_LOOP()
         --MGSA_PingAccessTest()
     end
 end

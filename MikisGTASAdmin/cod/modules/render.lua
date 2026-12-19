@@ -640,6 +640,8 @@ local function __loop()
             32,4.0,LOADING_SCREEN_INFO.arc.len,LOADING_SCREEN_INFO.angle
         )
     end
+    --MAIN
+    MGSA_LOADING_SCREEN_LOOP()
     --fade animation
     if FADE_ANIMATION_INFO.active then
         renderDrawBox(
@@ -765,16 +767,20 @@ local function __math()
     end
 end
 
-local function __fadein()
-    FADE_ANIMATION_INFO.active = true
-    FADE_ANIMATION_INFO.mode = 1
-    FADE_ANIMATION_INFO.opacity = 0
+local function __setFadeAnimationOpacity(x)
+    FADE_ANIMATION_INFO.opacity = x
 end
 
-local function __fadeout()
+local function __fadein(xx)
+    FADE_ANIMATION_INFO.active = true
+    FADE_ANIMATION_INFO.mode = 1
+    if xx == nil then FADE_ANIMATION_INFO.opacity = 0 end
+end
+
+local function __fadeout(xx)
     FADE_ANIMATION_INFO.active = true
     FADE_ANIMATION_INFO.mode = 0
-    FADE_ANIMATION_INFO.opacity = 100
+    if xx == nil then FADE_ANIMATION_INFO.opacity = 100 end
 end
 
 MGSA_RENDER_LOOP = MGSA_CHRONO.task(
@@ -804,5 +810,6 @@ return {
     renderShiningAnimation = __renderShiningAnimation,
     killShiningAnimation = __killShiningAnimation,
     fadeIn = __fadein,
-    fadeOut = __fadeout
+    fadeOut = __fadeout,
+    setFadeAnimationOpacity = __setFadeAnimationOpacity
 }

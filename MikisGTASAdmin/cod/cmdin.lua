@@ -241,19 +241,12 @@ local function __loop()
 
     for i = 0, 25 do
         local key = 0x41 + i
-
         if wasKeyPressed(key) and #inputText < maxLength then
-            local shift =
-                isKeyDown(0x10) or
-                isKeyDown(0xA0) or
-                isKeyDown(0xA1)
-
+            local shift = isKeyDown(0x10) or isKeyDown(0xA0) or isKeyDown(0xA1)
             local char = string.char(65 + i)
-
             if not shift then
                 char = char:lower()
             end
-
             inputText = inputText .. char
             typeSound()
         end

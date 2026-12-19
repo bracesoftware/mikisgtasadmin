@@ -1774,8 +1774,36 @@ local function __gtasaPlaySound(path)
     return true
 end
 
+local MGSA_VEHICLE_CORNER_CACHE = {}
+local function __gtasaGetVehicleCornersOnScreen(v)
+    local model = getCarModel(v)
+    if MGSA_VEHICLE_CORNER_CACHE[model] ~= nil then
+        return MGSA_VEHICLE_CORNER_CACHE[model]
+    end
+    local minX, minY, minZ, maxX, maxY, maxZ = getModelDimensions(model)
+    local corners = {
+        {minX, maxY, minZ},
+        {maxX, maxY, minZ},
+        {minX, minY, minZ},
+        {maxX, minY, minZ}
+    }
+    local corners2d = {}
+    for i = 1, 4 do
+        local x, y, z = getOffsetFromCarInWorldCoords(
+            v,
+            corners[i][1],
+            corners[i][2],
+            corners[i][3]
+        )
+        local sx, sy = convert3DCoordsToScreen(x, y, z)
+        corners2d[i] = {sx, sy}
+    end
+    MGSA_VEHICLE_CORNER_CACHE[model] = corners2d
+    return corners2d
+end
 
 return {
+    gtasaGetVehicleCornersOnScreen = __gtasaGetVehicleCornersOnScreen,
     gtasaPlaySound = __gtasaPlaySound,
     sampIsPlayerInAir = __sampIsPlayerInAir,
     sampIsPlayerInAirFromPool = __sampIsPlayerInAirFromPool,

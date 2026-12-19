@@ -257,11 +257,9 @@ local function __toggle()
     --MGSA_TRACE("WALLHACK EXIT")
 end
 
-
-
 local function __load()
     if MGSA_FONTS_FAILED then
-        sendErrorMessage("Ne mogu kreirati ESP font!")
+        sendErrorMessage("Sistem nije u mogucnosti kreirati font za WH!")
         return
     end
 
@@ -300,7 +298,7 @@ local function whRenderPlayer(id)
                 end
                 local air = MGSA_API.sampIsPlayerInAirFromPool(id)
                 --------------------------------------
-                whRenderPlayerStickman(ped, MGSA_STICKMAN_COLOR)
+                if (distance < 250) then whRenderPlayerStickman(ped, MGSA_STICKMAN_COLOR) end
                 sy = sy - linesize * 3
 
                 if isCharInAnyCar(ped) then
@@ -393,39 +391,6 @@ local function whRenderPlayer(id)
     end
 end
 
-
-local function whGetVehicleCorners2D(v)
-    local model = getCarModel(v)
-
-    local minX, minY, minZ, maxX, maxY, maxZ =
-        getModelDimensions(model)
-
-    local corners = {
-        {minX, maxY, minZ}, -- Front Left
-        {maxX, maxY, minZ}, -- Front Right
-        {minX, minY, minZ}, -- Rear Left (placeholder)
-        {maxX, minY, minZ}  -- Rear Right
-    }
-
-    local corners2d = {}
-
-    for i = 1, 4 do
-        local x, y, z = getOffsetFromCarInWorldCoords(
-            v,
-            corners[i][1],
-            corners[i][2],
-            corners[i][3]
-        )
-
-        local sx, sy = convert3DCoordsToScreen(x, y, z)
-
-        corners2d[i] = {sx, sy}
-    end
-
-    return corners2d
-end
-
-
 local function whRenderVehicles()
     for vhandle, playerids in pairs(MGSA_PLAYER_VEH_MAP) do
         if doesVehicleExist(vhandle) then
@@ -436,7 +401,7 @@ local function whRenderVehicles()
             )
             local sx, sy = convert3DCoordsToScreen(x,y,z)
             if sx and sy then
-                local pos = whGetVehicleCorners2D(vhandle)
+                local pos = MGSA_API.gtasaGetVehicleCornersOnScreen(vhandle)
 
                 if pos[1][1] and pos[1][2]
                 and pos[2][1] and pos[2][2]

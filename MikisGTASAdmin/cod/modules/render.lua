@@ -332,7 +332,7 @@ local LOADING_SCREEN_INFO = {
         mode = 1,
         max_offset = 100,
         len = 0
-    },anim = nil
+    }, anim = nil
 }
 
 local LOADING_BAR_INFO = {

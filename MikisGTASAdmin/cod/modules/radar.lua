@@ -303,7 +303,7 @@ local function drawRadar()
     renderDrawBox(rx, ry + rh * 0.5, rw, 1, 0x26FFFFFF)
 
     for i = 1, 5 do
-        MGSARender.drawCircle(cx,cy, i * 21, 0x26FFFFFF,64)
+        MGSARender.drawCircle(cx, cy, i * 21, 0x26FFFFFF, 28)
     end
 
     if MGSA_PICKUP_DATA.POOL ~= nil then

@@ -1774,13 +1774,21 @@ local function __gtasaPlaySound(path)
     return true
 end
 
-local MGSA_VEHICLE_CORNER_CACHE = {}
+local MGSA_MODEL_DIMS_CACHE = {}
+local function __gtasaGetVehicleModelDimensions(model)
+    local d = MGSA_MODEL_DIMS_CACHE[model]
+    if not d then
+        local minX, minY, minZ, maxX, maxY, maxZ = getModelDimensions(model)
+        d = { minX, minY, minZ, maxX, maxY, maxZ }
+        MGSA_MODEL_DIMS_CACHE[model] = d
+    end
+    return d
+end
+
 local function __gtasaGetVehicleCornersOnScreen(v)
     local model = getCarModel(v)
-    if MGSA_VEHICLE_CORNER_CACHE[model] ~= nil then
-        return MGSA_VEHICLE_CORNER_CACHE[model]
-    end
-    local minX, minY, minZ, maxX, maxY, maxZ = getModelDimensions(model)
+    local d = __gtasaGetVehicleModelDimensions(model)
+    local minX, maxX, minY, maxY, minZ = d[1], d[2], d[3], d[4], d[5]
     local corners = {
         {minX, maxY, minZ},
         {maxX, maxY, minZ},
@@ -1789,16 +1797,10 @@ local function __gtasaGetVehicleCornersOnScreen(v)
     }
     local corners2d = {}
     for i = 1, 4 do
-        local x, y, z = getOffsetFromCarInWorldCoords(
-            v,
-            corners[i][1],
-            corners[i][2],
-            corners[i][3]
-        )
+        local x, y, z = getOffsetFromCarInWorldCoords(v, corners[i][1], corners[i][2], corners[i][3])
         local sx, sy = convert3DCoordsToScreen(x, y, z)
-        corners2d[i] = {sx, sy}
+        corners2d[i] = { sx, sy }
     end
-    MGSA_VEHICLE_CORNER_CACHE[model] = corners2d
     return corners2d
 end
 

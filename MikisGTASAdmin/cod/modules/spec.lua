@@ -3,10 +3,7 @@ local MGSA_SPECA = false
 local MGSA_SPEC_TARGET = nil
 
 local function __load()
-    MGSA_LOADED_MODULE({
-        name = "Spec-Hack",
-        desc = "Omogucava specanje strimovanih igraca i kada niste admin."
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.SPEC)
 end
 
 local function stopSpec()

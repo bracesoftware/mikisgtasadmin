@@ -303,11 +303,7 @@ local function __renderComplexLabel(font, x, y, parts, alignment)
 end
 
 local function __load()
-    MGSA_LOADED_MODULE({
-        name = "RenderUtils",
-        desc = "Interni modul koji kompletnom sistemu pruza mogucnost efikasnog\n prikazivanja teksta i drugih vizuelnih elemenata.\n"
-        .."Moze se nazvati i rendering engineom."
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.RENDER)
 end
 
 -------------------------------------- funny

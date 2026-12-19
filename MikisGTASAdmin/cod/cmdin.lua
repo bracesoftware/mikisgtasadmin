@@ -341,12 +341,7 @@ local function __render()
 end
 
 local function __load()
-    MGSA_LOADED_MODULE(
-        {
-            name = "KomandKonzol",
-            desc = "Interni modul koji implementira komandnu konzolu."
-        }
-    )
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.CMDIN)
     return true
 end
 

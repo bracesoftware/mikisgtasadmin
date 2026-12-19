@@ -34,12 +34,7 @@ local function __toggle()
 end
 
 local function __load()
-    MGSA_LOADED_MODULE({
-        name = "Bike Tweaks",
-        desc = "Omogucava razne hackove vezane za biciklo."
-        ..'\n'..MGSA_TAB..MGSA_TAB.."- R za automatski sprint."
-        ..'\n'..MGSA_TAB..MGSA_TAB.."- LALT za visoki skok/bike bunnyhop."
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.BIKESPRINT)
 end
 
 local nextPressTime = 0

@@ -111,10 +111,7 @@ local function drawPlayerId(id, sx, sy, col)
 end
 
 local function __load()
-    MGSA_LOADED_MODULE({
-        name = "MiniRadar",
-        desc = "Jednostavan sistem radara koji otkriva poziciju okolnih igraca!"
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.RADAR)
 end
 
 local function canFitIntoRadar(sx,sy,rx,ry,rw,rh)

@@ -321,12 +321,7 @@ function MGSA_SHUTDOWN_OBS()
 end
 
 local function __load()
-    MGSA_LOADED_MODULE(
-        {
-            name = "SAMP-OBS Connect",
-            desc = "Omogucava pokretanje snimanja u OBS preko\n odgovarajucih komandi."
-        }
-    )
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.OBSCONNECT)
 end
 
 return {

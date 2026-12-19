@@ -45,7 +45,7 @@ local MGSA_AIRBREAK_DATA = {
 
 local function __getKeyCombination()
     return {
-        text = "'B + ENTER'",
+        text = "`B + ENTER`",
         keys = {
             MGSA_KEY_B, MGSA_KEY_ENTER
         }
@@ -53,13 +53,7 @@ local function __getKeyCombination()
 end
 
 local function __load()
-    MGSA_LOADED_MODULE(
-        {
-            name = "AirBreak",
-            desc = "Omogucava da se krecete slobodno kroz zrak.\n"
-            .."Airbreak rezim kretanja palite klikom na "..__getKeyCombination().text.."."
-        }
-    )
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.AIRB)
 end
 ---------------------------------------------------------
 ---------------------------------------------------------

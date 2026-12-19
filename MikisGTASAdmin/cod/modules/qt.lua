@@ -39,10 +39,7 @@ local function __loop()
 end
 
 local function __load()
-    MGSA_LOADED_MODULE({
-        name = "QuickTurn",
-        desc = "Modul koji popravlja kretanje igraca."
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.QT)
 end
 
 return {

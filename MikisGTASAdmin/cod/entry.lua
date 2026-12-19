@@ -181,11 +181,67 @@ MGSA_OBS = true
 MGSA_MINIRADAR = true
 MGSA_AIRBREAK = true
 MGSA_QUICK_TURN = true
-
 --*************************************************************
 MGSA_TAB = "   "
 --*************************************************************
 MGSA_LOADED_MODULES = {}
+----------------------------------------------
+MGSA_SYSTEM_MODULES = {
+    CMDIN = {
+        name = "KomandKonzol",
+        desc = "Interni modul koji implementira komandnu konzolu."
+    },
+    AIRB = {
+        name = "AirBreak",
+        desc = "Omogucava da se krecete slobodno kroz zrak.\n"
+        .."Airbreak rezim kretanja palite klikom na "..'`B + ENTER`'.."."
+    },
+    ALT = {
+        name = "Alternativni Chat",
+        desc = "Modul koji ugradjuje alternativni chat."
+    },
+    BIKESPRINT = {
+        name = "Bike Tweaks",
+        desc = "Omogucava razne hackove vezane za biciklo."
+        ..'\n'..MGSA_TAB..MGSA_TAB.."- R za automatski sprint."
+        ..'\n'..MGSA_TAB..MGSA_TAB.."- LALT za visoki skok/bike bunnyhop."
+    },
+    DIALOG = {
+        name = "Dialozi",
+        desc = "Pruza funkcije za upravljanje dijalozima."
+    },
+    OBSCONNECT = {
+        name = "SAMP-OBS Connect",
+        desc = "Omogucava pokretanje snimanja u OBS preko\n odgovarajucih komandi."
+    },
+    QT = {
+        name = "QuickTurn",
+        desc = "Modul koji popravlja kretanje igraca."
+    },
+    RADAR = {
+        name = "MiniRadar",
+        desc = "Jednostavan sistem radara koji otkriva poziciju okolnih igraca!"
+    },
+    RENDER = {
+        name = "RenderUtils",
+        desc = "Interni modul koji kompletnom sistemu pruza mogucnost efikasnog\n prikazivanja teksta i drugih vizuelnih elemenata.\n"
+        .."Moze se nazvati i rendering engineom."
+    },
+    SPEC = {
+        name = "Spec-Hack",
+        desc = "Omogucava specanje strimovanih igraca i kada niste admin \nna datom serveru."
+    },
+    SPRINTHOOK = {
+        name = "Sprinthook",
+        desc = "Pruza automatsko brzo trcanje pri cemu se ne mozete umoriti."
+    },
+    WH = {
+        name = "Wallhack",
+        desc = "Omogucava da vidite informacije o udaljenim igracima i vozilima."
+    }
+}
+
+
 --*************************************************************
 function sendFormattedChat(fullMessage)
     fullMessage = tostring(fullMessage)

@@ -17,10 +17,7 @@ local function __show(title, text)
 end
 
 local function __load()
-    MGSA_LOADED_MODULE({
-        name = "Dialozi",
-        desc = "Pruza funkcije za upravljanje dijalozima."
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.DIALOG)
 end
 
 local function __isPendingDialog()

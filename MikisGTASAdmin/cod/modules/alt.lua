@@ -8,10 +8,7 @@ local function __load()
     if MGSA_FONTS_FAILED then
         return
     end
-    MGSA_LOADED_MODULE({
-        name = "Alternativni Chat",
-        desc = "Modul koji ugradjuje alternativni chat."
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.ALT)
     loaded = true
 end
 

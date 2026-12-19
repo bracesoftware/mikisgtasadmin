@@ -29,12 +29,7 @@ local function __toggle()
 end
 
 local function __load()
-    MGSA_LOADED_MODULE(
-        {
-            name = "Sprinthook",
-            desc = "Pruza automatsko brzo trcanje pri cemu se ne mozete umoriti."
-        }
-    )
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.SPRINTHOOK)
 end
 
 local function __loop()

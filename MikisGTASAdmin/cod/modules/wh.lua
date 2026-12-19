@@ -265,10 +265,7 @@ local function __load()
         return
     end
 
-    MGSA_LOADED_MODULE({
-        name = "Wallhack",
-        desc = "Omogucava da vidite informacije o udaljenim igracima i vozilima."
-    })
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.WH)
 end
 
 local function whRenderPlayer(id)

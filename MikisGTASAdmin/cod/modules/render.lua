@@ -682,6 +682,7 @@ local function __loop()
 end
 
 local function __math()
+    MGSA_RENDERING_LOGIC_CPS = MGSA_RENDERING_LOGIC_CPS + 1
     --shining anim
     for id, anim in pairs(MGSA_SHINING_ANIMATIONS) do
         if anim ~= nil then

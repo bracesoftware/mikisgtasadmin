@@ -286,10 +286,7 @@ local function drawRadar()
                 color = TURQOISE
             },
             {
-                text = string.format("%d fps",
-                    MGSA_LOCAL_PLAYER_DATA.fps < MGSA_ANIMATION_FPS and
-                    MGSA_LOCAL_PLAYER_DATA.fps or MGSA_ANIMATION_FPS
-                ),
+                text = string.format("%d fps", MGSA_LOCAL_PLAYER_DATA.rendering.logic_speed),
                 color = BRIGHT_TURQOISE
             }
         },

@@ -83,6 +83,7 @@ MGSA_LOCAL_PLAYER_DATA = {
     id = -1,
     skin = 0,
     rendering = {
+        logic_speed = 0,
         speed = 0,
         screen_width = 0,
         screen_height = 0,
@@ -92,6 +93,7 @@ MGSA_LOCAL_PLAYER_DATA = {
     cps = 0
 }
 local MGSA_CPS_COUNTER = 0
+MGSA_RENDERING_LOGIC_CPS = 0
 --KOMANDE
 local MGSA_COMMAND_NAMES = {
     SET_SKIN = "setskin",
@@ -556,6 +558,9 @@ MGSA_CPS_TIMER = MGSA_CHRONO.task(
     1.0, function (id)
         MGSA_LOCAL_PLAYER_DATA.cps = MGSA_CPS_COUNTER
         MGSA_CPS_COUNTER = 0
+
+        MGSA_LOCAL_PLAYER_DATA.rendering.logic_speed = MGSA_RENDERING_LOGIC_CPS
+        MGSA_RENDERING_LOGIC_CPS = 0
     end,true
 )
 

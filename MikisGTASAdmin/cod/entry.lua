@@ -840,7 +840,7 @@ function MGSA_ENTRY()
     local mod = 1
     MGSARender.setFadeAnimationOpacity(100)
     MGSA_CHRONO.task(
-        0.3, function (id)
+        0.8, function (id)
             if not MGSA_LOADING_SCREEN then
                 MGSA_CHRONO.kill(id)
                 return

@@ -23,6 +23,10 @@ local function __kill(id)
     timers[id] = nil
 end
 
+local function __isDeadTask(id)
+    return timers[id] == nil
+end
+
 local function __proc()
     if MGSA_API.gtasaIsGameMinimized() then return end
     local now = os.clock()
@@ -60,5 +64,6 @@ end
 return {
     task = __task,
     kill = __kill,
-    proc = __proc
+    proc = __proc,
+    isDead = __isDeadTask
 }

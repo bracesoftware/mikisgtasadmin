@@ -104,7 +104,7 @@ end
 
 local MGSA_CHARGE = 0
 
-local function __bikeJump()
+local function __bikeJump__()
     if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_BIKE_TWEAKS then return end
     if not MIKIGTASADMIN_CANSPRINT then return end
@@ -126,6 +126,17 @@ local function __bikeJump()
         local rc = MGSA_CHARGE * 0.006 - (MGSA_CHARGE * 0.5) * 0.0001
         writeMemory(veh + 0x4c, 4, representFloatAsInt(rc), false)
         MGSA_CHARGE = 0
+    end
+end
+
+local INTERVAL = 1 / 120
+local MGSA_BIKEJUMP_NEXT = os.clock()
+
+local function __bikeJump()
+    local now = os.clock()
+    if now >= MGSA_BIKEJUMP_NEXT then
+        __bikeJump__()
+        MGSA_BIKEJUMP_NEXT = MGSA_BIKEJUMP_NEXT + INTERVAL
     end
 end
 

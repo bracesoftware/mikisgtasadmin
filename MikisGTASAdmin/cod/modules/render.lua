@@ -68,7 +68,7 @@ TURQOISE = 0xff1d8fa1
 BRIGHT_TURQOISE = 0xff97d4de
 BLACK_TURQOISE = 0xff011214
 
-local FONT_NAME = "Tahoma"
+local FONT_NAME = "Arial"
 
 MGSA_FONT = renderCreateFont(FONT_NAME, 10, 5)
 MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, 13)

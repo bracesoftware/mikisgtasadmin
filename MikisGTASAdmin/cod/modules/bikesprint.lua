@@ -3,6 +3,42 @@ local MIKIGTASADMIN_CANSPRINT = true
 local MIKIGTASADMIN_CANSPRINT_OLD = true
 local BUTTON_SPRINT = MGSA_KEY_R
 local bike = {[481] = true, [509] = true, [510] = true}
+local MGSA_CHARGE = 0
+local function __renderBikeCharge()
+    if MGSA_CHARGE <= 0 then return end
+    if not isCharInAnyCar(PLAYER_PED) then return end
+    local carHandle = storeCarCharIsInNoSave(PLAYER_PED)
+    if carHandle ~= nil and carHandle ~= 0 then
+        local x, y, z = getCarCoordinates(carHandle)
+        local sx, sy = convert3DCoordsToScreen(x, y, z + 0.8)
+        if sx and sy then
+            MGSARender.renderComplexLabel(
+                MGSA_FONT, sx, sy + 34,
+                {
+                    {
+                        text = "Charge za skok: ",
+                        color = TURQOISE
+                    },
+                    {
+                        text = string.format("%d", MGSA_CHARGE),
+                        color = (function (x)
+                            local col = SIVA
+                            if x > 30 then col = GREEN end
+                            if x > 50 then col = YELLOW end
+                            if x > 60 then col = ORANGE end
+                            if x > 70 then col = CRVENA end
+                            return col
+                        end)(MGSA_CHARGE)
+                    }
+                },
+                MGSA_RENDER_ALIGNMENT_CENTER
+            )
+        end
+    end
+end
+local function __bikeCameraTweak()
+    --idk bro
+end
 
 local function __toggle()
     MGSARender.loading(2)
@@ -48,6 +84,8 @@ local function __loop()
         and not MGSA_API.isSampDialogOnScreen()
         and not MGSACommandInput.isCommandConsoleOpen()
     )
+
+    __renderBikeCharge()
 
     if MIKIGTASADMIN_CANSPRINT ~= MIKIGTASADMIN_CANSPRINT_OLD then
         if MIKIGTASADMIN_CANSPRINT then
@@ -102,8 +140,6 @@ local function __loop()
     end
 end
 
-local MGSA_CHARGE = 0
-
 local function __bikeJump__()
     if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_BIKE_TWEAKS then return end
@@ -122,14 +158,15 @@ local function __bikeJump__()
             MGSA_CHARGE = MGSA_CHARGE + 1
         end
     end
-    if not lalt and MGSA_CHARGE > 0 then
+    if not lalt and MGSA_CHARGE > 20 then
         local rc = MGSA_CHARGE * 0.006 - (MGSA_CHARGE * 0.5) * 0.0001
         writeMemory(veh + 0x4c, 4, representFloatAsInt(rc), false)
         MGSA_CHARGE = 0
+        __bikeCameraTweak()
     end
 end
 
-local INTERVAL = 1 / 100 --logic at 100cps
+local INTERVAL = 1 / 90 --logic at fixed cps
 local MGSA_BIKEJUMP_NEXT = os.clock()
 
 local function __bikeJump()

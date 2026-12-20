@@ -118,7 +118,7 @@ local function __bikeJump__()
     ---------------------
     local lalt = isKeyDown(MGSA_KEY_LALT)
     if lalt then
-        if not (getCharHeightAboveGround(PLAYER_PED) >= 3.0) then
+        if not (getCharHeightAboveGround(PLAYER_PED) >= 1.5) then
             MGSA_CHARGE = MGSA_CHARGE + 1
         end
     end
@@ -129,7 +129,7 @@ local function __bikeJump__()
     end
 end
 
-local INTERVAL = 1 / 120
+local INTERVAL = 1 / 100 --logic at 100cps
 local MGSA_BIKEJUMP_NEXT = os.clock()
 
 local function __bikeJump()

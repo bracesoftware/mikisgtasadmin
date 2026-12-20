@@ -4,6 +4,7 @@ local MIKIGTASADMIN_CANSPRINT_OLD = true
 local BUTTON_SPRINT = MGSA_KEY_R
 local bike = {[481] = true, [509] = true, [510] = true}
 local MGSA_CHARGE = 0
+local MINIMUM_BIKE_CHARGE = 30
 local function __renderBikeCharge()
     if MGSA_CHARGE <= 0 then return end
     if not isCharInAnyCar(PLAYER_PED) then return end
@@ -23,7 +24,7 @@ local function __renderBikeCharge()
                         text = string.format("%d", MGSA_CHARGE),
                         color = (function (x)
                             local col = SIVA
-                            if x > 30 then col = GREEN end
+                            if x > MINIMUM_BIKE_CHARGE then col = GREEN end
                             if x > 50 then col = YELLOW end
                             if x > 60 then col = ORANGE end
                             if x > 70 then col = CRVENA end
@@ -158,7 +159,7 @@ local function __bikeJump__()
             MGSA_CHARGE = MGSA_CHARGE + 1
         end
     end
-    if not lalt and MGSA_CHARGE > 20 then
+    if not lalt and MGSA_CHARGE > MINIMUM_BIKE_CHARGE then
         local rc = MGSA_CHARGE * 0.006 - (MGSA_CHARGE * 0.5) * 0.0001
         writeMemory(veh + 0x4c, 4, representFloatAsInt(rc), false)
         MGSA_CHARGE = 0

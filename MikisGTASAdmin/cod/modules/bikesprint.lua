@@ -8,9 +8,9 @@ local MINIMUM_BIKE_CHARGE = 30
 local function __renderBikeCharge()
     if MGSA_CHARGE <= 0 then return end
     if not isCharInAnyCar(PLAYER_PED) then return end
-    local carHandle = storeCarCharIsInNoSave(PLAYER_PED)
-    if carHandle ~= nil and carHandle ~= 0 then
-        local x, y, z = getCarCoordinates(carHandle)
+    local v = storeCarCharIsInNoSave(PLAYER_PED)
+    if v ~= nil and v ~= 0 then
+        local x, y, z = getCarCoordinates(v)
         local sx, sy = convert3DCoordsToScreen(x, y, z + 0.8)
         if sx and sy then
             MGSARender.renderComplexLabel(

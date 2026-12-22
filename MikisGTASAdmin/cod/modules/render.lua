@@ -332,7 +332,8 @@ local LOADING_SCREEN_INFO = {
         mode = 1,
         max_offset = 100,
         len = 0
-    }, anim = nil
+    }, anim = nil,
+    fading_out = false
 }
 
 local LOADING_BAR_INFO = {
@@ -358,7 +359,8 @@ local LOADING_BAR_INFO = {
         len = 0,
         start_x = 0,
         temp = 300
-    }, anim = nil
+    }, anim = nil,
+    fading_out = false
 }
 
 local FADE_ANIMATION_INFO = {
@@ -469,12 +471,15 @@ local function FADE_OUT_(handle)
         handle.anim = nil
     end
 
+    handle.fading_out = true
+
     handle.timer = MGSA_CHRONO.task(
         handle.delay, function (id)
             if handle.opacity <= 0 then
                 MGSA_CHRONO.kill(handle.timer)
                 handle.timer = nil
                 handle.render = false
+                handle.fading_out = false
                 return
             end
             handle.opacity = handle.opacity - math.floor(handle.max_opacity / handle.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
@@ -494,42 +499,43 @@ local function FADE_IN_(duration, handle)
         MGSA_CHRONO.kill(handle.timer2)
         handle.timer2 = nil
     end
-
-    handle.opacity = 0
-    handle.pos.y = handle.max_y_offset
-    handle.render = true
-    handle.delay = MGSA_LOCAL_PLAYER_DATA.rendering.delay
-
     handle.timer2 = MGSA_CHRONO.task(
         duration, function (id)
             FADE_OUT_(handle)
         end,false
     )
+    if not handle.render or handle.fading_out then
+        handle.opacity = 0
+        handle.fading_out = false
+        handle.pos.y = handle.max_y_offset
+        handle.render = true
+        handle.delay = MGSA_LOCAL_PLAYER_DATA.rendering.delay
 
-    if handle.anim ~= nil then
-        __killShiningAnimation(handle.anim)
-        handle.anim = nil
+        if handle.anim ~= nil then
+            __killShiningAnimation(handle.anim)
+            handle.anim = nil
+        end
+
+        handle.timer = MGSA_CHRONO.task(
+            handle.delay, function (id)
+                if handle.opacity >= 100 or handle.pos.y <= 0 then
+                    handle.opacity = handle.max_opacity
+                    handle.pos.y = 0
+                    MGSA_CHRONO.kill(handle.timer)
+                    handle.timer = nil
+                    handle.anim = __renderShiningAnimation(
+                        handle.x + RENDER_ELEMENTS_GENINF.border_thickness,
+                        handle.y + RENDER_ELEMENTS_GENINF.border_thickness,
+                        handle.dim.width - RENDER_ELEMENTS_GENINF.border_thickness * 2,
+                        handle.dim.height - RENDER_ELEMENTS_GENINF.border_thickness * 2
+                    )
+                    return
+                end
+                handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+                handle.pos.y = handle.pos.y - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+            end, true
+        )
     end
-
-    handle.timer = MGSA_CHRONO.task(
-        handle.delay, function (id)
-            if handle.opacity >= 100 or handle.pos.y <= 0 then
-                handle.opacity = handle.max_opacity
-                handle.pos.y = 0
-                MGSA_CHRONO.kill(handle.timer)
-                handle.timer = nil
-                handle.anim = __renderShiningAnimation(
-                    handle.x + RENDER_ELEMENTS_GENINF.border_thickness,
-                    handle.y + RENDER_ELEMENTS_GENINF.border_thickness,
-                    handle.dim.width - RENDER_ELEMENTS_GENINF.border_thickness * 2,
-                    handle.dim.height - RENDER_ELEMENTS_GENINF.border_thickness * 2
-                )
-                return
-            end
-            handle.opacity = handle.opacity + math.floor(handle.max_opacity / handle.max_y_offset) * MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
-            handle.pos.y = handle.pos.y - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
-        end, true
-    )
 end
 
 local function __loading(time)

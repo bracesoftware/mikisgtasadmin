@@ -789,8 +789,6 @@ local function updatePlayerPoolBatch()
                 afk = afk,
                 air = air
             }
-        else
-            pool[id] = nil
         end
     end
 end

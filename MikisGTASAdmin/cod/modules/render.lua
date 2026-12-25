@@ -174,6 +174,7 @@ end
 
 MGSA_RENDER_ALIGNMENT_LEFT = 0
 MGSA_RENDER_ALIGNMENT_CENTER = 1
+MGSA_RENDER_ALIGNMENT_RIGHT = 2
 
 local function __renderCenteredText(font, text, x, y, color)
     local width = renderGetFontDrawTextLength(font, text)
@@ -283,6 +284,8 @@ local function __renderComplexLabel(font, x, y, parts, alignment)
         currentX = x - (totalWidth * 0.5)
     elseif alignment == MGSA_RENDER_ALIGNMENT_LEFT then
         currentX = x
+    elseif alignment == MGSA_RENDER_ALIGNMENT_RIGHT then
+        currentX = x - totalWidth
     end
 
     for _, part in ipairs(parts) do

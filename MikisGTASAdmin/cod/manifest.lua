@@ -5,6 +5,7 @@ return {
     "MikisGTASAdmin/cod/cmdin.lua",
     "MikisGTASAdmin/cod/chrono.lua",
     "MikisGTASAdmin/cod/api.lua",
+    "MikisGTASAdmin/cod/ev.lua",
 
     "MikisGTASAdmin/cod/dynamic/obscfg.lua",
 

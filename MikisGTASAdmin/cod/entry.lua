@@ -163,6 +163,7 @@ MGSA_SAFE = MGSA_SAFE_GUARD_THAT_ISNT_SO_SAFE
 MGSA_CHRONO = MGSA_STATIC_INCLUDE("chrono.lua")
 MGSA_KEYS = MGSA_STATIC_INCLUDE("keys.lua")
 MGSA_API = MGSA_STATIC_INCLUDE("api.lua")
+MGSA_EVENTS = MGSA_STATIC_INCLUDE("ev.lua")
 function typeSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("typewriter.wav")) end
 function selectSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("select.wav")) end
 function introSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("intro.wav")) end
@@ -777,6 +778,7 @@ function MGSA_ENTRY()
         MGSAMiniRadar.load()
         MGSAAirBreak.load()
         MGSAQuickTurn.load()
+        MGSA_EVENTS.load()
         MGSA_PREPARE_LOADING_SCREEN()
     end)
 
@@ -889,6 +891,7 @@ function MGSA_ENTRY()
         --
         MGSA_API.loop()
         MGSA_CHRONO.proc()
+        MGSA_EVENTS.loop()
         --MGSA_PingAccessTest()
     end
 end

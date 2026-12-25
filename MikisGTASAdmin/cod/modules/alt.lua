@@ -4,14 +4,67 @@ local MESSAGE_HISTORY = {}
 local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
+local CONNECTION_HISTORY = {}
+
+local function sendc__(format)
+    if not loaded then return end
+    local newformat = {}
+    table.insert(newformat, {
+        text = os.date("[%H:%M:%S] "),
+        color = SVIJETLO_SIVA
+    })
+    for _, part in ipairs(format) do
+        table.insert(newformat, part)
+    end
+
+    if #CONNECTION_HISTORY >= MAX_LINES then
+        table.remove(CONNECTION_HISTORY, 1)
+    end
+
+    table.insert(CONNECTION_HISTORY, {
+        format = newformat,
+        x_offset = 30
+    })
+end
+
 local function __load()
     if MGSA_FONTS_FAILED then
         return
     end
     MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.ALT)
     loaded = true
-end
 
+    local ev = MGSA_EVENTS.get()
+    ev.onPlayerConnect.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "[CONNECTED] ",
+                    color = ZELENA
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNickname(id)),
+                    color = BRIGHT_TURQOISE
+                }
+            }
+        )
+    end)
+
+    ev.onPlayerDisconnect.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "[DISCONNECTED] ",
+                    color = CRVENA
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                    color = BRIGHT_TURQOISE
+                }
+            }
+        )
+    end)
+end
 
 local function send____(format)
     if not loaded then return end
@@ -53,12 +106,25 @@ local function __loop()
         y = y + h + 3
         MGSARender.renderComplexLabel(font, x + format.x_offset,y,format.format,MGSA_RENDER_ALIGNMENT_LEFT)
     end
-    return
+
+    x = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.9)
+    y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.46)
+    for i, ff in ipairs(CONNECTION_HISTORY) do
+        y = y + h + 3
+        MGSARender.renderComplexLabel(font, x - ff.x_offset,y,ff.format,MGSA_RENDER_ALIGNMENT_RIGHT)
+    end
 end
 
 local MGSA_ALT_CHAT_MATH_RENDERING = MGSA_CHRONO.task(
     MGSA_LOCAL_PLAYER_DATA.rendering.delay, function (id)
         for _, msg in ipairs(MESSAGE_HISTORY) do
+            if not (msg.x_offset <= 0) then
+                msg.x_offset = msg.x_offset - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
+            end
+            if msg.x_offset < 0 then msg.x_offset = 0 end
+        end
+
+        for _, msg in ipairs(CONNECTION_HISTORY) do
             if not (msg.x_offset <= 0) then
                 msg.x_offset = msg.x_offset - MGSA_LOCAL_PLAYER_DATA.rendering.conversion_factor
             end

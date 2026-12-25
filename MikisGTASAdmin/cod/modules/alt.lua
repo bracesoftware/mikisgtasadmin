@@ -5,19 +5,20 @@ local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
 local CONNECTION_HISTORY = {}
+local CONNECTION_MAX_LINES = 14
 
 local function sendc__(format)
     if not loaded then return end
     local newformat = {}
     table.insert(newformat, {
         text = os.date("[%H:%M:%S] "),
-        color = SVIJETLO_SIVA
+        color = SIVA
     })
     for _, part in ipairs(format) do
         table.insert(newformat, part)
     end
 
-    if #CONNECTION_HISTORY >= MAX_LINES then
+    if #CONNECTION_HISTORY >= CONNECTION_MAX_LINES then
         table.remove(CONNECTION_HISTORY, 1)
     end
 
@@ -45,6 +46,10 @@ local function __load()
                 {
                     text = string.format("%s", MGSA_API.sampGetPlayerNickname(id)),
                     color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
                 }
             }
         )
@@ -60,6 +65,10 @@ local function __load()
                 {
                     text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
                     color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
                 }
             }
         )
@@ -107,7 +116,7 @@ local function __loop()
         MGSARender.renderComplexLabel(font, x + format.x_offset,y,format.format,MGSA_RENDER_ALIGNMENT_LEFT)
     end
 
-    x = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.94)
+    x = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.988)
     y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.46)
     for i, ff in ipairs(CONNECTION_HISTORY) do
         y = y + h + 3

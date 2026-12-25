@@ -38,7 +38,7 @@ local function __isSampLoaded()
 end
 
 
-local function MGSA_GetSampVersion()
+function MGSA_GetSampVersion()
     if not MGSA_SAMP_API or
        type(MGSA_SAMP_API.GetSAMPVersion) ~= "function" then
         return nil
@@ -49,7 +49,7 @@ local function MGSA_GetSampVersion()
     return version
 end
 
-local function MGSA_GetRefObject(refFunction)
+function MGSA_GetRefObject(refFunction)
     if type(refFunction) ~= "function" then
         return nil
     end

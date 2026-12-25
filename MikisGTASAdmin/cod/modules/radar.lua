@@ -148,6 +148,33 @@ MGSA_CHRONO.task(0.01, function (id)
     end
 end, true)
 local MGSA_LOL = MGSA_TAB..MGSA_TAB..MGSA_TAB..MGSA_TAB
+
+local PLAYER_CACHE = {}
+local MAX_PLAYER_ID = 0
+
+MGSA_CHRONO.task(
+    0.05, function()
+        MAX_PLAYER_ID = MGSA_API.sampGetLargestPlayerId()
+        local cache = {}
+        for id = 0, MAX_PLAYER_ID do
+            if MGSA_API.sampIsPlayerConnected(id) then
+                local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
+                if ok and ped and ped ~= -1 and ped ~= PLAYER_PED and doesCharExist(ped) then
+                    local x, y = getCharCoordinates(ped)
+                    local okk, color = MGSA_API.sampGetPlayerColor(id)
+                    cache[#cache + 1] = {
+                        id = id,
+                        x = x,
+                        y = y,
+                        color = okk and color or 0xffffffff
+                    }
+                end
+            end
+        end
+        PLAYER_CACHE = cache
+    end, true
+)
+
 local function drawRadar()
     local rx, ry, rw, rh = getRadarRect()
     local cx = rx + rw * 0.5
@@ -309,10 +336,8 @@ local function drawRadar()
                 local pm = MGSA_PICKUP_DATA.MODEL_BITMAPS[p.model]
                 local sx, sy = worldToRadarRelative(p.x, p.y, MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, cx, cy, radiusPx)
                 if canFitIntoRadar(sx,sy,rx,ry,rw,rh) then
-                    MGSARender.drawBitmapCentered(
-                        pm.bitmap, sx, sy,
-                        MGSARender.setColorOpacity(pm.color, ICON_OPACITY), 2
-                    )
+                    local cc = MGSARender.setColorOpacity(pm.color, ICON_OPACITY)
+                    MGSARender.drawBitmapCentered(pm.bitmap, sx, sy, cc, 2)
                 end
             end
         end
@@ -328,27 +353,13 @@ local function drawRadar()
         end
     end
 
-    local ok, nick, ped
-    for id = 0, MGSA_API.sampGetLargestPlayerId() do
-        if MGSA_API.sampIsPlayerConnected(id) then
-            local px, py
-            ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
-            if ok and ped and ped ~= -1 and doesCharExist(ped) and ped ~= PLAYER_PED then
-                px, py, _ = getCharCoordinates(ped)
-            end
-
-            if px and py then
-                local sx, sy = worldToRadarRelative(px, py, MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, cx, cy, radiusPx)
-                if canFitIntoRadar(sx,sy,rx,ry,rw,rh) then
-                    ok, nick = MGSA_API.sampGetPlayerColor(id)
-                    if not ok then
-                        nick = 0xffffffff
-                    end
-                    renderDrawBox(sx - half - 1, sy - half - 1, radar.dotSize + 2, radar.dotSize + 2, 0xE6000000)
-                    renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, nick)
-                    drawPlayerId(id, sx, sy, 0xffffffff)
-                end
-            end
+    for i = 1, #PLAYER_CACHE do
+        local p = PLAYER_CACHE[i]
+        local sx, sy = worldToRadarRelative(p.x, p.y, MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, cx, cy, radiusPx)
+        if canFitIntoRadar(sx, sy, rx, ry, rw, rh) then
+            renderDrawBox(sx - half - 1, sy - half - 1, radar.dotSize + 2, radar.dotSize + 2, 0xE6000000)
+            renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, p.color)
+            drawPlayerId(p.id, sx, sy, 0xffffffff)
         end
     end
 

@@ -545,6 +545,7 @@ local function getCameraAngle()
     return angle
 end
 
+local netGame = MGSA_GetRefObject(MGSA_CNetGame.RefNetGame)
 function MGSA_UPDATE()
     MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, MGSA_LOCAL_PLAYER_DATA.pos.z = getCharCoordinates(PLAYER_PED)
     MGSA_LOCAL_PLAYER_DATA.pos.angle = getViewHeadingDeg()
@@ -552,6 +553,10 @@ function MGSA_UPDATE()
     MGSA_LOCAL_PLAYER_DATA.rendering.speed = MGSARender.getRenderCoefficient(MGSA_LOCAL_PLAYER_DATA.fps)
     MGSA_CPS_COUNTER = MGSA_CPS_COUNTER + 1
     MGSA_LOCAL_PLAYER_DATA.rendering.screen_width, MGSA_LOCAL_PLAYER_DATA.rendering.screen_height = getScreenResolution()
+
+    if netGame ~= nil then
+        netGame.m_pSettings.m_bNameTags = false
+    end
 end
 
 MGSA_CPS_TIMER = MGSA_CHRONO.task(

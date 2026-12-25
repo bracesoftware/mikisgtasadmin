@@ -70,6 +70,7 @@ COLOR_BRIGHT_TURQOISE = "{97d4de}"
 -----------KOMANDE_----------------
 MGSA = "mgsa"
 MIKIS_GTASADMIN_HELP = "mikisgtasadmin"
+MGSA_RENDERING_MARGIN = 0.05
 MGSA_ANIMATION_FPS = 60 --animation fps
 MGSA_LOCAL_PLAYER_DATA = {
     pos = {
@@ -88,7 +89,8 @@ MGSA_LOCAL_PLAYER_DATA = {
         screen_width = 0,
         screen_height = 0,
         delay = 1 / MGSA_ANIMATION_FPS, --anims in x fps
-        conversion_factor = 167 / MGSA_ANIMATION_FPS
+        conversion_factor = 167 / MGSA_ANIMATION_FPS,
+        margin = 0
     },
     cps = 0
 }
@@ -558,6 +560,8 @@ function MGSA_UPDATE()
     if netGame ~= nil then
         netGame.m_pSettings.m_bNameTags = false
     end
+
+    MGSA_LOCAL_PLAYER_DATA.rendering.margin = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * MGSA_RENDERING_MARGIN)
 end
 
 MGSA_CPS_TIMER = MGSA_CHRONO.task(

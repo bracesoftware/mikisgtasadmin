@@ -23,7 +23,7 @@ local radar = {
 local function getRadarRect()
     local w = radar.width
     local h = radar.height
-    local x = radar.x
+    local x = MGSA_LOCAL_PLAYER_DATA.rendering.margin
     local y = radar.y or (MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - h - 45)
 
     if x + w > MGSA_LOCAL_PLAYER_DATA.rendering.screen_width then

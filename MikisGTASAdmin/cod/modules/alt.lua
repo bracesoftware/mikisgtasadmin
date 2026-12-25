@@ -109,14 +109,14 @@ local function __loop()
     if not MGSA_ALT_CHAT then return end
     local font = MGSA_FONT_SMALL
     local h = renderGetFontDrawHeight(font)
-    local x = 45
+    local x = MGSA_LOCAL_PLAYER_DATA.rendering.margin
     local y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.48)
     for i,format in ipairs(MESSAGE_HISTORY) do
         y = y + h + 3
         MGSARender.renderComplexLabel(font, x + format.x_offset,y,format.format,MGSA_RENDER_ALIGNMENT_LEFT)
     end
 
-    x = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.98)
+    x = (MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - MGSA_LOCAL_PLAYER_DATA.rendering.margin)
     y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.46)
     for i, ff in ipairs(CONNECTION_HISTORY) do
         y = y + h + 3

@@ -1,1 +1,1 @@
-return '0.1.8-r1-alpha'
+return '0.1.8-r2-a'

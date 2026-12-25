@@ -558,7 +558,7 @@ function MGSA_UPDATE()
     MGSA_LOCAL_PLAYER_DATA.rendering.screen_width, MGSA_LOCAL_PLAYER_DATA.rendering.screen_height = getScreenResolution()
 
     if netGame ~= nil then
-        netGame.m_pSettings.m_bNameTags = false
+        netGame.m_pSettings.m_bNameTags = not MGSA_WALLHACK
     end
 
     MGSA_LOCAL_PLAYER_DATA.rendering.margin = MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * MGSA_RENDERING_MARGIN

@@ -12,7 +12,7 @@ local function sendc__(format)
     local newformat = {}
     table.insert(newformat, {
         text = os.date("[%H:%M:%S] "),
-        color = SIVA
+        color = SVIJETLO_SIVA
     })
     for _, part in ipairs(format) do
         table.insert(newformat, part)
@@ -116,7 +116,7 @@ local function __loop()
         MGSARender.renderComplexLabel(font, x + format.x_offset,y,format.format,MGSA_RENDER_ALIGNMENT_LEFT)
     end
 
-    x = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.988)
+    x = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * 0.98)
     y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.46)
     for i, ff in ipairs(CONNECTION_HISTORY) do
         y = y + h + 3

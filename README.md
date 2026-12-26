@@ -21,3 +21,6 @@ System consists of several modules:
 - OBSConnect
 - Bike tweaks
 - and many more!
+
+> [!WARNING]
+> Requires Moonloader and an ASI loader, [click here](https://drive.google.com/file/d/1nTzwfVoaSkSuHFeTcB8hEP_wSYeqqtfF/view?usp=sharing) to download.

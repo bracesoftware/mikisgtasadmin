@@ -190,7 +190,7 @@ local function __load()
             {
                 {
                     text = "(Resume) ",
-                    color = VENA
+                    color = STRONG_LIME
                 },
                 {
                     text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),

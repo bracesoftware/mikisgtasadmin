@@ -1,4 +1,3 @@
-
 function MGSA_DUMP_STACK(label)
     MGSA_TRACE("========== STACK: " .. tostring(label) .. " ==========")
 

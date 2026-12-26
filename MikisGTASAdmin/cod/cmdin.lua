@@ -1,5 +1,3 @@
-
-
 local active = false
 local inputText = ""
 local maxLength = 96

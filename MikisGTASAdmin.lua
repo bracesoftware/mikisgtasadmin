@@ -1,7 +1,5 @@
 --Miki's GTASAdmin
 -- Collection of essential scripts
-
-
 MGSA_MOONLOADER = require("moonloader")
 MGSA_MEMORY = require("memory")
 MGSA_SAMP_API = require("sampapi")

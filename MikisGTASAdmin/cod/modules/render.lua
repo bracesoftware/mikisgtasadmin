@@ -694,7 +694,7 @@ end
 local function __math()
     MGSA_RENDERING_LOGIC_CPS = MGSA_RENDERING_LOGIC_CPS + 1
     --loading screen
-    MGSA_LOADING_SCREEN_IFNO.x_offset = MGSA_LOADING_SCREEN_IFNO.x_offset + 1
+    MGSA_LOADING_SCREEN_IFNO.x_offset = MGSA_LOADING_SCREEN_IFNO.x_offset + 0.001 * MGSA_LOCAL_PLAYER_DATA.rendering.screen_width
     --shining anim
     for id, anim in pairs(MGSA_SHINING_ANIMATIONS) do
         if anim ~= nil then

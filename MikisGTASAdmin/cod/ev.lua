@@ -2,7 +2,8 @@
 local MGSA_PLAYER_EVENTS_CACHE = {
     connection = {},
     alive = {},
-    streamed = {}
+    streamed = {},
+    waskilled = {}
 }
 
 local LOADED = false
@@ -55,6 +56,7 @@ end
 local connection = MGSA_PLAYER_EVENTS_CACHE.connection
 local alive = MGSA_PLAYER_EVENTS_CACHE.alive
 local streamed = MGSA_PLAYER_EVENTS_CACHE.streamed
+local waskilled = MGSA_PLAYER_EVENTS_CACHE.waskilled
 local CONNECTIONS_HANDLED = false
 local eventfuncs_idx = 1
 local EVENTFUNCS = {
@@ -92,6 +94,7 @@ local EVENTFUNCS = {
         if wasalive == nil then return end
 
         if wasalive and not alivenow then
+            waskilled[id] = true
             MGSA_PLAYER_EVENT_INFO.onPlayerDeath.emit(id)
         elseif not wasalive and alivenow then
             MGSA_PLAYER_EVENT_INFO.onPlayerSpawnAfterDeath.emit(id)
@@ -113,6 +116,10 @@ local EVENTFUNCS = {
         elseif not ok and wasstreamed then
             alive[id] = nil
             MGSA_PLAYER_EVENT_INFO.onPlayerStreamOut.emit(id)
+            if waskilled[id] then
+                waskilled[id] = false
+                MGSA_PLAYER_EVENT_INFO.onPlayerSpawnAfterDeath.emit(id)
+            end
         end
     end
 }
@@ -146,6 +153,7 @@ local function __load()
         connection[id] = cc
         alive[id] = nil
         streamed[id] = nil
+        waskilled[id] = nil
         if cc then
             local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
             streamed[id] = ok

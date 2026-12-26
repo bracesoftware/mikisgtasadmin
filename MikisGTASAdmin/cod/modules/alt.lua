@@ -245,7 +245,6 @@ local function __loop()
         y = y + h + 3
         MGSARender.renderComplexLabel(font, x + format.x_offset,y,format.format,MGSA_RENDER_ALIGNMENT_LEFT)
     end
-
     x = (MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - MGSA_LOCAL_PLAYER_DATA.rendering.margin)
     y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.43)
     for i, ff in ipairs(CONNECTION_HISTORY) do

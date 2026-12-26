@@ -1,7 +1,11 @@
 -- events system
 local MGSA_PLAYER_EVENTS_CACHE = {
-    connection = {}
+    connection = {},
+    alive = {},
+    streamed = {}
 }
+
+local LOADED = false
 
 local function make_event()
     local ev = {
@@ -36,38 +40,125 @@ end
 
 local MGSA_PLAYER_EVENT_INFO = {
     onPlayerConnect = make_event(),
-    onPlayerDisconnect = make_event()
+    onPlayerDisconnect = make_event(),
+    onPlayerDeath = make_event(),
+    onPlayerFoundOnServer = make_event(),
+    onPlayerSpawnAfterDeath = make_event(),
+    onPlayerStreamIn = make_event(),
+    onPlayerStreamOut = make_event()
 }
 
 local function __get()
     return MGSA_PLAYER_EVENT_INFO
 end
 
-local function __loop()
-    local cache = MGSA_PLAYER_EVENTS_CACHE.connection
-    local maxid = MGSA_API.sampGetLargestPlayerId()
-
-    for id = 0, maxid do
-        local prev = cache[id]
-        local connected = MGSA_API.sampIsPlayerConnected(id)
-
+local connection = MGSA_PLAYER_EVENTS_CACHE.connection
+local alive = MGSA_PLAYER_EVENTS_CACHE.alive
+local streamed = MGSA_PLAYER_EVENTS_CACHE.streamed
+local CONNECTIONS_HANDLED = false
+local eventfuncs_idx = 1
+local EVENTFUNCS = {
+    [1] = function (id, cc)
+        local prev = connection[id]
         if prev == nil then
-            cache[id] = connected
-        elseif not prev and connected then
-            cache[id] = true
+            connection[id] = cc
+        elseif not prev and cc then
+            connection[id] = true
+            alive[id] = nil
+            streamed[id] = nil
             MGSA_PLAYER_EVENT_INFO.onPlayerConnect.emit(id)
-        elseif prev and not connected then
-            cache[id] = false
+            CONNECTIONS_HANDLED = true
+        elseif prev and not cc then
+            connection[id] = false
+            alive[id] = nil
+            streamed[id] = nil
             MGSA_PLAYER_EVENT_INFO.onPlayerDisconnect.emit(id)
+            CONNECTIONS_HANDLED = true
         end
+    end,
+    [2] = function(id, cc)
+        if not cc or not streamed[id] then
+            alive[id] = nil
+            return
+        end
+        local ok, health = MGSA_API.sampGetPlayerHealthComplex(id)
+        if not ok then
+            alive[id] = nil
+            return
+        end
+        local alivenow = health > 0
+        local wasalive = alive[id]
+        alive[id] = alivenow
+        if wasalive == nil then return end
+
+        if wasalive and not alivenow then
+            MGSA_PLAYER_EVENT_INFO.onPlayerDeath.emit(id)
+        elseif not wasalive and alivenow then
+            MGSA_PLAYER_EVENT_INFO.onPlayerSpawnAfterDeath.emit(id)
+        end
+    end,
+    [3] = function(id, cc)
+        if not cc then
+            streamed[id] = nil
+            alive[id] = nil
+            return
+        end
+
+        local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
+        local wasstreamed = streamed[id]
+        streamed[id] = ok
+        if ok and not wasstreamed then
+            alive[id] = nil
+            MGSA_PLAYER_EVENT_INFO.onPlayerStreamIn.emit(id, ped)
+        elseif not ok and wasstreamed then
+            alive[id] = nil
+            MGSA_PLAYER_EVENT_INFO.onPlayerStreamOut.emit(id)
+        end
+    end
+}
+
+local LARGEST_PLAYER_ID = 0
+local function __loop()
+    if not LOADED then return end
+    local maxid = MGSA_API.sampGetLargestPlayerId()
+    if maxid > LARGEST_PLAYER_ID then
+        LARGEST_PLAYER_ID = maxid
+    end
+    eventfuncs_idx = eventfuncs_idx + 1
+    if eventfuncs_idx > #EVENTFUNCS then
+        eventfuncs_idx = 1
+    end
+    local func = EVENTFUNCS[eventfuncs_idx]
+    for id = 0, LARGEST_PLAYER_ID do
+        local cc = MGSA_API.sampIsPlayerConnected(id)
+        func(id, cc)
+    end
+    if CONNECTIONS_HANDLED then
+        CONNECTIONS_HANDLED = false
+        LARGEST_PLAYER_ID = MGSA_API.sampGetLargestPlayerId()
     end
 end
 
 local function __load()
-    local cache = MGSA_PLAYER_EVENTS_CACHE.connection
+    if LOADED then return end
     for id = 0, 1003 do
-        cache[id] = MGSA_API.sampIsPlayerConnected(id)
+        local cc = MGSA_API.sampIsPlayerConnected(id)
+        connection[id] = cc
+        alive[id] = nil
+        streamed[id] = nil
+        if cc then
+            local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
+            streamed[id] = ok
+            if ok then
+                local valid, health = MGSA_API.sampGetPlayerHealthComplex(id)
+                if valid then
+                    alive[id] = health > 0
+                end
+            end
+            MGSA_PLAYER_EVENT_INFO.onPlayerFoundOnServer.emit(id)
+        end
     end
+    LOADED = true
 end
 
 return {

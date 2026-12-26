@@ -814,7 +814,6 @@ function MGSA_ENTRY()
         MGSAMiniRadar.load()
         MGSAAirBreak.load()
         MGSAQuickTurn.load()
-        MGSA_EVENTS.load()
         MGSA_PREPARE_LOADING_SCREEN()
     end)
 
@@ -878,6 +877,7 @@ function MGSA_ENTRY()
             MGSA_LOADING_SCREEN_IFNO.render = false
             MGSARender.fadeOut()
             ll()
+            MGSA_EVENTS.load()
         end, false
     )
     local mod = 1

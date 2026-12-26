@@ -5,7 +5,7 @@ local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
 local CONNECTION_HISTORY = {}
-local CONNECTION_MAX_LINES = 14
+local CONNECTION_MAX_LINES = 25
 
 local function sendc__(format)
     if not loaded then return end
@@ -54,6 +54,24 @@ local function __load()
             }
         )
     end)
+    ev.onPlayerFoundOnServer.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "[FOUND] ",
+                    color = KORALJNA
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNickname(id)),
+                    color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
+                }
+            }
+        )
+    end)
 
     ev.onPlayerDisconnect.add(function (id)
         sendc__(
@@ -61,6 +79,81 @@ local function __load()
                 {
                     text = "[DISCONNECTED] ",
                     color = CRVENA
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                    color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
+                }
+            }
+        )
+    end)
+
+    ev.onPlayerDeath.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "[SMRT] ",
+                    color = NARANDZASTA
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                    color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
+                }
+            }
+        )
+    end)
+
+    ev.onPlayerSpawnAfterDeath.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "[SPAWN] ",
+                    color = YELLOW
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                    color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
+                }
+            }
+        )
+    end)
+
+    ev.onPlayerStreamIn.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "[STREAM-IN] ",
+                    color = CVEKLA_BAJO
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                    color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
+                }
+            }
+        )
+    end)
+    ev.onPlayerStreamOut.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "[STREAM-OUT] ",
+                    color = INDIGO
                 },
                 {
                     text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),

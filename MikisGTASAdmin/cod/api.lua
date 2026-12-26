@@ -383,7 +383,7 @@ local function __sampGetPlayerNicknameComplex(playerId)
     return true, nickname
 end
 
-local function __sampGetPlayerNickname(pid)
+local function ___sampGetPlayerNickname(pid)
     local ok, res = __sampGetPlayerNicknameComplex(pid)
     if ok then return res end
     return ""
@@ -757,7 +757,7 @@ local function updatePlayerPoolBatch()
             MGSA_PLAYER_POOL_CURSOR = 0
         end
         if __sampIsPlayerConnected(id) then
-            local nickname = __sampGetPlayerNickname(id)
+            local nickname = ___sampGetPlayerNickname(id)
             local ping = __sampGetPlayerPing(id)
             local score = __sampGetPlayerScore(id)
             local armor = __sampGetPlayerArmor(id)
@@ -791,6 +791,12 @@ local function updatePlayerPoolBatch()
             }
         end
     end
+end
+
+local function __sampGetPlayerNickname(id)
+    local pool = MGSA_PLAYERS_INFO.POOL
+    pool[id].nickname = ___sampGetPlayerNickname(id)
+    return pool[id].nickname
 end
 
 MGSA_CHRONO.task(

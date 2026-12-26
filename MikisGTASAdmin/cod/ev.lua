@@ -68,6 +68,7 @@ local EVENTFUNCS = {
             connection[id] = true
             alive[id] = nil
             streamed[id] = nil
+            waskilled[id] = nil
             MGSA_PLAYER_EVENT_INFO.onPlayerConnect.emit(id)
             CONNECTIONS_HANDLED = true
         elseif prev and not cc then
@@ -98,6 +99,7 @@ local EVENTFUNCS = {
             MGSA_PLAYER_EVENT_INFO.onPlayerDeath.emit(id)
         elseif not wasalive and alivenow then
             MGSA_PLAYER_EVENT_INFO.onPlayerSpawnAfterDeath.emit(id)
+            waskilled[id] = false
         end
     end,
     [3] = function(id, cc)

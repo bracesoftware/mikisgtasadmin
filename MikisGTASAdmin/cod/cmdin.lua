@@ -19,7 +19,7 @@ local COLORS = {
     text = 0xFFFFFFFF,
     placeholder = BRIGHT_TURQOISE,
     input = 0xFF20202B,
-    inputBorder = TURQOISE,
+    inputBorder = DARK_TURQOISE,
     footer = WINDOW_TEXT_COL
 }
 local ANIMATION_ID = nil

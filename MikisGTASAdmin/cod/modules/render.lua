@@ -67,6 +67,7 @@ LIGHT_GRAY = 0xffbabfbf
 TURQOISE = 0xff1d8fa1
 BRIGHT_TURQOISE = 0xff97d4de
 BLACK_TURQOISE = 0xff011214
+DARK_TURQOISE = 0xff115f6b
 
 local FONT_NAME = "Arial"
 
@@ -692,6 +693,8 @@ end
 
 local function __math()
     MGSA_RENDERING_LOGIC_CPS = MGSA_RENDERING_LOGIC_CPS + 1
+    --loading screen
+    MGSA_LOADING_SCREEN_IFNO.x_offset = MGSA_LOADING_SCREEN_IFNO.x_offset + 1
     --shining anim
     for id, anim in pairs(MGSA_SHINING_ANIMATIONS) do
         if anim ~= nil then

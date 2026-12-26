@@ -67,6 +67,7 @@ COLOR_MAGENTA_GLOW  = "{FF00FF}" -- Jarka neon magenta/roza-ljubičasta
 COLOR_BEAUTIFUL_BLUE = "{d4fffe}"
 COLOR_TURQOISE = "{1d8fa1}"
 COLOR_BRIGHT_TURQOISE = "{97d4de}"
+COLOR_DARK_TURQOISE = "{115f6b}"
 -----------KOMANDE_----------------
 MGSA = "mgsa"
 MIKIS_GTASADMIN_HELP = "mikisgtasadmin"
@@ -93,6 +94,10 @@ MGSA_LOCAL_PLAYER_DATA = {
         margin = 0
     },
     cps = 0
+}
+MGSA_LOADING_SCREEN_IFNO = {
+    render = true,
+    x_offset = 0
 }
 local MGSA_CPS_COUNTER = 0
 MGSA_RENDERING_LOGIC_CPS = 0
@@ -176,7 +181,7 @@ function clickSound() MGSA_API.gtasaPlaySound(MGSA_RESOURCE_PATH("click.wav")) e
 MGSA_DIALOG_OPEN = false
 MGSA_CHAT_OPEN = false
 
-MESSAGE_HEADER = COLOR_PURPLE..".:!"..COLOR_TURQOISE.."Miki's"..COLOR_PEACH.." GTASAdmin"..COLOR_PURPLE .."!:."
+MESSAGE_HEADER = COLOR_PURPLE..".:!"..COLOR_TURQOISE.."Miki's"..COLOR_DARK_TURQOISE.." GTASAdmin"..COLOR_PURPLE .."!:."
 --------MODULI
 MGSA_SPRINTHOOK = true
 MGSA_ALT_CHAT = true
@@ -497,7 +502,7 @@ function MGSA_KOMANDE(params)
         INFO = INFO..COLOR_PINK.."* "..COLOR_TURQOISE..(what.name)..MGSA_TAB..MGSA_TAB..COLOR_PEACH..(what.desc)..'\n'
     end
 
-    INFO = INFO..'\n'..COLOR_TURQOISE.."Sve navedene komande koriste se iskljucivo preko Z konzole!".."\n"
+    INFO = INFO..'\n'..COLOR_DARK_TURQOISE.."Sve navedene komande koriste se iskljucivo preko Z konzole!".."\n"
 
     INFO = INFO..'\n'..COLOR_ORANGE.."Ucitani moduli ("..COLOR_RED..tostring(#MGSA_LOADED_MODULES)..COLOR_ORANGE.."):\n"
     for i, modul in ipairs(MGSA_LOADED_MODULES) do
@@ -582,14 +587,20 @@ function MGSA_PLAYER_DATA_LOAD()
 end
 
 local tex = nil
-local MGSA_LOADING_SCREEN = true
+local tex2 = nil
 local function MGSA_PREPARE_LOADING_SCREEN()
     local path = MGSA_RESOURCE_PATH("mgsa.png")
+    local path2 = MGSA_RESOURCE_PATH("mgsa_2.png")
 
     print("[MGSA] Texture path: " .. path)
+    print("[MGSA] Texture2 path: " .. path2)
 
     if not doesFileExist(path) then
         print("[MGSA ERROR] Fajl ne postoji!")
+        return
+    end
+    if not doesFileExist(path2) then
+        print("[MGSA ERROR] Fajl 2 ne postoji!")
         return
     end
 
@@ -597,9 +608,13 @@ local function MGSA_PREPARE_LOADING_SCREEN()
         renderLoadTextureFromFile,
         path
     )
+    local success2, result2 = pcall(
+        renderLoadTextureFromFile,
+        path2
+    )
 
     if not success then
-        print("[MGSA ERROR] " .. tostring(result))
+        print("[MGSA ERROR] tex -> " .. tostring(result))
         return
     end
 
@@ -607,15 +622,32 @@ local function MGSA_PREPARE_LOADING_SCREEN()
         print("[MGSA ERROR] Texture handle je NIL!")
         return
     end
+    if not success2 then
+        print("[MGSA ERROR] tex2 -> " .. tostring(result2))
+        return
+    end
+
+    if not result2 then
+        print("[MGSA ERROR] Texture handle 2 je NIL!")
+        return
+    end
 
     tex = result
+    tex2 = result2
 
     print("[MGSA] Texture loaded successfully!")
 end
 
 function MGSA_LOADING_SCREEN_LOOP()
-    if not MGSA_LOADING_SCREEN then return end
+    if not MGSA_LOADING_SCREEN_IFNO.render then return end
     if tex == nil then return end
+    if tex2 == nil then return end
+    renderDrawTexture(
+        tex2, MGSA_LOADING_SCREEN_IFNO.x_offset, 0,
+        MGSA_LOCAL_PLAYER_DATA.rendering.screen_width,
+        MGSA_LOCAL_PLAYER_DATA.rendering.screen_height,
+        0, 0xffffffff
+    )
     renderDrawTexture(
         tex, 0, 0,
         MGSA_LOCAL_PLAYER_DATA.rendering.screen_width,
@@ -843,7 +875,7 @@ function MGSA_ENTRY()
     )
     MGSA_CHRONO.task(
         13.0, function (id)
-            MGSA_LOADING_SCREEN = false
+            MGSA_LOADING_SCREEN_IFNO.render = false
             MGSARender.fadeOut()
             ll()
         end, false
@@ -852,7 +884,7 @@ function MGSA_ENTRY()
     MGSARender.setFadeAnimationOpacity(100)
     MGSA_CHRONO.task(
         0.8, function (id)
-            if not MGSA_LOADING_SCREEN then
+            if not MGSA_LOADING_SCREEN_IFNO.render then
                 MGSA_CHRONO.kill(id)
                 return
             end
@@ -867,7 +899,7 @@ function MGSA_ENTRY()
     )
 
     local function eh()
-        if MGSA_LOADING_SCREEN then return end
+        if MGSA_LOADING_SCREEN_IFNO.render then return end
         MGSAWallhack.render()
         MGSASprinthookHandle.loop()
         MGSAAutoBikeSprint.loop()

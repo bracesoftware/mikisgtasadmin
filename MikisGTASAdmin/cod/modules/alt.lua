@@ -5,7 +5,7 @@ local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
 local CONNECTION_HISTORY = {}
-local CONNECTION_MAX_LINES = 27
+local CONNECTION_MAX_LINES = 30
 
 local function sendc__(format)
     if not loaded then return end
@@ -40,7 +40,7 @@ local function __load()
         sendc__(
             {
                 {
-                    text = "[CONNECTED] ",
+                    text = "[CONNECT] ",
                     color = ZELENA
                 },
                 {
@@ -77,7 +77,7 @@ local function __load()
         sendc__(
             {
                 {
-                    text = "[DISCONNECTED] ",
+                    text = "[DISCONNECT] ",
                     color = CRVENA
                 },
                 {
@@ -96,7 +96,7 @@ local function __load()
         sendc__(
             {
                 {
-                    text = "[SMRT] ",
+                    text = "(Smrt) ",
                     color = NARANDZASTA
                 },
                 {
@@ -115,7 +115,7 @@ local function __load()
         sendc__(
             {
                 {
-                    text = "[SPAWN] ",
+                    text = "(Moguc spawn) ",
                     color = YELLOW
                 },
                 {
@@ -154,6 +154,43 @@ local function __load()
                 {
                     text = "[STREAM-OUT] ",
                     color = INDIGO
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                    color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
+                }
+            }
+        )
+    end)
+
+    ev.onPlayerPossiblyPause.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "(Moguc AFK) ",
+                    color = SIVA
+                },
+                {
+                    text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                    color = BRIGHT_TURQOISE
+                },
+                {
+                    text = string.format(" (%d)", id),
+                    color = SIVA
+                }
+            }
+        )
+    end)
+    ev.onPlayerResume.add(function (id)
+        sendc__(
+            {
+                {
+                    text = "(Resume) ",
+                    color = VENA
                 },
                 {
                     text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
@@ -210,9 +247,9 @@ local function __loop()
     end
 
     x = (MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - MGSA_LOCAL_PLAYER_DATA.rendering.margin)
-    y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.435)
+    y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.43)
     for i, ff in ipairs(CONNECTION_HISTORY) do
-        y = y + h + 3
+        y = y + h + 2
         MGSARender.renderComplexLabel(font, x - ff.x_offset,y,ff.format,MGSA_RENDER_ALIGNMENT_RIGHT)
     end
 end

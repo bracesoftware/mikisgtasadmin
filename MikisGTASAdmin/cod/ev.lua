@@ -3,7 +3,8 @@ local MGSA_PLAYER_EVENTS_CACHE = {
     connection = {},
     alive = {},
     streamed = {},
-    waskilled = {}
+    waskilled = {},
+    afk = {}
 }
 
 local LOADED = false
@@ -46,7 +47,9 @@ local MGSA_PLAYER_EVENT_INFO = {
     onPlayerFoundOnServer = make_event(),
     onPlayerSpawnAfterDeath = make_event(),
     onPlayerStreamIn = make_event(),
-    onPlayerStreamOut = make_event()
+    onPlayerStreamOut = make_event(),
+    onPlayerPossiblyPause = make_event(),
+    onPlayerResume = make_event()
 }
 
 local function __get()
@@ -57,6 +60,7 @@ local connection = MGSA_PLAYER_EVENTS_CACHE.connection
 local alive = MGSA_PLAYER_EVENTS_CACHE.alive
 local streamed = MGSA_PLAYER_EVENTS_CACHE.streamed
 local waskilled = MGSA_PLAYER_EVENTS_CACHE.waskilled
+local afk = MGSA_PLAYER_EVENTS_CACHE.afk
 local CONNECTIONS_HANDLED = false
 local eventfuncs_idx = 1
 local EVENTFUNCS = {
@@ -123,6 +127,19 @@ local EVENTFUNCS = {
                 MGSA_PLAYER_EVENT_INFO.onPlayerSpawnAfterDeath.emit(id)
             end
         end
+    end,
+    [4] = function (id,cc)
+        if not cc or not streamed[id] then
+            afk[id] = nil
+            return
+        end
+        local isafk = MGSA_API.sampIsPlayerPossiblyAwayFromPool(id)
+        local prev = afk[id]
+        if isafk and not prev then
+            MGSA_PLAYER_EVENT_INFO.onPlayerPossiblyPause.emit(id)
+        elseif not isafk and prev then
+            MGSA_PLAYER_EVENT_INFO.onPlayerResume.emit(id)
+        end
     end
 }
 
@@ -156,6 +173,7 @@ local function __load()
         alive[id] = nil
         streamed[id] = nil
         waskilled[id] = nil
+        afk[id] = nil
         if cc then
             local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
             streamed[id] = ok

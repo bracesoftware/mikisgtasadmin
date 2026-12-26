@@ -137,8 +137,10 @@ local EVENTFUNCS = {
         local prev = afk[id]
         if isafk and not prev then
             MGSA_PLAYER_EVENT_INFO.onPlayerPossiblyPause.emit(id)
+            afk[id] = true
         elseif not isafk and prev then
             MGSA_PLAYER_EVENT_INFO.onPlayerResume.emit(id)
+            afk[id] = false
         end
     end
 }

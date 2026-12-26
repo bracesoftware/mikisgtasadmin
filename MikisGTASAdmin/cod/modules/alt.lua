@@ -5,7 +5,7 @@ local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
 local CONNECTION_HISTORY = {}
-local CONNECTION_MAX_LINES = 25
+local CONNECTION_MAX_LINES = 27
 
 local function sendc__(format)
     if not loaded then return end
@@ -210,7 +210,7 @@ local function __loop()
     end
 
     x = (MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - MGSA_LOCAL_PLAYER_DATA.rendering.margin)
-    y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.46)
+    y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.44)
     for i, ff in ipairs(CONNECTION_HISTORY) do
         y = y + h + 3
         MGSARender.renderComplexLabel(font, x - ff.x_offset,y,ff.format,MGSA_RENDER_ALIGNMENT_RIGHT)

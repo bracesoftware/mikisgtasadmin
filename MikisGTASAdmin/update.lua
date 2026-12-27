@@ -56,6 +56,44 @@ end
 local MGSA_CODE_DIR = "cod"
 local MGSA_RESOURCE_DIR = "res"
 --Pokrece azuriranje kompletnog sistema!
+local function FINALIZE_UPDATE(githubinf,roooooot,downfunc,VERSION_ON_SERVER)
+    local mainfile = "MikisGTASAdmin.lua"
+    local tempFile = roooooot ..MGSA_CODE_DIR.."/".. mainfile .. ".tmp"
+    local mainPath = getWorkingDirectory() .. "\\" .. mainfile
+
+    local ah = downfunc(
+        githubinf.BASE_URL .. mainfile,
+        tempFile
+    )
+
+    local entryUpdated = false
+
+    if ah then
+        os.remove(mainPath)
+
+        local renamed = os.rename(tempFile, mainPath)
+
+        if renamed then
+            MGSA_SAMPMSG("Uspjesno azuriran boot fajl.")
+            entryUpdated = true
+        else
+            MGSA_SAMPMSG("Nije moguce zamijeniti glavni fajl.")
+        end
+    else
+        MGSA_SAMPMSG("Nije uspesno azuriran glavni fajl.")
+    end
+
+    MGSA_SAMPMSG("Update modula uspjesno zavrsen!")
+    if entryUpdated then
+        local file = io.open(roooooot .. MGSA_CODE_DIR.."/"..githubinf.VERSION, 'w')
+        if file then
+            file:write("return '"..VERSION_ON_SERVER.."'")
+            file:close()
+            MGSA_SAMPMSG("Uspjesno zapisana informacija o verziji: "..VERSION_ON_SERVER)
+        end
+    end
+    MGSA_SAMPMSG("Ukoliko primecujete probleme, ponovno pokrenite GTA-SAMP!")
+end
 function MGSA_Update(githubinf,roooooot,downfunc)
     createDirectory(roooooot)
     createDirectory(roooooot..MGSA_CODE_DIR.."/")
@@ -76,7 +114,12 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         return true
     end
 
-    MGSA_SAMP_API = dofile(APICORE_DEST)
+    ok, MGSA_SAMP_API = pcall(dofile,APICORE_DEST)
+    if not ok then
+        print("FINALIZACIJA UPDATEA! API GRESKA!!!!!")
+        FINALIZE_UPDATE(githubinf,roooooot,downfunc,"nil")
+        return false
+    end
     MGSA_CNetGame = MGSA_SAMP_API.require("CNetGame", true)
     MGSA_CInput = MGSA_SAMP_API.require("CInput", true)
     MGSA_CRemotePlayer = MGSA_SAMP_API.require("CRemotePlayer", true)
@@ -235,41 +278,6 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         MGSA_SAMPMSG("Instalirano: " .. rrr)
     end
 
-    local mainfile = "MikisGTASAdmin.lua"
-    local tempFile = roooooot ..MGSA_CODE_DIR.."/".. mainfile .. ".tmp"
-    local mainPath = getWorkingDirectory() .. "\\" .. mainfile
-
-    local ah = downfunc(
-        githubinf.BASE_URL .. mainfile,
-        tempFile
-    )
-
-    local entryUpdated = false
-
-    if ah then
-        os.remove(mainPath)
-
-        local renamed = os.rename(tempFile, mainPath)
-
-        if renamed then
-            MGSA_SAMPMSG("Uspjesno azuriran boot fajl.")
-            entryUpdated = true
-        else
-            MGSA_SAMPMSG("Nije moguce zamijeniti glavni fajl.")
-        end
-    else
-        MGSA_SAMPMSG("Nije uspesno azuriran glavni fajl.")
-    end
-
-    MGSA_SAMPMSG("Update modula uspjesno zavrsen!")
-    if entryUpdated then
-        local file = io.open(roooooot .. MGSA_CODE_DIR.."/"..githubinf.VERSION, 'w')
-        if file then
-            file:write("return '"..VERSION_ON_SERVER.."'")
-            file:close()
-            MGSA_SAMPMSG("Uspjesno zapisana informacija o verziji: "..VERSION_ON_SERVER)
-        end
-    end
-    MGSA_SAMPMSG("Ukoliko primecujete probleme, ponovno pokrenite GTA-SAMP!")
+    FINALIZE_UPDATE(githubinf,roooooot,downfunc,VERSION_ON_SERVER)
     return true
 end

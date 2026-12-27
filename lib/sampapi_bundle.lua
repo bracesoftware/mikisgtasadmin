@@ -1,16 +1,14 @@
--- SAMP API FOR MIKIS GTA SADMIN
--- STRICT MONOLITHIC BUILD V3
--- NO EXTERNAL SAMP API FALLBACK
+--Monolithic samp api for MikisGTASAdmin
 
-local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V3'
+local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V4'
 local state = rawget(_G, REGISTRY_KEY)
 
 if state then
     if state.status == 'ready' then
-        print('[MGSA SAMPAPI] Existing V3 bundle reused')
+        print('[MGSA SAMPAPI] Existing V4 bundle reused')
         return state.api
     end
-    error('[MGSA SAMPAPI] Previous V3 initialization failed: ' .. tostring(state.error), 0)
+    error('[MGSA SAMPAPI] Previous V4 initialization failed: ' .. tostring(state.error), 0)
 end
 
 state = { status = 'loading', cache = {}, loading = {} }
@@ -35,12 +33,14 @@ local VERSION_MAP = {
 
 local function __is_samp_name(name)
     if type(name) ~= 'string' then return false end
-    return name == 'sampapi'
-        or name:match('^sampapi%.') ~= nil
-        or name:match('^v037r1[./]') ~= nil
-        or name:match('^v037r3[./]') ~= nil
-        or name:match('^v037r5[./]') ~= nil
-        or name:match('^v03dl[./]') ~= nil
+    local n = name:lower()
+    return n == 'sampapi'
+        or n:match('^sampapi%.') ~= nil
+        or n:match('^v037r1[./]') ~= nil
+        or n:match('^v037r3[./]') ~= nil
+        or n:match('^v037r5[./]') ~= nil
+        or n:match('^v03dl[./]') ~= nil
+        or n:match('[/]sampapi[/]') ~= nil
 end
 
 local function __resolve_key(name)
@@ -132,13 +132,12 @@ __bundle_require = function(key)
 
     state.loading[key] = true
 
-    local env = __make_module_env()
-
     if not setfenv then
         state.loading[key] = nil
-        error('[MGSA SAMPAPI] setfenv is unavailable; cannot isolate module require', 0)
+        error('[MGSA SAMPAPI] setfenv unavailable', 0)
     end
 
+    local env = __make_module_env()
     setfenv(loader, env)
 
     local ok, result = xpcall(loader, debug.traceback)
@@ -153,12 +152,43 @@ __bundle_require = function(key)
 
     if result == nil then result = true end
 
-    -- Patch shared.require too, including dynamic calls.
+    -- Preserve original shared.require behavior.
     if key == 'shared' and type(result) == 'table' then
+        local package_loading = {}
+
         result.require = function(name)
-            local resolved = __resolve_key(name)
-            print('[MGSA SAMPAPI] SHARED REQUIRE: ' .. tostring(name) .. ' -> ' .. tostring(resolved))
-            return __bundle_require(resolved)
+            if type(name) ~= 'string' then
+                error('[MGSA SAMPAPI] Invalid shared.require name', 2)
+            end
+
+            local normalized = name:gsub('/', '.')
+            if normalized:match('^sampapi%.') then
+                normalized = normalized:gsub('^sampapi%.', '')
+            end
+
+            local loading_key = 'sampapi.' .. normalized
+
+            if package_loading[loading_key] then
+                print('[MGSA SAMPAPI] SHARED REQUIRE ALREADY LOADING: ' .. normalized)
+                return nil
+            end
+
+            local resolved = __resolve_key(normalized)
+
+            package_loading[loading_key] = true
+            print('[MGSA SAMPAPI] SHARED REQUIRE: ' .. normalized .. ' -> ' .. resolved)
+
+            local success, value = xpcall(function()
+                return __bundle_require(resolved)
+            end, debug.traceback)
+
+            package_loading[loading_key] = nil
+
+            if not success then
+                error(value, 2)
+            end
+
+            return value
         end
     end
 
@@ -377,7 +407,9 @@ MODULES['CVector'] = function()
     local shared = sampapi.shared
     local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     struct SCVector {
         float x, y, z;
     };
@@ -400,7 +432,9 @@ MODULES['CRect'] = function()
     local shared = sampapi.shared
     local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     struct SCRect {
         long left, top;
         long right, bottom;
@@ -424,7 +458,9 @@ MODULES['CMatrix'] = function()
     local shared = sampapi.shared
     local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     struct SCMatrix {
         SCVector right;
         unsigned long flags;
@@ -581,7 +617,9 @@ MODULES['v037r1.AimStuff'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SAim SAim;
     struct SAim {
         SCVector front;
@@ -708,7 +746,11 @@ MODULES['v037r1.CActor'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCActor SCActor;
     #pragma pack(push, 1)
     struct SCActor : SCEntity {
@@ -768,7 +810,12 @@ MODULES['v037r1.CActorPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CActor")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CActor'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SActorInfo SActorInfo;
     #pragma pack(push, 1)
     struct SActorInfo {
@@ -840,7 +887,9 @@ MODULES['v037r1.CAudio'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         SOUND_OFF = 0,
     };
@@ -879,7 +928,9 @@ MODULES['v037r1.CAudioStream'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         AUDIOSTREAM_MAX_STRING = 256,
     };
@@ -953,7 +1004,11 @@ MODULES['v037r1.CCamera'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCCamera SCCamera;
     #pragma pack(push, 1)
     struct SCCamera {
@@ -1010,7 +1065,10 @@ MODULES['v037r1.CChat'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r1.CFonts")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r1.CFonts'
+    
+    shared.ffi.cdef[[
     enum SEntryType {
         ENTRY_TYPE_NONE = 0,
         ENTRY_TYPE_CHAT = 2,
@@ -1294,7 +1352,9 @@ MODULES['v037r1.CDeathWindow'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_DEATHMESSAGES = 5,
     };
@@ -1372,7 +1432,9 @@ MODULES['v037r1.CDialog'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum SDialogType {
         DIALOG_MESSAGEBOX = 0,
         DIALOG_INPUT = 1,
@@ -1449,7 +1511,10 @@ MODULES['v037r1.CEntity'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCEntity SCEntity;
     #pragma pack(push, 1)
     struct SCEntity {
@@ -1528,7 +1593,9 @@ MODULES['v037r1.CFonts'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     typedef struct SCFont SCFont;
     struct SCFont;
     
@@ -1593,7 +1660,17 @@ MODULES['v037r1.CGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CPed")__bundle_require("v037r1.CObject")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CCamera")__bundle_require("v037r1.CAudio")__bundle_require("v037r1.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CPed'
+    shared.require 'v037r1.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CCamera'
+    shared.require 'v037r1.CAudio'
+    shared.require 'v037r1.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SCursorMode {
         CURSOR_NONE = 0,
         CURSOR_LOCKKEYS_NOCURSOR = 1,
@@ -1978,7 +2055,10 @@ MODULES['v037r1.CInput'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r1.Commands")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r1.Commands'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_CLIENT_CMDS = 144,
         MAX_CMD_LENGTH = 32,
@@ -2059,7 +2139,9 @@ MODULES['v037r1.CLabel'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCLabel SCLabel;
     #pragma pack(push, 1)
     struct SCLabel {
@@ -2113,7 +2195,9 @@ MODULES['v037r1.CLabelPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STextLabel STextLabel;
     #pragma pack(push, 1)
     struct STextLabel {
@@ -2239,7 +2323,17 @@ MODULES['v037r1.CLocalPlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.ControllerState")__bundle_require("v037r1.Animation")__bundle_require("v037r1.AimStuff")__bundle_require("v037r1.Synchronization")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.ControllerState'
+    shared.require 'v037r1.Animation'
+    shared.require 'v037r1.AimStuff'
+    shared.require 'v037r1.Synchronization'
+    
+    shared.ffi.cdef[[
     enum SSpectatingMode {
         SPECTATING_MODE_VEHICLE = 3,
         SPECTATING_MODE_PLAYER = 4,
@@ -2559,7 +2653,9 @@ MODULES['v037r1.CMenuPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CMenu")shared.ffi.cdef[[
+    shared.require 'v037r1.CMenu'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_MENUS = 128,
     };
@@ -2616,7 +2712,34 @@ MODULES['v037r1.CNetGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CPed")__bundle_require("v037r1.CPlayerPool")__bundle_require("v037r1.CObject")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.CLabelPool")__bundle_require("v037r1.CActorPool")__bundle_require("v037r1.CActor")__bundle_require("v037r1.CObjectPool")__bundle_require("v037r1.CMenuPool")__bundle_require("v037r1.CMenu")__bundle_require("v037r1.CTextDrawPool")__bundle_require("v037r1.CTextDraw")__bundle_require("v037r1.CGangZonePool")__bundle_require("v037r1.CPickupPool")__bundle_require("v037r1.CVehiclePool")__bundle_require("v037r1.CLocalPlayer")__bundle_require("v037r1.CPlayerInfo")__bundle_require("v037r1.CRemotePlayer")__bundle_require("v037r1.SpecialAction")__bundle_require("v037r1.ControllerState")__bundle_require("v037r1.Animation")__bundle_require("v037r1.AimStuff")__bundle_require("v037r1.Synchronization")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CPed'
+    shared.require 'v037r1.CPlayerPool'
+    shared.require 'v037r1.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.CLabelPool'
+    shared.require 'v037r1.CActorPool'
+    shared.require 'v037r1.CActor'
+    shared.require 'v037r1.CObjectPool'
+    shared.require 'v037r1.CMenuPool'
+    shared.require 'v037r1.CMenu'
+    shared.require 'v037r1.CTextDrawPool'
+    shared.require 'v037r1.CTextDraw'
+    shared.require 'v037r1.CGangZonePool'
+    shared.require 'v037r1.CPickupPool'
+    shared.require 'v037r1.CVehiclePool'
+    shared.require 'v037r1.CLocalPlayer'
+    shared.require 'v037r1.CPlayerInfo'
+    shared.require 'v037r1.CRemotePlayer'
+    shared.require 'v037r1.SpecialAction'
+    shared.require 'v037r1.ControllerState'
+    shared.require 'v037r1.Animation'
+    shared.require 'v037r1.AimStuff'
+    shared.require 'v037r1.Synchronization'
+    
+    shared.ffi.cdef[[
     enum SMarkersMode {
         MARKERS_MODE_OFF = 0,
         MARKERS_MODE_GLOBAL = 1,
@@ -2858,7 +2981,12 @@ MODULES['v037r1.CObject'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_MATERIALS = 16,
     };
@@ -3008,7 +3136,12 @@ MODULES['v037r1.CObjectEdit'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CPoint")__bundle_require("CRect")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CPoint'
+    shared.require 'CRect'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum SObjectEditType {
         OBJECT_EDIT_TYPE_NONE = 0,
         OBJECT_EDIT_TYPE_ATTACHEDOBJECT = 2,
@@ -3182,7 +3315,13 @@ MODULES['v037r1.CObjectPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CObject")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_OBJECTS = 1000,
     };
@@ -3300,7 +3439,12 @@ MODULES['v037r1.CPed'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.AimStuff'
+    
+    shared.ffi.cdef[[
     typedef struct SCObject SCObject;
     struct SCObject;
     
@@ -3505,7 +3649,9 @@ MODULES['v037r1.CPickupPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SPickup SPickup;
     #pragma pack(push, 1)
     struct SPickup {
@@ -3584,7 +3730,19 @@ MODULES['v037r1.CPlayerInfo'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.CRemotePlayer")__bundle_require("v037r1.SpecialAction")__bundle_require("v037r1.ControllerState")__bundle_require("v037r1.Animation")__bundle_require("v037r1.AimStuff")__bundle_require("v037r1.Synchronization")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.CRemotePlayer'
+    shared.require 'v037r1.SpecialAction'
+    shared.require 'v037r1.ControllerState'
+    shared.require 'v037r1.Animation'
+    shared.require 'v037r1.AimStuff'
+    shared.require 'v037r1.Synchronization'
+    
+    shared.ffi.cdef[[
     typedef struct SCPlayerInfo SCPlayerInfo;
     #pragma pack(push, 1)
     struct SCPlayerInfo {
@@ -3635,7 +3793,21 @@ MODULES['v037r1.CPlayerPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.CLocalPlayer")__bundle_require("v037r1.CPlayerInfo")__bundle_require("v037r1.CRemotePlayer")__bundle_require("v037r1.SpecialAction")__bundle_require("v037r1.ControllerState")__bundle_require("v037r1.Animation")__bundle_require("v037r1.AimStuff")__bundle_require("v037r1.Synchronization")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.CLocalPlayer'
+    shared.require 'v037r1.CPlayerInfo'
+    shared.require 'v037r1.CRemotePlayer'
+    shared.require 'v037r1.SpecialAction'
+    shared.require 'v037r1.ControllerState'
+    shared.require 'v037r1.Animation'
+    shared.require 'v037r1.AimStuff'
+    shared.require 'v037r1.Synchronization'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_PLAYERS = 1004,
     };
@@ -3726,7 +3898,9 @@ MODULES['v037r1.CPlayerTags'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCPlayerTags SCPlayerTags;
     #pragma pack(push, 1)
     struct SCPlayerTags {
@@ -3783,7 +3957,18 @@ MODULES['v037r1.CRemotePlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.SpecialAction")__bundle_require("v037r1.ControllerState")__bundle_require("v037r1.Animation")__bundle_require("v037r1.AimStuff")__bundle_require("v037r1.Synchronization")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.SpecialAction'
+    shared.require 'v037r1.ControllerState'
+    shared.require 'v037r1.Animation'
+    shared.require 'v037r1.AimStuff'
+    shared.require 'v037r1.Synchronization'
+    
+    shared.ffi.cdef[[
     enum SPlayerState {
         PLAYER_STATE_NONE = 0,
         PLAYER_STATE_ONFOOT = 17,
@@ -3944,7 +4129,9 @@ MODULES['v037r1.CScoreboard'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     typedef struct SCScoreboard SCScoreboard;
     #pragma pack(push, 1)
     struct SCScoreboard {
@@ -4008,7 +4195,10 @@ MODULES['v037r1.CSpawnScreen'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r1.CFonts")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r1.CFonts'
+    
+    shared.ffi.cdef[[
     typedef struct SCSpawnScreen SCSpawnScreen;
     #pragma pack(push, 1)
     struct SCSpawnScreen {
@@ -4117,7 +4307,9 @@ MODULES['v037r1.CTextDraw'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STransmit STransmit;
     #pragma pack(push, 1)
     struct STransmit {
@@ -4242,7 +4434,10 @@ MODULES['v037r1.CTextDrawPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CTextDraw")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CTextDraw'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_TEXTDRAWS = 2048,
         MAX_LOCAL_TEXTDRAWS = 256,
@@ -4342,7 +4537,11 @@ MODULES['v037r1.CVehicle'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_LICENSE_PLATE_TEXT = 32,
     };
@@ -4470,7 +4669,12 @@ MODULES['v037r1.CVehiclePool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_VEHICLES = 2000,
         WAITING_LIST_SIZE = 100,
@@ -4728,7 +4932,14 @@ MODULES['v037r1.DebugScript'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CObject")__bundle_require("v037r1.CObjectPool")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CObject'
+    shared.require 'v037r1.CObjectPool'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         LINE_BUFFER_LENGTH = 256,
     };
@@ -4957,7 +5168,35 @@ MODULES['v037r1.RPC'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.CPed")__bundle_require("v037r1.CPlayerPool")__bundle_require("v037r1.CObject")__bundle_require("v037r1.CNetGame")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.CLabelPool")__bundle_require("v037r1.CActorPool")__bundle_require("v037r1.CActor")__bundle_require("v037r1.CObjectPool")__bundle_require("v037r1.CMenuPool")__bundle_require("v037r1.CMenu")__bundle_require("v037r1.CTextDrawPool")__bundle_require("v037r1.CTextDraw")__bundle_require("v037r1.CGangZonePool")__bundle_require("v037r1.CPickupPool")__bundle_require("v037r1.CVehiclePool")__bundle_require("v037r1.CLocalPlayer")__bundle_require("v037r1.CPlayerInfo")__bundle_require("v037r1.CRemotePlayer")__bundle_require("v037r1.SpecialAction")__bundle_require("v037r1.ControllerState")__bundle_require("v037r1.Animation")__bundle_require("v037r1.AimStuff")__bundle_require("v037r1.Synchronization")shared.ffi.cdef[[
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.CPed'
+    shared.require 'v037r1.CPlayerPool'
+    shared.require 'v037r1.CObject'
+    shared.require 'v037r1.CNetGame'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.CLabelPool'
+    shared.require 'v037r1.CActorPool'
+    shared.require 'v037r1.CActor'
+    shared.require 'v037r1.CObjectPool'
+    shared.require 'v037r1.CMenuPool'
+    shared.require 'v037r1.CMenu'
+    shared.require 'v037r1.CTextDrawPool'
+    shared.require 'v037r1.CTextDraw'
+    shared.require 'v037r1.CGangZonePool'
+    shared.require 'v037r1.CPickupPool'
+    shared.require 'v037r1.CVehiclePool'
+    shared.require 'v037r1.CLocalPlayer'
+    shared.require 'v037r1.CPlayerInfo'
+    shared.require 'v037r1.CRemotePlayer'
+    shared.require 'v037r1.SpecialAction'
+    shared.require 'v037r1.ControllerState'
+    shared.require 'v037r1.Animation'
+    shared.require 'v037r1.AimStuff'
+    shared.require 'v037r1.Synchronization'
+    
+    shared.ffi.cdef[[
     typedef struct SDeathNotification SDeathNotification;
     #pragma pack(push, 1)
     struct SDeathNotification {
@@ -5222,7 +5461,11 @@ MODULES['v037r1.Synchronization'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")__bundle_require("v037r1.Animation")__bundle_require("v037r1.ControllerState")shared.ffi.cdef[[
+    shared.require 'CVector'
+    shared.require 'v037r1.Animation'
+    shared.require 'v037r1.ControllerState'
+    
+    shared.ffi.cdef[[
     typedef struct SOnfootData SOnfootData;
     #pragma pack(push, 1)
     struct SOnfootData {
@@ -5382,7 +5625,14 @@ MODULES['v037r1.VehicleSelection'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r1.CEntity")__bundle_require("v037r1.CVehicle")__bundle_require("v037r1.KeyStuff")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r1.CCamera")local function RefCamera() return ffi.cast('SCCamera**', sampapi.GetAddress(0x13BA7C))[0] end
+    shared.require 'v037r1.CEntity'
+    shared.require 'v037r1.CVehicle'
+    shared.require 'v037r1.KeyStuff'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r1.CCamera'
+    
+    local function RefCamera() return ffi.cast('SCCamera**', sampapi.GetAddress(0x13BA7C))[0] end
     local function RefVehicle() return ffi.cast('SCVehicle**', sampapi.GetAddress(0x13BB64))[0] end
     local function RefControls() return ffi.cast('struct CPad**', sampapi.GetAddress(0x13BA78))[0] end
     local function RefInitialized() return ffi.cast('BOOL*', sampapi.GetAddress(0x13BB60))[0] end
@@ -5419,7 +5669,9 @@ MODULES['v037r3.AimStuff'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SAim SAim;
     #pragma pack(push, 1)
     struct SAim {
@@ -5548,7 +5800,11 @@ MODULES['v037r3.CActor'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCActor SCActor;
     #pragma pack(push, 1)
     struct SCActor : SCEntity {
@@ -5601,7 +5857,12 @@ MODULES['v037r3.CActorPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CActor")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CActor'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SActorInfo SActorInfo;
     #pragma pack(push, 1)
     struct SActorInfo {
@@ -5673,7 +5934,9 @@ MODULES['v037r3.CAudio'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum SSoundId {
         SOUND_OFF = 0,
         SOUND_DISABLE_OUTDOOR_AMBIENCE_TRACK = 1,
@@ -5720,7 +5983,9 @@ MODULES['v037r3.CAudioStream'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         AUDIOSTREAM_MAX_STRING = 256,
     };
@@ -5794,7 +6059,11 @@ MODULES['v037r3.CCamera'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCCamera SCCamera;
     #pragma pack(push, 1)
     struct SCCamera {
@@ -5852,7 +6121,11 @@ MODULES['v037r3.CChat'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r3.CFont")__bundle_require("v037r3.CFonts")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r3.CFont'
+    shared.require 'v037r3.CFonts'
+    
+    shared.ffi.cdef[[
     enum SEntryType {
         ENTRY_TYPE_NONE = 0,
         ENTRY_TYPE_CHAT = 2,
@@ -6134,7 +6407,9 @@ MODULES['v037r3.CDeathWindow'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_DEATHMESSAGES = 5,
     };
@@ -6212,7 +6487,9 @@ MODULES['v037r3.CDialog'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum SDialogType {
         DIALOG_MESSAGEBOX = 0,
         DIALOG_INPUT = 1,
@@ -6289,7 +6566,10 @@ MODULES['v037r3.CEntity'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCEntity SCEntity;
     #pragma pack(push, 1)
     struct SCEntity {
@@ -6405,7 +6685,10 @@ MODULES['v037r3.CFonts'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r3.CFont")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r3.CFont'
+    
+    shared.ffi.cdef[[
     typedef struct SCFonts SCFonts;
     #pragma pack(push, 1)
     struct SCFonts {
@@ -6468,7 +6751,18 @@ MODULES['v037r3.CGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CPed")__bundle_require("v037r3.CObject")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r3.CVehicle")__bundle_require("v037r3.ControllerState")__bundle_require("v037r3.CAudio")__bundle_require("v037r3.CCamera")__bundle_require("v037r3.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CPed'
+    shared.require 'v037r3.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r3.CVehicle'
+    shared.require 'v037r3.ControllerState'
+    shared.require 'v037r3.CAudio'
+    shared.require 'v037r3.CCamera'
+    shared.require 'v037r3.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SCursorMode {
         CURSOR_NONE = 0,
         CURSOR_LOCKKEYS_NOCURSOR = 1,
@@ -6853,7 +7147,10 @@ MODULES['v037r3.CInput'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r3.Commands")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r3.Commands'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_CLIENT_CMDS = 144,
         MAX_CMD_LENGTH = 32,
@@ -6934,7 +7231,9 @@ MODULES['v037r3.CLabel'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCLabel SCLabel;
     #pragma pack(push, 1)
     struct SCLabel {
@@ -6988,7 +7287,9 @@ MODULES['v037r3.CLabelPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STextLabel STextLabel;
     #pragma pack(push, 1)
     struct STextLabel {
@@ -7114,7 +7415,17 @@ MODULES['v037r3.CLocalPlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r3.Animation")__bundle_require("v037r3.CVehicle")__bundle_require("v037r3.ControllerState")__bundle_require("v037r3.Synchronization")__bundle_require("v037r3.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r3.Animation'
+    shared.require 'v037r3.CVehicle'
+    shared.require 'v037r3.ControllerState'
+    shared.require 'v037r3.Synchronization'
+    shared.require 'v037r3.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SSpectatingMode {
         SPECTATING_MODE_VEHICLE = 3,
         SPECTATING_MODE_PLAYER = 4,
@@ -7427,7 +7738,9 @@ MODULES['v037r3.CMenuPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CMenu")shared.ffi.cdef[[
+    shared.require 'v037r3.CMenu'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_MENUS = 128,
     };
@@ -7484,7 +7797,33 @@ MODULES['v037r3.CNetGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CPed")__bundle_require("v037r3.CPlayerPool")__bundle_require("v037r3.CObject")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r3.CObjectPool")__bundle_require("v037r3.CVehicle")__bundle_require("v037r3.CActorPool")__bundle_require("v037r3.CActor")__bundle_require("v037r3.CTextDrawPool")__bundle_require("v037r3.CTextDraw")__bundle_require("v037r3.CMenuPool")__bundle_require("v037r3.CMenu")__bundle_require("v037r3.CLabelPool")__bundle_require("v037r3.CPickupPool")__bundle_require("v037r3.CGangZonePool")__bundle_require("v037r3.CVehiclePool")__bundle_require("v037r3.CLocalPlayer")__bundle_require("v037r3.CPlayerInfo")__bundle_require("v037r3.CRemotePlayer")__bundle_require("v037r3.Animation")__bundle_require("v037r3.ControllerState")__bundle_require("v037r3.Synchronization")__bundle_require("v037r3.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CPed'
+    shared.require 'v037r3.CPlayerPool'
+    shared.require 'v037r3.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r3.CObjectPool'
+    shared.require 'v037r3.CVehicle'
+    shared.require 'v037r3.CActorPool'
+    shared.require 'v037r3.CActor'
+    shared.require 'v037r3.CTextDrawPool'
+    shared.require 'v037r3.CTextDraw'
+    shared.require 'v037r3.CMenuPool'
+    shared.require 'v037r3.CMenu'
+    shared.require 'v037r3.CLabelPool'
+    shared.require 'v037r3.CPickupPool'
+    shared.require 'v037r3.CGangZonePool'
+    shared.require 'v037r3.CVehiclePool'
+    shared.require 'v037r3.CLocalPlayer'
+    shared.require 'v037r3.CPlayerInfo'
+    shared.require 'v037r3.CRemotePlayer'
+    shared.require 'v037r3.Animation'
+    shared.require 'v037r3.ControllerState'
+    shared.require 'v037r3.Synchronization'
+    shared.require 'v037r3.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SMarkersMode {
         MARKERS_MODE_OFF = 0,
         MARKERS_MODE_GLOBAL = 1,
@@ -7732,7 +8071,11 @@ MODULES['v037r3.CObject'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCVehicle SCVehicle;
     struct SCVehicle;
     
@@ -7885,7 +8228,12 @@ MODULES['v037r3.CObjectEdit'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CPoint")__bundle_require("CRect")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CPoint'
+    shared.require 'CRect'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum SObjectEditType {
         OBJECT_EDIT_TYPE_NONE = 0,
         OBJECT_EDIT_TYPE_ATTACHEDOBJECT = 2,
@@ -8058,7 +8406,12 @@ MODULES['v037r3.CObjectPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CObject")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_OBJECTS = 1000,
     };
@@ -8173,7 +8526,13 @@ MODULES['v037r3.CPed'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r3.ControllerState")__bundle_require("v037r3.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r3.ControllerState'
+    shared.require 'v037r3.AimStuff'
+    
+    shared.ffi.cdef[[
     typedef struct SCObject SCObject;
     struct SCObject;
     
@@ -8377,7 +8736,9 @@ MODULES['v037r3.CPickupPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SPickup SPickup;
     #pragma pack(push, 1)
     struct SPickup {
@@ -8456,7 +8817,18 @@ MODULES['v037r3.CPlayerInfo'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r3.CRemotePlayer")__bundle_require("v037r3.CVehicle")__bundle_require("v037r3.Animation")__bundle_require("v037r3.ControllerState")__bundle_require("v037r3.Synchronization")__bundle_require("v037r3.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r3.CRemotePlayer'
+    shared.require 'v037r3.CVehicle'
+    shared.require 'v037r3.Animation'
+    shared.require 'v037r3.ControllerState'
+    shared.require 'v037r3.Synchronization'
+    shared.require 'v037r3.AimStuff'
+    
+    shared.ffi.cdef[[
     typedef struct SCPlayerInfo SCPlayerInfo;
     #pragma pack(push, 1)
     struct SCPlayerInfo {
@@ -8507,7 +8879,20 @@ MODULES['v037r3.CPlayerPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r3.CLocalPlayer")__bundle_require("v037r3.CPlayerInfo")__bundle_require("v037r3.CRemotePlayer")__bundle_require("v037r3.CVehicle")__bundle_require("v037r3.Animation")__bundle_require("v037r3.ControllerState")__bundle_require("v037r3.Synchronization")__bundle_require("v037r3.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r3.CLocalPlayer'
+    shared.require 'v037r3.CPlayerInfo'
+    shared.require 'v037r3.CRemotePlayer'
+    shared.require 'v037r3.CVehicle'
+    shared.require 'v037r3.Animation'
+    shared.require 'v037r3.ControllerState'
+    shared.require 'v037r3.Synchronization'
+    shared.require 'v037r3.AimStuff'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_PLAYERS = 1004,
     };
@@ -8594,7 +8979,9 @@ MODULES['v037r3.CPlayerTags'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCPlayerTags SCPlayerTags;
     #pragma pack(push, 1)
     struct SCPlayerTags {
@@ -8651,7 +9038,17 @@ MODULES['v037r3.CRemotePlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r3.CVehicle")__bundle_require("v037r3.Animation")__bundle_require("v037r3.ControllerState")__bundle_require("v037r3.Synchronization")__bundle_require("v037r3.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r3.CVehicle'
+    shared.require 'v037r3.Animation'
+    shared.require 'v037r3.ControllerState'
+    shared.require 'v037r3.Synchronization'
+    shared.require 'v037r3.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SPlayerState {
         PLAYER_STATE_NONE = 0,
         PLAYER_STATE_ONFOOT = 17,
@@ -8811,7 +9208,9 @@ MODULES['v037r3.CScoreboard'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     typedef struct SCScoreboard SCScoreboard;
     #pragma pack(push, 1)
     struct SCScoreboard {
@@ -8875,7 +9274,11 @@ MODULES['v037r3.CSpawnScreen'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r3.CFont")__bundle_require("v037r3.CFonts")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r3.CFont'
+    shared.require 'v037r3.CFonts'
+    
+    shared.ffi.cdef[[
     typedef struct SCSpawnScreen SCSpawnScreen;
     #pragma pack(push, 1)
     struct SCSpawnScreen {
@@ -8984,7 +9387,9 @@ MODULES['v037r3.CTextDraw'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STransmit STransmit;
     #pragma pack(push, 1)
     struct STransmit {
@@ -9109,7 +9514,10 @@ MODULES['v037r3.CTextDrawPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CTextDraw")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CTextDraw'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_TEXTDRAWS = 2048,
         MAX_LOCAL_TEXTDRAWS = 256,
@@ -9209,7 +9617,11 @@ MODULES['v037r3.CVehicle'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_LICENSE_PLATE_TEXT = 32,
     };
@@ -9337,7 +9749,12 @@ MODULES['v037r3.CVehiclePool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r3.CEntity")__bundle_require("v037r3.CVehicle")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r3.CEntity'
+    shared.require 'v037r3.CVehicle'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_VEHICLES = 2000,
         WAITING_LIST_SIZE = 100,
@@ -9562,7 +9979,9 @@ MODULES['v037r3.DebugScript'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCObjectPool SCObjectPool;
     struct SCObjectPool;
     
@@ -10229,7 +10648,11 @@ MODULES['v037r3.Synchronization'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")__bundle_require("v037r3.Animation")__bundle_require("v037r3.ControllerState")shared.ffi.cdef[[
+    shared.require 'CVector'
+    shared.require 'v037r3.Animation'
+    shared.require 'v037r3.ControllerState'
+    
+    shared.ffi.cdef[[
     typedef struct SOnfootData SOnfootData;
     #pragma pack(push, 1)
     struct SOnfootData {
@@ -10389,7 +10812,9 @@ MODULES['v037r5.AimStuff'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SAim SAim;
     #pragma pack(push, 1)
     struct SAim {
@@ -10518,7 +10943,11 @@ MODULES['v037r5.CActor'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCActor SCActor;
     #pragma pack(push, 1)
     struct SCActor : SCEntity {
@@ -10571,7 +11000,12 @@ MODULES['v037r5.CActorPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CActor")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CActor'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SActorInfo SActorInfo;
     #pragma pack(push, 1)
     struct SActorInfo {
@@ -10643,7 +11077,9 @@ MODULES['v037r5.CAudio'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum SSoundId {
         SOUND_OFF = 0,
         SOUND_DISABLE_OUTDOOR_AMBIENCE_TRACK = 1,
@@ -10690,7 +11126,9 @@ MODULES['v037r5.CAudioStream'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         AUDIOSTREAM_MAX_STRING = 256,
     };
@@ -10764,7 +11202,11 @@ MODULES['v037r5.CCamera'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCCamera SCCamera;
     #pragma pack(push, 1)
     struct SCCamera {
@@ -10822,7 +11264,11 @@ MODULES['v037r5.CChat'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r5.CFont")__bundle_require("v037r5.CFonts")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r5.CFont'
+    shared.require 'v037r5.CFonts'
+    
+    shared.ffi.cdef[[
     enum SEntryType {
         ENTRY_TYPE_NONE = 0,
         ENTRY_TYPE_CHAT = 2,
@@ -11104,7 +11550,9 @@ MODULES['v037r5.CDeathWindow'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_DEATHMESSAGES = 5,
     };
@@ -11182,7 +11630,9 @@ MODULES['v037r5.CDialog'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum SDialogType {
         DIALOG_MESSAGEBOX = 0,
         DIALOG_INPUT = 1,
@@ -11259,7 +11709,10 @@ MODULES['v037r5.CEntity'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCEntity SCEntity;
     #pragma pack(push, 1)
     struct SCEntity {
@@ -11375,7 +11828,10 @@ MODULES['v037r5.CFonts'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r5.CFont")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r5.CFont'
+    
+    shared.ffi.cdef[[
     typedef struct SCFonts SCFonts;
     #pragma pack(push, 1)
     struct SCFonts {
@@ -11438,7 +11894,18 @@ MODULES['v037r5.CGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CPed")__bundle_require("v037r5.CObject")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r5.CVehicle")__bundle_require("v037r5.ControllerState")__bundle_require("v037r5.CAudio")__bundle_require("v037r5.CCamera")__bundle_require("v037r5.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CPed'
+    shared.require 'v037r5.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r5.CVehicle'
+    shared.require 'v037r5.ControllerState'
+    shared.require 'v037r5.CAudio'
+    shared.require 'v037r5.CCamera'
+    shared.require 'v037r5.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SCursorMode {
         CURSOR_NONE = 0,
         CURSOR_LOCKKEYS_NOCURSOR = 1,
@@ -11823,7 +12290,10 @@ MODULES['v037r5.CInput'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r5.Commands")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r5.Commands'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_CLIENT_CMDS = 144,
         MAX_CMD_LENGTH = 32,
@@ -11904,7 +12374,9 @@ MODULES['v037r5.CLabel'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCLabel SCLabel;
     #pragma pack(push, 1)
     struct SCLabel {
@@ -11958,7 +12430,9 @@ MODULES['v037r5.CLabelPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STextLabel STextLabel;
     #pragma pack(push, 1)
     struct STextLabel {
@@ -12084,7 +12558,17 @@ MODULES['v037r5.CLocalPlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r5.Animation")__bundle_require("v037r5.CVehicle")__bundle_require("v037r5.ControllerState")__bundle_require("v037r5.Synchronization")__bundle_require("v037r5.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r5.Animation'
+    shared.require 'v037r5.CVehicle'
+    shared.require 'v037r5.ControllerState'
+    shared.require 'v037r5.Synchronization'
+    shared.require 'v037r5.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SSpectatingMode {
         SPECTATING_MODE_VEHICLE = 3,
         SPECTATING_MODE_PLAYER = 4,
@@ -12398,7 +12882,9 @@ MODULES['v037r5.CMenuPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CMenu")shared.ffi.cdef[[
+    shared.require 'v037r5.CMenu'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_MENUS = 128,
     };
@@ -12455,7 +12941,33 @@ MODULES['v037r5.CNetGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CPed")__bundle_require("v037r5.CPlayerPool")__bundle_require("v037r5.CObject")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r5.CObjectPool")__bundle_require("v037r5.CVehicle")__bundle_require("v037r5.CActorPool")__bundle_require("v037r5.CActor")__bundle_require("v037r5.CTextDrawPool")__bundle_require("v037r5.CTextDraw")__bundle_require("v037r5.CMenuPool")__bundle_require("v037r5.CMenu")__bundle_require("v037r5.CLabelPool")__bundle_require("v037r5.CPickupPool")__bundle_require("v037r5.CGangZonePool")__bundle_require("v037r5.CVehiclePool")__bundle_require("v037r5.CLocalPlayer")__bundle_require("v037r5.CPlayerInfo")__bundle_require("v037r5.CRemotePlayer")__bundle_require("v037r5.Animation")__bundle_require("v037r5.ControllerState")__bundle_require("v037r5.Synchronization")__bundle_require("v037r5.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CPed'
+    shared.require 'v037r5.CPlayerPool'
+    shared.require 'v037r5.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r5.CObjectPool'
+    shared.require 'v037r5.CVehicle'
+    shared.require 'v037r5.CActorPool'
+    shared.require 'v037r5.CActor'
+    shared.require 'v037r5.CTextDrawPool'
+    shared.require 'v037r5.CTextDraw'
+    shared.require 'v037r5.CMenuPool'
+    shared.require 'v037r5.CMenu'
+    shared.require 'v037r5.CLabelPool'
+    shared.require 'v037r5.CPickupPool'
+    shared.require 'v037r5.CGangZonePool'
+    shared.require 'v037r5.CVehiclePool'
+    shared.require 'v037r5.CLocalPlayer'
+    shared.require 'v037r5.CPlayerInfo'
+    shared.require 'v037r5.CRemotePlayer'
+    shared.require 'v037r5.Animation'
+    shared.require 'v037r5.ControllerState'
+    shared.require 'v037r5.Synchronization'
+    shared.require 'v037r5.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SMarkersMode {
         MARKERS_MODE_OFF = 0,
         MARKERS_MODE_GLOBAL = 1,
@@ -12703,7 +13215,11 @@ MODULES['v037r5.CObject'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCVehicle SCVehicle;
     struct SCVehicle;
     
@@ -12856,7 +13372,12 @@ MODULES['v037r5.CObjectEdit'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CPoint")__bundle_require("CRect")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CPoint'
+    shared.require 'CRect'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum SObjectEditType {
         OBJECT_EDIT_TYPE_NONE = 0,
         OBJECT_EDIT_TYPE_ATTACHEDOBJECT = 2,
@@ -13029,7 +13550,12 @@ MODULES['v037r5.CObjectPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CObject")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CObject'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_OBJECTS = 1000,
     };
@@ -13144,7 +13670,13 @@ MODULES['v037r5.CPed'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r5.ControllerState")__bundle_require("v037r5.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r5.ControllerState'
+    shared.require 'v037r5.AimStuff'
+    
+    shared.ffi.cdef[[
     typedef struct SCObject SCObject;
     struct SCObject;
     
@@ -13348,7 +13880,9 @@ MODULES['v037r5.CPickupPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SPickup SPickup;
     #pragma pack(push, 1)
     struct SPickup {
@@ -13427,7 +13961,18 @@ MODULES['v037r5.CPlayerInfo'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r5.CRemotePlayer")__bundle_require("v037r5.CVehicle")__bundle_require("v037r5.Animation")__bundle_require("v037r5.ControllerState")__bundle_require("v037r5.Synchronization")__bundle_require("v037r5.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r5.CRemotePlayer'
+    shared.require 'v037r5.CVehicle'
+    shared.require 'v037r5.Animation'
+    shared.require 'v037r5.ControllerState'
+    shared.require 'v037r5.Synchronization'
+    shared.require 'v037r5.AimStuff'
+    
+    shared.ffi.cdef[[
     typedef struct SCPlayerInfo SCPlayerInfo;
     #pragma pack(push, 1)
     struct SCPlayerInfo {
@@ -13479,7 +14024,20 @@ MODULES['v037r5.CPlayerPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r5.CLocalPlayer")__bundle_require("v037r5.CPlayerInfo")__bundle_require("v037r5.CRemotePlayer")__bundle_require("v037r5.CVehicle")__bundle_require("v037r5.Animation")__bundle_require("v037r5.ControllerState")__bundle_require("v037r5.Synchronization")__bundle_require("v037r5.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r5.CLocalPlayer'
+    shared.require 'v037r5.CPlayerInfo'
+    shared.require 'v037r5.CRemotePlayer'
+    shared.require 'v037r5.CVehicle'
+    shared.require 'v037r5.Animation'
+    shared.require 'v037r5.ControllerState'
+    shared.require 'v037r5.Synchronization'
+    shared.require 'v037r5.AimStuff'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_PLAYERS = 1004,
     };
@@ -13566,7 +14124,9 @@ MODULES['v037r5.CPlayerTags'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCPlayerTags SCPlayerTags;
     #pragma pack(push, 1)
     struct SCPlayerTags {
@@ -13623,7 +14183,17 @@ MODULES['v037r5.CRemotePlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CPed")__bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v037r5.CVehicle")__bundle_require("v037r5.Animation")__bundle_require("v037r5.ControllerState")__bundle_require("v037r5.Synchronization")__bundle_require("v037r5.AimStuff")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CPed'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v037r5.CVehicle'
+    shared.require 'v037r5.Animation'
+    shared.require 'v037r5.ControllerState'
+    shared.require 'v037r5.Synchronization'
+    shared.require 'v037r5.AimStuff'
+    
+    shared.ffi.cdef[[
     enum SPlayerState {
         PLAYER_STATE_NONE = 0,
         PLAYER_STATE_ONFOOT = 17,
@@ -13783,7 +14353,9 @@ MODULES['v037r5.CScoreboard'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     typedef struct SCScoreboard SCScoreboard;
     #pragma pack(push, 1)
     struct SCScoreboard {
@@ -13847,7 +14419,11 @@ MODULES['v037r5.CSpawnScreen'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v037r5.CFont")__bundle_require("v037r5.CFonts")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v037r5.CFont'
+    shared.require 'v037r5.CFonts'
+    
+    shared.ffi.cdef[[
     typedef struct SCSpawnScreen SCSpawnScreen;
     #pragma pack(push, 1)
     struct SCSpawnScreen {
@@ -13956,7 +14532,9 @@ MODULES['v037r5.CTextDraw'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STransmit STransmit;
     #pragma pack(push, 1)
     struct STransmit {
@@ -14081,7 +14659,10 @@ MODULES['v037r5.CTextDrawPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CTextDraw")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CTextDraw'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_TEXTDRAWS = 2048,
         MAX_LOCAL_TEXTDRAWS = 256,
@@ -14181,7 +14762,11 @@ MODULES['v037r5.CVehicle'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_LICENSE_PLATE_TEXT = 32,
     };
@@ -14309,7 +14894,12 @@ MODULES['v037r5.CVehiclePool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v037r5.CEntity")__bundle_require("v037r5.CVehicle")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v037r5.CEntity'
+    shared.require 'v037r5.CVehicle'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_VEHICLES = 2000,
         WAITING_LIST_SIZE = 100,
@@ -14534,7 +15124,9 @@ MODULES['v037r5.DebugScript'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCObjectPool SCObjectPool;
     struct SCObjectPool;
     
@@ -15201,7 +15793,11 @@ MODULES['v037r5.Synchronization'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")__bundle_require("v037r5.Animation")__bundle_require("v037r5.ControllerState")shared.ffi.cdef[[
+    shared.require 'CVector'
+    shared.require 'v037r5.Animation'
+    shared.require 'v037r5.ControllerState'
+    
+    shared.ffi.cdef[[
     typedef struct SOnfootData SOnfootData;
     #pragma pack(push, 1)
     struct SOnfootData {
@@ -15361,7 +15957,9 @@ MODULES['v03dl.AimStuff'] = function()
     local shared = sampapi.shared
     local ffi = shared.ffi
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SAim SAim;
     
     #pragma pack(push, 1)
@@ -15570,7 +16168,11 @@ MODULES['v03dl.CActor'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = shared.ffi
     
-    __bundle_require("v03dl.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCActor SCActor;
     
     #pragma pack(push, 1)
@@ -15657,7 +16259,12 @@ MODULES['v03dl.CActorPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = shared.ffi
     
-    __bundle_require("v03dl.CEntity")__bundle_require("v03dl.CActor")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CEntity'
+    shared.require 'v03dl.CActor'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SActorInfo SActorInfo;
     
     #pragma pack(push, 1)
@@ -15774,7 +16381,9 @@ MODULES['v03dl.CAudio'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum SSoundId {
         SOUND_OFF = 0,
         SOUND_DISABLE_OUTDOOR_AMBIENCE_TRACK = 1,
@@ -15852,7 +16461,9 @@ MODULES['v03dl.CAudioStream'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         AUDIOSTREAM_MAX_STRING = 256,
     };
@@ -15996,7 +16607,11 @@ MODULES['v03dl.CCamera'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCCamera SCCamera;
     #pragma pack(push, 1)
     struct SCCamera {
@@ -16113,7 +16728,10 @@ MODULES['v03dl.CChat'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v03dl.CFonts")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v03dl.CFonts'
+    
+    shared.ffi.cdef[[
     enum SEntryType {
         ENTRY_TYPE_NONE = 0,
         ENTRY_TYPE_CHAT = 2,
@@ -16589,7 +17207,9 @@ MODULES['v03dl.CDeathWindow'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_DEATHMESSAGES = 5,
     };
@@ -16728,7 +17348,9 @@ MODULES['v03dl.CDialog'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     enum SDialogType {
         DIALOG_MESSAGEBOX = 0,
         DIALOG_INPUT = 1,
@@ -16838,7 +17460,10 @@ MODULES['v03dl.CEntity'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCEntity SCEntity;
     
     struct CEntity;
@@ -17077,7 +17702,10 @@ MODULES['v03dl.CFonts'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v03dl.CFont")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v03dl.CFont'
+    
+    shared.ffi.cdef[[
     typedef struct ID3DXSprite ID3DXSprite;
     typedef struct IDirect3DDevice9 IDirect3DDevice9;
     
@@ -17184,7 +17812,14 @@ MODULES['v03dl.CGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")__bundle_require("v03dl.CPed")__bundle_require("v03dl.CObject")__bundle_require("v03dl.CVehicle")__bundle_require("v03dl.CAudio")__bundle_require("v03dl.CCamera")shared.ffi.cdef[[
+    shared.require 'CVector'
+    shared.require 'v03dl.CPed'
+    shared.require 'v03dl.CObject'
+    shared.require 'v03dl.CVehicle'
+    shared.require 'v03dl.CAudio'
+    shared.require 'v03dl.CCamera'
+    
+    shared.ffi.cdef[[
     enum SCursorMode {
         CURSOR_NONE = 0,
         CURSOR_LOCKKEYS_NOCURSOR = 1,
@@ -17954,7 +18589,10 @@ MODULES['v03dl.CInput'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")__bundle_require("v03dl.Commands")shared.ffi.cdef[[
+    shared.require 'CRect'
+    shared.require 'v03dl.Commands'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_CLIENT_CMDS = 144,
         MAX_CMD_LENGTH = 32,
@@ -18094,7 +18732,9 @@ MODULES['v03dl.CLabel'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCLabel SCLabel;
     
     #pragma pack(push, 1)
@@ -18186,7 +18826,9 @@ MODULES['v03dl.CLabelPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STextLabel STextLabel;
     
     #pragma pack(push, 1)
@@ -18363,7 +19005,14 @@ MODULES['v03dl.CLocalPlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CPed")__bundle_require("v03dl.CVehicle")__bundle_require("v03dl.Animation")__bundle_require("v03dl.ControllerState")__bundle_require("v03dl.Synchronization")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CPed'
+    shared.require 'v03dl.CVehicle'
+    shared.require 'v03dl.Animation'
+    shared.require 'v03dl.ControllerState'
+    shared.require 'v03dl.Synchronization'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum SSpectatingMode {
         SPECTATING_MODE_VEHICLE = 3,
         SPECTATING_MODE_PLAYER = 4,
@@ -18968,7 +19617,9 @@ MODULES['v03dl.CMenuPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CMenu")shared.ffi.cdef[[
+    shared.require 'v03dl.CMenu'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_MENUS = 128,
     };
@@ -19059,7 +19710,18 @@ MODULES['v03dl.CNetGame'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")__bundle_require("v03dl.CPlayerPool")__bundle_require("v03dl.CVehiclePool")__bundle_require("v03dl.CPickupPool")__bundle_require("v03dl.CGangZonePool")__bundle_require("v03dl.CTextDrawPool")__bundle_require("v03dl.CMenuPool")__bundle_require("v03dl.CObjectPool")__bundle_require("v03dl.CActorPool")__bundle_require("v03dl.CLabelPool")shared.ffi.cdef[[
+    shared.require 'CVector'
+    shared.require 'v03dl.CPlayerPool'
+    shared.require 'v03dl.CVehiclePool'
+    shared.require 'v03dl.CPickupPool'
+    shared.require 'v03dl.CGangZonePool'
+    shared.require 'v03dl.CTextDrawPool'
+    shared.require 'v03dl.CMenuPool'
+    shared.require 'v03dl.CObjectPool'
+    shared.require 'v03dl.CActorPool'
+    shared.require 'v03dl.CLabelPool'
+    
+    shared.ffi.cdef[[
     enum SMarkersMode {
         MARKERS_MODE_OFF = 0,
         MARKERS_MODE_GLOBAL = 1,
@@ -19532,7 +20194,12 @@ MODULES['v03dl.CObject'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CEntity")__bundle_require("v03dl.CVehicle")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CEntity'
+    shared.require 'v03dl.CVehicle'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     struct CSprite2d;
     struct RwTexture;
     struct IDirect3DTexture9;
@@ -19756,7 +20423,12 @@ MODULES['v03dl.CObjectEdit'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CPoint")__bundle_require("CRect")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CPoint'
+    shared.require 'CRect'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     struct IDirect3DDevice9;
     struct ID3DXLine;
     struct ID3DXFont;
@@ -20034,7 +20706,10 @@ MODULES['v03dl.CObjectPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CObject")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CObject'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_OBJECTS = 2100,
     };
@@ -20236,7 +20911,11 @@ MODULES['v03dl.CPed'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CEntity")__bundle_require("v03dl.AimStuff")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CEntity'
+    shared.require 'v03dl.AimStuff'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCObject SCObject;
     typedef struct SCVehicle SCVehicle;
     typedef struct SCWeapon SCWeapon;
@@ -20585,7 +21264,9 @@ MODULES['v03dl.CPickupPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SPickup SPickup;
     #pragma pack(push, 1)
     struct SPickup {
@@ -20755,7 +21436,10 @@ MODULES['v03dl.CPlayerPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CPlayerInfo")__bundle_require("v03dl.CRemotePlayer")shared.ffi.cdef[[
+    shared.require 'v03dl.CPlayerInfo'
+    shared.require 'v03dl.CRemotePlayer'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_PLAYERS = 1004,
     };
@@ -20935,7 +21619,9 @@ MODULES['v03dl.CPlayerTags'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct SCPlayerTags SCPlayerTags;
     
     struct IDirect3DDevice9;
@@ -21042,7 +21728,14 @@ MODULES['v03dl.CRemotePlayer'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CMatrix")__bundle_require("CVector")__bundle_require("v03dl.CPed")__bundle_require("v03dl.CVehicle")__bundle_require("v03dl.Animation")__bundle_require("v03dl.Synchronization")shared.ffi.cdef[[
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    shared.require 'v03dl.CPed'
+    shared.require 'v03dl.CVehicle'
+    shared.require 'v03dl.Animation'
+    shared.require 'v03dl.Synchronization'
+    
+    shared.ffi.cdef[[
     enum SPlayerState {
         PLAYER_STATE_NONE = 0,
         PLAYER_STATE_ONFOOT = 17,
@@ -21375,7 +22068,9 @@ MODULES['v03dl.CScoreboard'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CRect")shared.ffi.cdef[[
+    shared.require 'CRect'
+    
+    shared.ffi.cdef[[
     typedef struct SCScoreboard SCScoreboard;
     
     struct IDirect3DDevice9;
@@ -21482,7 +22177,9 @@ MODULES['v03dl.CSpawnScreen'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CFonts")shared.ffi.cdef[[
+    shared.require 'v03dl.CFonts'
+    
+    shared.ffi.cdef[[
     typedef struct SCSpawnScreen SCSpawnScreen;
     
     struct IDirect3DDevice9;
@@ -21639,7 +22336,9 @@ MODULES['v03dl.CTextDraw'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     typedef struct STransmit STransmit;
     typedef struct SData SData;
     typedef struct SCTextDraw SCTextDraw;
@@ -21781,7 +22480,9 @@ MODULES['v03dl.CTextDrawPool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CTextDraw")shared.ffi.cdef[[
+    shared.require 'v03dl.CTextDraw'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_TEXTDRAWS = 2048,
         MAX_LOCAL_TEXTDRAWS = 256,
@@ -21943,7 +22644,11 @@ MODULES['v03dl.CVehicle'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CEntity")__bundle_require("CMatrix")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CEntity'
+    shared.require 'CMatrix'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_LICENSE_PLATE_TEXT = 32,
     };
@@ -22312,7 +23017,10 @@ MODULES['v03dl.CVehiclePool'] = function()
     local shared = sampapi.shared
     local mt = __bundle_require("metatype")local ffi = require 'ffi'
     
-    __bundle_require("v03dl.CVehicle")__bundle_require("CVector")shared.ffi.cdef[[
+    shared.require 'v03dl.CVehicle'
+    shared.require 'CVector'
+    
+    shared.ffi.cdef[[
     enum {
         MAX_VEHICLES = 2000,
         WAITING_LIST_SIZE = 100,
@@ -22606,7 +23314,10 @@ MODULES['v03dl.DebugScript'] = function()
     local shared = sampapi.shared
     local ffi = require 'ffi'
     
-    __bundle_require("CVector")__bundle_require("v03dl.CObjectPool")shared.ffi.cdef[[
+    shared.require 'CVector'
+    shared.require 'v03dl.CObjectPool'
+    
+    shared.ffi.cdef[[
     enum {
         LINE_BUFFER_LENGTH = 256,
     };
@@ -23391,7 +24102,11 @@ MODULES['v03dl.Synchronization'] = function()
     local shared = sampapi.shared
     local ffi = require 'ffi'
     
-    __bundle_require("CVector")__bundle_require("v03dl.Animation")__bundle_require("v03dl.ControllerState")ffi.cdef[[
+    shared.require 'CVector'
+    shared.require 'v03dl.Animation'
+    shared.require 'v03dl.ControllerState'
+    
+    ffi.cdef[[
     typedef struct SOnfootData SOnfootData;
     #pragma pack(push, 1)
     struct SOnfootData {
@@ -23599,5 +24314,6 @@ end
 
 state.api = api
 state.status = 'ready'
+
 print('[MGSA SAMPAPI] Bundle initialized successfully')
 return api

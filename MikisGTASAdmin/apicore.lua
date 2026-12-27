@@ -24309,6 +24309,17 @@ api.require = function(mod, addVersion)
         error(msg, 2)
     end
 
+    -- Generic modules must pass through shared.require.
+    -- This preserves the original package.loading recursion guard.
+    if not key:match('^v037r1%.')
+        and not key:match('^v037r3%.')
+        and not key:match('^v037r5%.')
+        and not key:match('^v03dl%.') then
+        if api.shared and api.shared.require then
+            return api.shared.require(key)
+        end
+    end
+
     return __bundle_require(key)
 end
 

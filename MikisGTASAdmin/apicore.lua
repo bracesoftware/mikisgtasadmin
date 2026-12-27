@@ -588,6 +588,12 @@ MODULES['init'] = function()
         [ffi.C.SAMP_VERSION_037R5_1] = 'v037r5',
         [ffi.C.SAMP_VERSION_03DL] = 'v03dl'
     }
+    local versionNames = {
+        [ffi.C.SAMP_VERSION_037R1] = '0.3.7-R1',
+        [ffi.C.SAMP_VERSION_037R3_1] = '0.3.7-R3',
+        [ffi.C.SAMP_VERSION_037R5_1] = '0.3.7-R5',
+        [ffi.C.SAMP_VERSION_03DL] = '0.3-DL',
+    }
     function module.require(mod, addVersion)
         if addVersion then
             local version = module.GetSAMPVersion()
@@ -598,6 +604,11 @@ MODULES['init'] = function()
     end
     
     module.GetSAMPVersion()
+    function module.GetSAMPVersionName()
+        local ver = module.GetSAMPVersion()
+        assert(ver ~= ffi.C.SAMP_VERSION_UNKNOWN, "Unknown version of SA-MP.")
+        return versionNames[ver]
+    end
     return module
 end
 

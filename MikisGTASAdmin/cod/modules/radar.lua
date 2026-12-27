@@ -183,7 +183,7 @@ local function drawRadar()
 
     local tx = rx + radar.width + 15
     local ty = ry + 10
-    local yoff = 16
+    local yoff = 14
 
     MGSARender.renderComplexLabel(
         MGSA_FONT, tx,ty,
@@ -319,6 +319,22 @@ local function drawRadar()
         },
         MGSA_RENDER_ALIGNMENT_LEFT
     )
+    if type(MGSA_SAMP_VERSION) == "string" then
+        MGSARender.renderComplexLabel(
+            MGSA_FONT, tx,ty + yoff * 9,
+            {
+                {
+                    text = "Verzija klijenta: ",
+                    color = TURQOISE
+                },
+                {
+                    text = MGSA_SAMP_VERSION,
+                    color = DARK_TURQOISE
+                }
+            },
+            MGSA_RENDER_ALIGNMENT_LEFT
+        )
+    end
 
     renderDrawBox(rx - 2, ry - 2, rw + 4, rh + 4, 0xE610141A)
     renderDrawBox(rx, ry, rw, rh, 0xB3161C24)

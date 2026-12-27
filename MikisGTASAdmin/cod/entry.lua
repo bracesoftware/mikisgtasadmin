@@ -71,6 +71,7 @@ COLOR_DARK_TURQOISE = "{115f6b}"
 MGSA = "mgsa"
 MIKIS_GTASADMIN_HELP = "mikisgtasadmin"
 MGSA_RENDERING_MARGIN = 0.024
+MGSA_SAMP_VERSION = nil
 MGSA_ANIMATION_FPS = 60 --animation fps
 MGSA_LOCAL_PLAYER_DATA = {
     pos = {
@@ -916,6 +917,7 @@ function MGSA_ENTRY()
 
     MGSARender.fadeOut()
     introSound()
+    MGSA_SAMP_VERSION = MGSA_SAMP_API.GetSAMPVersionName()
 
     while true do
         MGSA_UPDATE()

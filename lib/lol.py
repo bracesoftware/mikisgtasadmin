@@ -5,22 +5,23 @@ from pathlib import Path
 SRC_DIR = Path(
     r"C:\Users\ele\Desktop\MikisGTASAdmin\mikisgtasadmin\lib\sampapi"
 )
+
 OUT_FILE = SRC_DIR.parent / "sampapi_bundle.lua"
 
 VERSIONS = {"v037r1", "v037r3", "v037r5", "v03dl"}
 
-SHARED_REQ_RE = re.compile(
-    r"""shared\.require\s*\(?\s*["']([^"']+)["']\s*\)?"""
-)
 
+# sampapi.require("module")
 SAMP_REQ_RE = re.compile(
     r"""sampapi\.require\s*\(?\s*["']([^"']+)["']\s*\)?"""
 )
 
+# require("sampapi.module")
 INIT_REQ_RE = re.compile(
     r"""(?<![\w.])require\s*\(?\s*["']sampapi\.([^"']+)["']\s*\)?"""
 )
 
+# Detect remaining static imports that could escape the bundle.
 EXTERNAL_REQ_RE = re.compile(
     r"""(?<![\w.])require\s*\(?\s*["'](?:sampapi|v037r1|v037r3|v037r5|v03dl)(?:\.|/)"""
 )
@@ -42,7 +43,10 @@ def main():
     if not SRC_DIR.is_dir():
         raise FileNotFoundError(SRC_DIR)
 
+    print("[MGSA BUILD] Scanning SAMP-API modules...")
+
     for path in sorted(SRC_DIR.rglob("*.lua")):
+
         if path.resolve() == OUT_FILE.resolve():
             continue
 
@@ -53,12 +57,6 @@ def main():
 
         code = path.read_text(encoding="utf-8-sig")
         ver = current_ver_from_key(key)
-
-        # shared.require("module")
-        code = SHARED_REQ_RE.sub(
-            lambda m: f'__bundle_require("{m.group(1)}")',
-            code
-        )
 
         # sampapi.require("module")
         def repl_samp_req(m):
@@ -77,7 +75,9 @@ def main():
             code
         )
 
-        # Static imports that were not rewritten are build errors.
+        # Do not rewrite shared.require.
+        # It is handled by the package.loading-compatible wrapper.
+
         external = EXTERNAL_REQ_RE.search(code)
 
         if external:
@@ -90,6 +90,8 @@ def main():
 
     if "init" not in modules:
         raise RuntimeError("Missing init.lua")
+
+    print(f"[MGSA BUILD] Found {len(modules)} modules")
 
     order = [
         "metatype",
@@ -107,19 +109,17 @@ def main():
     )
 
     lines = [
-        "-- SAMP API FOR MIKIS GTA SADMIN",
-        "-- STRICT MONOLITHIC BUILD V3",
-        "-- NO EXTERNAL SAMP API FALLBACK",
+        "--Monolithic samp api for MikisGTASAdmin",
         "",
-        "local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V3'",
+        "local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V4'",
         "local state = rawget(_G, REGISTRY_KEY)",
         "",
         "if state then",
         "    if state.status == 'ready' then",
-        "        print('[MGSA SAMPAPI] Existing V3 bundle reused')",
+        "        print('[MGSA SAMPAPI] Existing V4 bundle reused')",
         "        return state.api",
         "    end",
-        "    error('[MGSA SAMPAPI] Previous V3 initialization failed: ' .. tostring(state.error), 0)",
+        "    error('[MGSA SAMPAPI] Previous V4 initialization failed: ' .. tostring(state.error), 0)",
         "end",
         "",
         "state = { status = 'loading', cache = {}, loading = {} }",
@@ -144,12 +144,14 @@ def main():
         "",
         "local function __is_samp_name(name)",
         "    if type(name) ~= 'string' then return false end",
-        "    return name == 'sampapi'",
-        "        or name:match('^sampapi%.') ~= nil",
-        "        or name:match('^v037r1[%.\\/]') ~= nil",
-        "        or name:match('^v037r3[%.\\/]') ~= nil",
-        "        or name:match('^v037r5[%.\\/]') ~= nil",
-        "        or name:match('^v03dl[%.\\/]') ~= nil",
+        "    local n = name:lower()",
+        "    return n == 'sampapi'",
+        "        or n:match('^sampapi%.') ~= nil",
+        "        or n:match('^v037r1[./]') ~= nil",
+        "        or n:match('^v037r3[./]') ~= nil",
+        "        or n:match('^v037r5[./]') ~= nil",
+        "        or n:match('^v03dl[./]') ~= nil",
+        "        or n:match('[/\\]sampapi[/\\]') ~= nil",
         "end",
         "",
         "local function __resolve_key(name)",
@@ -241,13 +243,12 @@ def main():
         "",
         "    state.loading[key] = true",
         "",
-        "    local env = __make_module_env()",
-        "",
         "    if not setfenv then",
         "        state.loading[key] = nil",
-        "        error('[MGSA SAMPAPI] setfenv is unavailable; cannot isolate module require', 0)",
+        "        error('[MGSA SAMPAPI] setfenv unavailable', 0)",
         "    end",
         "",
+        "    local env = __make_module_env()",
         "    setfenv(loader, env)",
         "",
         "    local ok, result = xpcall(loader, debug.traceback)",
@@ -262,12 +263,43 @@ def main():
         "",
         "    if result == nil then result = true end",
         "",
-        "    -- Patch shared.require too, including dynamic calls.",
+        "    -- Preserve original shared.require behavior.",
         "    if key == 'shared' and type(result) == 'table' then",
+        "        local package_loading = {}",
+        "",
         "        result.require = function(name)",
-        "            local resolved = __resolve_key(name)",
-        "            print('[MGSA SAMPAPI] SHARED REQUIRE: ' .. tostring(name) .. ' -> ' .. tostring(resolved))",
-        "            return __bundle_require(resolved)",
+        "            if type(name) ~= 'string' then",
+        "                error('[MGSA SAMPAPI] Invalid shared.require name', 2)",
+        "            end",
+        "",
+        "            local normalized = name:gsub('/', '.')",
+        "            if normalized:match('^sampapi%.') then",
+        "                normalized = normalized:gsub('^sampapi%.', '')",
+        "            end",
+        "",
+        "            local loading_key = 'sampapi.' .. normalized",
+        "",
+        "            if package_loading[loading_key] then",
+        "                print('[MGSA SAMPAPI] SHARED REQUIRE ALREADY LOADING: ' .. normalized)",
+        "                return nil",
+        "            end",
+        "",
+        "            local resolved = __resolve_key(normalized)",
+        "",
+        "            package_loading[loading_key] = true",
+        "            print('[MGSA SAMPAPI] SHARED REQUIRE: ' .. normalized .. ' -> ' .. resolved)",
+        "",
+        "            local success, value = xpcall(function()",
+        "                return __bundle_require(resolved)",
+        "            end, debug.traceback)",
+        "",
+        "            package_loading[loading_key] = nil",
+        "",
+        "            if not success then",
+        "                error(value, 2)",
+        "            end",
+        "",
+        "            return value",
         "        end",
         "    end",
         "",
@@ -277,7 +309,9 @@ def main():
         "",
     ]
 
+    # Generate module loaders.
     for key in ordered_keys:
+
         ver = current_ver_from_key(key)
 
         lines.append(f"MODULES[{key!r}] = function()")
@@ -339,6 +373,7 @@ def main():
         "",
         "state.api = api",
         "state.status = 'ready'",
+        "",
         "print('[MGSA SAMPAPI] Bundle initialized successfully')",
         "return api",
     ])
@@ -348,11 +383,12 @@ def main():
     tmp_file.replace(OUT_FILE)
 
     print("========================================")
-    print("MGSA SAMPAPI STRICT BUNDLE V3 GENERATED")
+    print("MGSA SAMPAPI STRICT BUNDLE V4 GENERATED")
     print(f"Modules: {len(ordered_keys)}")
     print(f"Output: {OUT_FILE}")
     print("External SAMP require: BLOCKED")
     print("Module-local require isolation: ENABLED")
+    print("shared.require loading guard: ENABLED")
     print("========================================")
 
 

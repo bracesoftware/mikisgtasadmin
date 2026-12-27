@@ -67,7 +67,7 @@ local chardead = MGSA_PLAYER_EVENTS_CACHE.chardead
 local CONNECTIONS_HANDLED = false
 local eventfuncs_idx = 1
 local EVENTFUNCS = {
-    [1] = function (id, cc)
+    function (id, cc)
         local prev = connection[id]
         if prev == nil then
             connection[id] = cc
@@ -86,7 +86,7 @@ local EVENTFUNCS = {
             CONNECTIONS_HANDLED = true
         end
     end,
-    [2] = function(id, cc)
+    function(id, cc)
         if not cc or not streamed[id] then
             alive[id] = nil
             return
@@ -109,7 +109,7 @@ local EVENTFUNCS = {
             waskilled[id] = false
         end
     end,
-    [3] = function(id, cc)
+    function(id, cc)
         if not cc then
             streamed[id] = nil
             alive[id] = nil
@@ -131,7 +131,7 @@ local EVENTFUNCS = {
             end
         end
     end,
-    [4] = function (id,cc)
+    function (id,cc)
         if not cc or not streamed[id] then
             afk[id] = nil
             return
@@ -146,7 +146,7 @@ local EVENTFUNCS = {
             afk[id] = false
         end
     end,
-    [5] = function (id,cc)
+    function (id,cc)
         if not cc or not streamed[id] then
             chardead[id] = nil
             return
@@ -198,6 +198,7 @@ local function __load()
         streamed[id] = nil
         waskilled[id] = nil
         afk[id] = nil
+        chardead[id] = nil
         if cc then
             local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
             streamed[id] = ok

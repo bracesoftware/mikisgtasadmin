@@ -125,7 +125,7 @@ MGSA_PICKUP_DATA = {
 }
 
 MGSA_PICKUP_DATA.TIMER = MGSA_CHRONO.task(
-    0.1, function (id)
+    10.0, function (id)
         MGSA_PICKUP_DATA.POOL = MGSA_API.sampGetPickupPool()
     end, true
 )

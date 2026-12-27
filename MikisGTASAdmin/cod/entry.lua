@@ -846,7 +846,7 @@ function MGSA_ENTRY()
                 }
             }
         )
-        MGSARender.loadingbar(10)
+        MGSARender.loadingbar(5)
     end
     MGSA_PLAYER_DATA_LOAD()
 
@@ -872,7 +872,7 @@ function MGSA_ENTRY()
         end, true
     )
     MGSA_CHRONO.task(
-        13.0, function (id)
+        11.4, function (id)
             MGSA_LOADING_SCREEN_IFNO.render = false
             MGSARender.fadeOut()
             ll()

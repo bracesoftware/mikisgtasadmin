@@ -1,63 +1,60 @@
 -- SAMP API FOR MIKIS GTA SADMIN
+-- STRICT MONOLITHIC BUILD - NO EXTERNAL SAMP FALLBACK
 
--- Persistent bundle state
-local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V1'
+local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V2'
 local state = rawget(_G, REGISTRY_KEY)
 
 if state then
     if state.status == 'ready' then
+        print('[MGSA SAMPAPI] Existing bundle instance reused')
         return state.api
     end
-    if state.status == 'failed' then
-        error('[MGSA] Previous initialization failed: ' .. tostring(state.error), 0)
-    end
-    error('[MGSA] Recursive bundle initialization', 0)
+    error('[MGSA SAMPAPI] Previous initialization state: ' .. tostring(state.status) .. ' / ' .. tostring(state.error), 0)
 end
 
-state = {
-    status = 'loading',
-    cache = {},
-    loading = {}
-}
-
+state = { status = 'loading', cache = {}, loading = {} }
 rawset(_G, REGISTRY_KEY, state)
 
-local MGSA_SAMPAPI_MODULES = {}
+local MODULES = {}
 local CACHE = state.cache
 
 local function __bundle_require(key)
+    print('[MGSA SAMPAPI] REQUIRE: ' .. tostring(key))
+
     if CACHE[key] ~= nil then
+        print('[MGSA SAMPAPI] CACHE HIT: ' .. tostring(key))
         return CACHE[key]
     end
 
     if state.loading[key] then
-        error('[MGSA] Circular dependency: ' .. tostring(key), 0)
+        error('[MGSA SAMPAPI] Circular dependency: ' .. tostring(key), 0)
     end
 
-    local loader = MGSA_SAMPAPI_MODULES[key]
-    assert(loader, 'Missing module in bundle: ' .. tostring(key))
+    local loader = MODULES[key]
+    if not loader then
+        local msg = '[MGSA SAMPAPI] MODULE NOT INCLUDED IN BUNDLE: ' .. tostring(key)
+        print(msg)
+        print(debug.traceback())
+        error(msg, 0)
+    end
 
     state.loading[key] = true
-
-    local ok, res = xpcall(loader, debug.traceback)
-
+    local ok, result = xpcall(loader, debug.traceback)
     state.loading[key] = nil
 
     if not ok then
         state.status = 'failed'
-        state.error = 'Module ' .. tostring(key) .. ': ' .. tostring(res)
+        state.error = 'Module ' .. tostring(key) .. ': ' .. tostring(result)
+        print('[MGSA SAMPAPI ERROR] ' .. state.error)
         error(state.error, 0)
     end
 
-    if res == nil then
-        res = true
-    end
-
-    CACHE[key] = res
-    return res
+    if result == nil then result = true end
+    CACHE[key] = result
+    return result
 end
 
-MGSA_SAMPAPI_MODULES['metatype'] = function()
+MODULES['metatype'] = function()
     --[[
     	Project: SA Memory (Available from https://blast.hk/)
     	Developers: LUCHARE, FYP
@@ -161,7 +158,7 @@ MGSA_SAMPAPI_MODULES['metatype'] = function()
     return module
 end
 
-MGSA_SAMPAPI_MODULES['shared'] = function()
+MODULES['shared'] = function()
     --[[
     	Project: SA Memory (Available from https://blast.hk/)
     	Developers: LUCHARE, FYP
@@ -228,7 +225,7 @@ MGSA_SAMPAPI_MODULES['shared'] = function()
     return module
 end
 
-MGSA_SAMPAPI_MODULES['CPoint'] = function()
+MODULES['CPoint'] = function()
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -250,7 +247,7 @@ MGSA_SAMPAPI_MODULES['CPoint'] = function()
     ]]
 end
 
-MGSA_SAMPAPI_MODULES['CVector'] = function()
+MODULES['CVector'] = function()
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -272,7 +269,7 @@ MGSA_SAMPAPI_MODULES['CVector'] = function()
     ]]
 end
 
-MGSA_SAMPAPI_MODULES['CRect'] = function()
+MODULES['CRect'] = function()
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -295,7 +292,7 @@ MGSA_SAMPAPI_MODULES['CRect'] = function()
     ]]
 end
 
-MGSA_SAMPAPI_MODULES['CMatrix'] = function()
+MODULES['CMatrix'] = function()
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -324,7 +321,7 @@ MGSA_SAMPAPI_MODULES['CMatrix'] = function()
     ]]
 end
 
-MGSA_SAMPAPI_MODULES['init'] = function()
+MODULES['init'] = function()
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -449,7 +446,7 @@ MGSA_SAMPAPI_MODULES['init'] = function()
     return module
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.AimStuff'] = function()
+MODULES['v037r1.AimStuff'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -535,7 +532,7 @@ MGSA_SAMPAPI_MODULES['v037r1.AimStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.Animation'] = function()
+MODULES['v037r1.Animation'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -574,7 +571,7 @@ MGSA_SAMPAPI_MODULES['v037r1.Animation'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CActor'] = function()
+MODULES['v037r1.CActor'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -633,7 +630,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CActor'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CActorPool'] = function()
+MODULES['v037r1.CActorPool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -704,7 +701,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CActorPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CAudio'] = function()
+MODULES['v037r1.CAudio'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -742,7 +739,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CAudioStream'] = function()
+MODULES['v037r1.CAudioStream'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -815,7 +812,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CAudioStream'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CCamera'] = function()
+MODULES['v037r1.CCamera'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -871,7 +868,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CCamera'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CChat'] = function()
+MODULES['v037r1.CChat'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -999,7 +996,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CChat'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CChatBubble'] = function()
+MODULES['v037r1.CChatBubble'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1060,7 +1057,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CChatBubble'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CConfig'] = function()
+MODULES['v037r1.CConfig'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1152,7 +1149,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CConfig'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CDeathWindow'] = function()
+MODULES['v037r1.CDeathWindow'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1229,7 +1226,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CDeathWindow'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CDialog'] = function()
+MODULES['v037r1.CDialog'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1305,7 +1302,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CEntity'] = function()
+MODULES['v037r1.CEntity'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1383,7 +1380,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CEntity'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CFonts'] = function()
+MODULES['v037r1.CFonts'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1447,7 +1444,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CFonts'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CGame'] = function()
+MODULES['v037r1.CGame'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1604,7 +1601,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CGangZonePool'] = function()
+MODULES['v037r1.CGangZonePool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1672,7 +1669,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CGangZonePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CHelpDialog'] = function()
+MODULES['v037r1.CHelpDialog'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1718,7 +1715,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CHelpDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CHttpClient'] = function()
+MODULES['v037r1.CHttpClient'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1828,7 +1825,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CHttpClient'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CInput'] = function()
+MODULES['v037r1.CInput'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1908,7 +1905,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CInput'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CLabel'] = function()
+MODULES['v037r1.CLabel'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -1961,7 +1958,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CLabel'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CLabelPool'] = function()
+MODULES['v037r1.CLabelPool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2026,7 +2023,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CLabelPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CLicensePlate'] = function()
+MODULES['v037r1.CLicensePlate'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2085,7 +2082,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CLicensePlate'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CLocalPlayer'] = function()
+MODULES['v037r1.CLocalPlayer'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2326,7 +2323,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CLocalPlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CMenu'] = function()
+MODULES['v037r1.CMenu'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2403,7 +2400,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CMenu'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CMenuPool'] = function()
+MODULES['v037r1.CMenuPool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2459,7 +2456,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CMenuPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CNetGame'] = function()
+MODULES['v037r1.CNetGame'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2648,7 +2645,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CNetGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CNetStats'] = function()
+MODULES['v037r1.CNetStats'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2699,7 +2696,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CObject'] = function()
+MODULES['v037r1.CObject'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2848,7 +2845,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CObject'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CObjectEdit'] = function()
+MODULES['v037r1.CObjectEdit'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -2969,7 +2966,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CObjectEdit'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CObjectMaterialText'] = function()
+MODULES['v037r1.CObjectMaterialText'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3020,7 +3017,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CObjectMaterialText'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CObjectPool'] = function()
+MODULES['v037r1.CObjectPool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3084,7 +3081,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CObjectPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CObjectSelection'] = function()
+MODULES['v037r1.CObjectSelection'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3136,7 +3133,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CObjectSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CPed'] = function()
+MODULES['v037r1.CPed'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3340,7 +3337,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CPed'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CPickupPool'] = function()
+MODULES['v037r1.CPickupPool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3418,7 +3415,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CPickupPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CPlayerInfo'] = function()
+MODULES['v037r1.CPlayerInfo'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3468,7 +3465,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CPlayerInfo'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CPlayerPool'] = function()
+MODULES['v037r1.CPlayerPool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3558,7 +3555,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CPlayerPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CPlayerTags'] = function()
+MODULES['v037r1.CPlayerTags'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3614,7 +3611,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CPlayerTags'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CRemotePlayer'] = function()
+MODULES['v037r1.CRemotePlayer'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3774,7 +3771,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CRemotePlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CScoreboard'] = function()
+MODULES['v037r1.CScoreboard'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3837,7 +3834,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CScoreboard'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CSpawnScreen'] = function()
+MODULES['v037r1.CSpawnScreen'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3893,7 +3890,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CSpawnScreen'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CSrvNetStats'] = function()
+MODULES['v037r1.CSrvNetStats'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -3944,7 +3941,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CSrvNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CTextDraw'] = function()
+MODULES['v037r1.CTextDraw'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4068,7 +4065,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CTextDraw'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CTextDrawPool'] = function()
+MODULES['v037r1.CTextDrawPool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4120,7 +4117,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CTextDrawPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CTextDrawSelection'] = function()
+MODULES['v037r1.CTextDrawSelection'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4166,7 +4163,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CTextDrawSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CVehicle'] = function()
+MODULES['v037r1.CVehicle'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4293,7 +4290,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CVehicle'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.CVehiclePool'] = function()
+MODULES['v037r1.CVehiclePool'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4394,7 +4391,7 @@ MGSA_SAMPAPI_MODULES['v037r1.CVehiclePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.Commands'] = function()
+MODULES['v037r1.Commands'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4462,7 +4459,7 @@ MGSA_SAMPAPI_MODULES['v037r1.Commands'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.ControllerState'] = function()
+MODULES['v037r1.ControllerState'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4511,7 +4508,7 @@ MGSA_SAMPAPI_MODULES['v037r1.ControllerState'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.Debug'] = function()
+MODULES['v037r1.Debug'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4547,7 +4544,7 @@ MGSA_SAMPAPI_MODULES['v037r1.Debug'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.DebugScript'] = function()
+MODULES['v037r1.DebugScript'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4587,7 +4584,7 @@ MGSA_SAMPAPI_MODULES['v037r1.DebugScript'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.Exception'] = function()
+MODULES['v037r1.Exception'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4629,7 +4626,7 @@ MGSA_SAMPAPI_MODULES['v037r1.Exception'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.GUI'] = function()
+MODULES['v037r1.GUI'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4677,7 +4674,7 @@ MGSA_SAMPAPI_MODULES['v037r1.GUI'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.InputHandler'] = function()
+MODULES['v037r1.InputHandler'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4717,7 +4714,7 @@ MGSA_SAMPAPI_MODULES['v037r1.InputHandler'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.KeyStuff'] = function()
+MODULES['v037r1.KeyStuff'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4771,7 +4768,7 @@ MGSA_SAMPAPI_MODULES['v037r1.KeyStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.RPC'] = function()
+MODULES['v037r1.RPC'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4889,7 +4886,7 @@ MGSA_SAMPAPI_MODULES['v037r1.RPC'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.Scripting'] = function()
+MODULES['v037r1.Scripting'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4938,7 +4935,7 @@ MGSA_SAMPAPI_MODULES['v037r1.Scripting'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.Settings'] = function()
+MODULES['v037r1.Settings'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -4989,7 +4986,7 @@ MGSA_SAMPAPI_MODULES['v037r1.Settings'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.SpecialAction'] = function()
+MODULES['v037r1.SpecialAction'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5032,7 +5029,7 @@ MGSA_SAMPAPI_MODULES['v037r1.SpecialAction'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.Synchronization'] = function()
+MODULES['v037r1.Synchronization'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5191,7 +5188,7 @@ MGSA_SAMPAPI_MODULES['v037r1.Synchronization'] = function()
     -- DecompressCameraExtZoom = ...
 end
 
-MGSA_SAMPAPI_MODULES['v037r1.VehicleSelection'] = function()
+MODULES['v037r1.VehicleSelection'] = function()
     local __ver = 'v037r1'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5227,7 +5224,7 @@ MGSA_SAMPAPI_MODULES['v037r1.VehicleSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.AimStuff'] = function()
+MODULES['v037r3.AimStuff'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5315,7 +5312,7 @@ MGSA_SAMPAPI_MODULES['v037r3.AimStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.Animation'] = function()
+MODULES['v037r3.Animation'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5354,7 +5351,7 @@ MGSA_SAMPAPI_MODULES['v037r3.Animation'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CActor'] = function()
+MODULES['v037r3.CActor'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5406,7 +5403,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CActor'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CActorPool'] = function()
+MODULES['v037r3.CActorPool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5477,7 +5474,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CActorPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CAudio'] = function()
+MODULES['v037r3.CAudio'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5523,7 +5520,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CAudioStream'] = function()
+MODULES['v037r3.CAudioStream'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5596,7 +5593,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CAudioStream'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CCamera'] = function()
+MODULES['v037r3.CCamera'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5653,7 +5650,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CCamera'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CChat'] = function()
+MODULES['v037r3.CChat'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5779,7 +5776,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CChat'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CChatBubble'] = function()
+MODULES['v037r3.CChatBubble'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5840,7 +5837,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CChatBubble'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CConfig'] = function()
+MODULES['v037r3.CConfig'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -5932,7 +5929,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CConfig'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CDeathWindow'] = function()
+MODULES['v037r3.CDeathWindow'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6009,7 +6006,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CDeathWindow'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CDialog'] = function()
+MODULES['v037r3.CDialog'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6085,7 +6082,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CEntity'] = function()
+MODULES['v037r3.CEntity'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6160,7 +6157,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CEntity'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CFont'] = function()
+MODULES['v037r3.CFont'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6199,7 +6196,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CFont'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CFonts'] = function()
+MODULES['v037r3.CFonts'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6261,7 +6258,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CFonts'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CGame'] = function()
+MODULES['v037r3.CGame'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6418,7 +6415,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CGangZonePool'] = function()
+MODULES['v037r3.CGangZonePool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6486,7 +6483,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CGangZonePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CHelpDialog'] = function()
+MODULES['v037r3.CHelpDialog'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6532,7 +6529,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CHelpDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CHttpClient'] = function()
+MODULES['v037r3.CHttpClient'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6642,7 +6639,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CHttpClient'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CInput'] = function()
+MODULES['v037r3.CInput'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6722,7 +6719,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CInput'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CLabel'] = function()
+MODULES['v037r3.CLabel'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6775,7 +6772,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CLabel'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CLabelPool'] = function()
+MODULES['v037r3.CLabelPool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6840,7 +6837,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CLabelPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CLicensePlate'] = function()
+MODULES['v037r3.CLicensePlate'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6899,7 +6896,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CLicensePlate'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CLocalPlayer'] = function()
+MODULES['v037r3.CLocalPlayer'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7133,7 +7130,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CLocalPlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CMenu'] = function()
+MODULES['v037r3.CMenu'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7210,7 +7207,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CMenu'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CMenuPool'] = function()
+MODULES['v037r3.CMenuPool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7266,7 +7263,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CMenuPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CNetGame'] = function()
+MODULES['v037r3.CNetGame'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7461,7 +7458,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CNetGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CNetStats'] = function()
+MODULES['v037r3.CNetStats'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7512,7 +7509,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CObject'] = function()
+MODULES['v037r3.CObject'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7664,7 +7661,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CObject'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CObjectEdit'] = function()
+MODULES['v037r3.CObjectEdit'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7784,7 +7781,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CObjectEdit'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CObjectMaterialText'] = function()
+MODULES['v037r3.CObjectMaterialText'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7835,7 +7832,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CObjectMaterialText'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CObjectPool'] = function()
+MODULES['v037r3.CObjectPool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7896,7 +7893,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CObjectPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CObjectSelection'] = function()
+MODULES['v037r3.CObjectSelection'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -7948,7 +7945,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CObjectSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CPed'] = function()
+MODULES['v037r3.CPed'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8151,7 +8148,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CPed'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CPickupPool'] = function()
+MODULES['v037r3.CPickupPool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8229,7 +8226,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CPickupPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CPlayerInfo'] = function()
+MODULES['v037r3.CPlayerInfo'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8279,7 +8276,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CPlayerInfo'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CPlayerPool'] = function()
+MODULES['v037r3.CPlayerPool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8365,7 +8362,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CPlayerPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CPlayerTags'] = function()
+MODULES['v037r3.CPlayerTags'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8421,7 +8418,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CPlayerTags'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CRemotePlayer'] = function()
+MODULES['v037r3.CRemotePlayer'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8580,7 +8577,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CRemotePlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CScoreboard'] = function()
+MODULES['v037r3.CScoreboard'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8643,7 +8640,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CScoreboard'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CSpawnScreen'] = function()
+MODULES['v037r3.CSpawnScreen'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8699,7 +8696,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CSpawnScreen'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CSrvNetStats'] = function()
+MODULES['v037r3.CSrvNetStats'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8750,7 +8747,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CSrvNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CTextDraw'] = function()
+MODULES['v037r3.CTextDraw'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8874,7 +8871,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CTextDraw'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CTextDrawPool'] = function()
+MODULES['v037r3.CTextDrawPool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8926,7 +8923,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CTextDrawPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CTextDrawSelection'] = function()
+MODULES['v037r3.CTextDrawSelection'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -8972,7 +8969,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CTextDrawSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CVehicle'] = function()
+MODULES['v037r3.CVehicle'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9099,7 +9096,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CVehicle'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.CVehiclePool'] = function()
+MODULES['v037r3.CVehiclePool'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9200,7 +9197,7 @@ MGSA_SAMPAPI_MODULES['v037r3.CVehiclePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.Commands'] = function()
+MODULES['v037r3.Commands'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9272,7 +9269,7 @@ MGSA_SAMPAPI_MODULES['v037r3.Commands'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.ControllerState'] = function()
+MODULES['v037r3.ControllerState'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9321,7 +9318,7 @@ MGSA_SAMPAPI_MODULES['v037r3.ControllerState'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.DebugScript'] = function()
+MODULES['v037r3.DebugScript'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9366,7 +9363,7 @@ MGSA_SAMPAPI_MODULES['v037r3.DebugScript'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.Exception'] = function()
+MODULES['v037r3.Exception'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9408,7 +9405,7 @@ MGSA_SAMPAPI_MODULES['v037r3.Exception'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.GUI'] = function()
+MODULES['v037r3.GUI'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9456,7 +9453,7 @@ MGSA_SAMPAPI_MODULES['v037r3.GUI'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.InputHandler'] = function()
+MODULES['v037r3.InputHandler'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9496,7 +9493,7 @@ MGSA_SAMPAPI_MODULES['v037r3.InputHandler'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.KeyStuff'] = function()
+MODULES['v037r3.KeyStuff'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9550,7 +9547,7 @@ MGSA_SAMPAPI_MODULES['v037r3.KeyStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.RPCHandlers'] = function()
+MODULES['v037r3.RPCHandlers'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9836,7 +9833,7 @@ MGSA_SAMPAPI_MODULES['v037r3.RPCHandlers'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.Scripting'] = function()
+MODULES['v037r3.Scripting'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9885,7 +9882,7 @@ MGSA_SAMPAPI_MODULES['v037r3.Scripting'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.Settings'] = function()
+MODULES['v037r3.Settings'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9936,7 +9933,7 @@ MGSA_SAMPAPI_MODULES['v037r3.Settings'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.SpecialAction'] = function()
+MODULES['v037r3.SpecialAction'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -9979,7 +9976,7 @@ MGSA_SAMPAPI_MODULES['v037r3.SpecialAction'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r3.Synchronization'] = function()
+MODULES['v037r3.Synchronization'] = function()
     local __ver = 'v037r3'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10138,7 +10135,7 @@ MGSA_SAMPAPI_MODULES['v037r3.Synchronization'] = function()
     -- DecompressCameraExtZoom = ...
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.AimStuff'] = function()
+MODULES['v037r5.AimStuff'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10226,7 +10223,7 @@ MGSA_SAMPAPI_MODULES['v037r5.AimStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.Animation'] = function()
+MODULES['v037r5.Animation'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10265,7 +10262,7 @@ MGSA_SAMPAPI_MODULES['v037r5.Animation'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CActor'] = function()
+MODULES['v037r5.CActor'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10317,7 +10314,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CActor'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CActorPool'] = function()
+MODULES['v037r5.CActorPool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10388,7 +10385,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CActorPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CAudio'] = function()
+MODULES['v037r5.CAudio'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10434,7 +10431,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CAudioStream'] = function()
+MODULES['v037r5.CAudioStream'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10507,7 +10504,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CAudioStream'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CCamera'] = function()
+MODULES['v037r5.CCamera'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10564,7 +10561,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CCamera'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CChat'] = function()
+MODULES['v037r5.CChat'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10690,7 +10687,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CChat'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CChatBubble'] = function()
+MODULES['v037r5.CChatBubble'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10751,7 +10748,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CChatBubble'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CConfig'] = function()
+MODULES['v037r5.CConfig'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10843,7 +10840,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CConfig'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CDeathWindow'] = function()
+MODULES['v037r5.CDeathWindow'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10920,7 +10917,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CDeathWindow'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CDialog'] = function()
+MODULES['v037r5.CDialog'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -10996,7 +10993,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CEntity'] = function()
+MODULES['v037r5.CEntity'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11071,7 +11068,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CEntity'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CFont'] = function()
+MODULES['v037r5.CFont'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11110,7 +11107,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CFont'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CFonts'] = function()
+MODULES['v037r5.CFonts'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11172,7 +11169,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CFonts'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CGame'] = function()
+MODULES['v037r5.CGame'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11329,7 +11326,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CGangZonePool'] = function()
+MODULES['v037r5.CGangZonePool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11397,7 +11394,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CGangZonePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CHelpDialog'] = function()
+MODULES['v037r5.CHelpDialog'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11443,7 +11440,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CHelpDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CHttpClient'] = function()
+MODULES['v037r5.CHttpClient'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11553,7 +11550,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CHttpClient'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CInput'] = function()
+MODULES['v037r5.CInput'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11633,7 +11630,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CInput'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CLabel'] = function()
+MODULES['v037r5.CLabel'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11686,7 +11683,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CLabel'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CLabelPool'] = function()
+MODULES['v037r5.CLabelPool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11751,7 +11748,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CLabelPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CLicensePlate'] = function()
+MODULES['v037r5.CLicensePlate'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -11810,7 +11807,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CLicensePlate'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CLocalPlayer'] = function()
+MODULES['v037r5.CLocalPlayer'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12044,7 +12041,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CLocalPlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CMenu'] = function()
+MODULES['v037r5.CMenu'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12122,7 +12119,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CMenu'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CMenuPool'] = function()
+MODULES['v037r5.CMenuPool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12178,7 +12175,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CMenuPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CNetGame'] = function()
+MODULES['v037r5.CNetGame'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12373,7 +12370,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CNetGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CNetStats'] = function()
+MODULES['v037r5.CNetStats'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12424,7 +12421,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CObject'] = function()
+MODULES['v037r5.CObject'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12576,7 +12573,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CObject'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CObjectEdit'] = function()
+MODULES['v037r5.CObjectEdit'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12696,7 +12693,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CObjectEdit'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CObjectMaterialText'] = function()
+MODULES['v037r5.CObjectMaterialText'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12747,7 +12744,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CObjectMaterialText'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CObjectPool'] = function()
+MODULES['v037r5.CObjectPool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12808,7 +12805,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CObjectPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CObjectSelection'] = function()
+MODULES['v037r5.CObjectSelection'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -12860,7 +12857,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CObjectSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CPed'] = function()
+MODULES['v037r5.CPed'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13063,7 +13060,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CPed'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CPickupPool'] = function()
+MODULES['v037r5.CPickupPool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13141,7 +13138,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CPickupPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CPlayerInfo'] = function()
+MODULES['v037r5.CPlayerInfo'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13192,7 +13189,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CPlayerInfo'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CPlayerPool'] = function()
+MODULES['v037r5.CPlayerPool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13278,7 +13275,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CPlayerPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CPlayerTags'] = function()
+MODULES['v037r5.CPlayerTags'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13334,7 +13331,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CPlayerTags'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CRemotePlayer'] = function()
+MODULES['v037r5.CRemotePlayer'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13493,7 +13490,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CRemotePlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CScoreboard'] = function()
+MODULES['v037r5.CScoreboard'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13556,7 +13553,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CScoreboard'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CSpawnScreen'] = function()
+MODULES['v037r5.CSpawnScreen'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13612,7 +13609,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CSpawnScreen'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CSrvNetStats'] = function()
+MODULES['v037r5.CSrvNetStats'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13663,7 +13660,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CSrvNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CTextDraw'] = function()
+MODULES['v037r5.CTextDraw'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13787,7 +13784,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CTextDraw'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CTextDrawPool'] = function()
+MODULES['v037r5.CTextDrawPool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13839,7 +13836,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CTextDrawPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CTextDrawSelection'] = function()
+MODULES['v037r5.CTextDrawSelection'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -13885,7 +13882,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CTextDrawSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CVehicle'] = function()
+MODULES['v037r5.CVehicle'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14012,7 +14009,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CVehicle'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.CVehiclePool'] = function()
+MODULES['v037r5.CVehiclePool'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14113,7 +14110,7 @@ MGSA_SAMPAPI_MODULES['v037r5.CVehiclePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.Commands'] = function()
+MODULES['v037r5.Commands'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14185,7 +14182,7 @@ MGSA_SAMPAPI_MODULES['v037r5.Commands'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.ControllerState'] = function()
+MODULES['v037r5.ControllerState'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14234,7 +14231,7 @@ MGSA_SAMPAPI_MODULES['v037r5.ControllerState'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.DebugScript'] = function()
+MODULES['v037r5.DebugScript'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14279,7 +14276,7 @@ MGSA_SAMPAPI_MODULES['v037r5.DebugScript'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.Exception'] = function()
+MODULES['v037r5.Exception'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14321,7 +14318,7 @@ MGSA_SAMPAPI_MODULES['v037r5.Exception'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.GUI'] = function()
+MODULES['v037r5.GUI'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14369,7 +14366,7 @@ MGSA_SAMPAPI_MODULES['v037r5.GUI'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.InputHandler'] = function()
+MODULES['v037r5.InputHandler'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14409,7 +14406,7 @@ MGSA_SAMPAPI_MODULES['v037r5.InputHandler'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.KeyStuff'] = function()
+MODULES['v037r5.KeyStuff'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14463,7 +14460,7 @@ MGSA_SAMPAPI_MODULES['v037r5.KeyStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.RPCHandlers'] = function()
+MODULES['v037r5.RPCHandlers'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14749,7 +14746,7 @@ MGSA_SAMPAPI_MODULES['v037r5.RPCHandlers'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.Scripting'] = function()
+MODULES['v037r5.Scripting'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14798,7 +14795,7 @@ MGSA_SAMPAPI_MODULES['v037r5.Scripting'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.Settings'] = function()
+MODULES['v037r5.Settings'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14849,7 +14846,7 @@ MGSA_SAMPAPI_MODULES['v037r5.Settings'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.SpecialAction'] = function()
+MODULES['v037r5.SpecialAction'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -14892,7 +14889,7 @@ MGSA_SAMPAPI_MODULES['v037r5.SpecialAction'] = function()
     
 end
 
-MGSA_SAMPAPI_MODULES['v037r5.Synchronization'] = function()
+MODULES['v037r5.Synchronization'] = function()
     local __ver = 'v037r5'
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -15051,7 +15048,7 @@ MGSA_SAMPAPI_MODULES['v037r5.Synchronization'] = function()
     -- DecompressCameraExtZoom = ...
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.AimStuff'] = function()
+MODULES['v03dl.AimStuff'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -15218,7 +15215,7 @@ MGSA_SAMPAPI_MODULES['v03dl.AimStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.Animation'] = function()
+MODULES['v03dl.Animation'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -15258,7 +15255,7 @@ MGSA_SAMPAPI_MODULES['v03dl.Animation'] = function()
     return {}
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CActor'] = function()
+MODULES['v03dl.CActor'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -15344,7 +15341,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CActor'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CActorPool'] = function()
+MODULES['v03dl.CActorPool'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -15461,7 +15458,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CActorPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CAudio'] = function()
+MODULES['v03dl.CAudio'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -15538,7 +15535,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CAudioStream'] = function()
+MODULES['v03dl.CAudioStream'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -15681,7 +15678,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CAudioStream'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CCamera'] = function()
+MODULES['v03dl.CCamera'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -15797,7 +15794,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CCamera'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CChat'] = function()
+MODULES['v03dl.CChat'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -16017,7 +16014,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CChat'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CChatBubble'] = function()
+MODULES['v03dl.CChatBubble'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -16095,7 +16092,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CChatBubble'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CConfig'] = function()
+MODULES['v03dl.CConfig'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -16268,7 +16265,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CConfig'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CDeathWindow'] = function()
+MODULES['v03dl.CDeathWindow'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -16406,7 +16403,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CDeathWindow'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CDialog'] = function()
+MODULES['v03dl.CDialog'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -16515,7 +16512,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CEntity'] = function()
+MODULES['v03dl.CEntity'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -16709,7 +16706,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CEntity'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CFont'] = function()
+MODULES['v03dl.CFont'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -16761,7 +16758,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CFont'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CFonts'] = function()
+MODULES['v03dl.CFonts'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -16867,7 +16864,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CFonts'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CGame'] = function()
+MODULES['v03dl.CGame'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -17325,7 +17322,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CGangZonePool'] = function()
+MODULES['v03dl.CGangZonePool'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -17417,7 +17414,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CGangZonePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CHelpDialog'] = function()
+MODULES['v03dl.CHelpDialog'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -17474,7 +17471,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CHelpDialog'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CHttpClient'] = function()
+MODULES['v03dl.CHttpClient'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -17628,7 +17625,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CHttpClient'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CInput'] = function()
+MODULES['v03dl.CInput'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -17767,7 +17764,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CInput'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CLabel'] = function()
+MODULES['v03dl.CLabel'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -17858,7 +17855,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CLabel'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CLabelPool'] = function()
+MODULES['v03dl.CLabelPool'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -17945,7 +17942,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CLabelPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CLicensePlate'] = function()
+MODULES['v03dl.CLicensePlate'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -18030,7 +18027,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CLicensePlate'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CLocalPlayer'] = function()
+MODULES['v03dl.CLocalPlayer'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -18517,7 +18514,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CLocalPlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CMenu'] = function()
+MODULES['v03dl.CMenu'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -18636,7 +18633,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CMenu'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CMenuPool'] = function()
+MODULES['v03dl.CMenuPool'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -18726,7 +18723,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CMenuPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CNetGame'] = function()
+MODULES['v03dl.CNetGame'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -19138,7 +19135,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CNetGame'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CNetStats'] = function()
+MODULES['v03dl.CNetStats'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -19197,7 +19194,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CObject'] = function()
+MODULES['v03dl.CObject'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -19420,7 +19417,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CObject'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CObjectEdit'] = function()
+MODULES['v03dl.CObjectEdit'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -19624,7 +19621,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CObjectEdit'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CObjectMaterialText'] = function()
+MODULES['v03dl.CObjectMaterialText'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -19701,7 +19698,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CObjectMaterialText'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CObjectPool'] = function()
+MODULES['v03dl.CObjectPool'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -19812,7 +19809,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CObjectPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CObjectSelection'] = function()
+MODULES['v03dl.CObjectSelection'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -19894,7 +19891,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CObjectSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CPed'] = function()
+MODULES['v03dl.CPed'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -20244,7 +20241,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CPed'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CPickupPool'] = function()
+MODULES['v03dl.CPickupPool'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -20358,7 +20355,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CPickupPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CPlayerInfo'] = function()
+MODULES['v03dl.CPlayerInfo'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -20412,7 +20409,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CPlayerInfo'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CPlayerPool'] = function()
+MODULES['v03dl.CPlayerPool'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -20591,7 +20588,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CPlayerPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CPlayerTags'] = function()
+MODULES['v03dl.CPlayerTags'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -20697,7 +20694,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CPlayerTags'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CRemotePlayer'] = function()
+MODULES['v03dl.CRemotePlayer'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21029,7 +21026,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CRemotePlayer'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CScoreboard'] = function()
+MODULES['v03dl.CScoreboard'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21135,7 +21132,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CScoreboard'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CSpawnScreen'] = function()
+MODULES['v03dl.CSpawnScreen'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21226,7 +21223,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CSpawnScreen'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CSrvNetStats'] = function()
+MODULES['v03dl.CSrvNetStats'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21290,7 +21287,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CSrvNetStats'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CTextDraw'] = function()
+MODULES['v03dl.CTextDraw'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21431,7 +21428,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CTextDraw'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CTextDrawPool'] = function()
+MODULES['v03dl.CTextDrawPool'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21505,7 +21502,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CTextDrawPool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CTextDrawSelection'] = function()
+MODULES['v03dl.CTextDrawSelection'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21591,7 +21588,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CTextDrawSelection'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CVehicle'] = function()
+MODULES['v03dl.CVehicle'] = function()
     local __ver = 'v03dl'
     
     --[[
@@ -21964,7 +21961,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CVehicle'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.CVehiclePool'] = function()
+MODULES['v03dl.CVehiclePool'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22140,7 +22137,7 @@ MGSA_SAMPAPI_MODULES['v03dl.CVehiclePool'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.Commands'] = function()
+MODULES['v03dl.Commands'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22210,7 +22207,7 @@ MGSA_SAMPAPI_MODULES['v03dl.Commands'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.ControllerState'] = function()
+MODULES['v03dl.ControllerState'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22255,7 +22252,7 @@ MGSA_SAMPAPI_MODULES['v03dl.ControllerState'] = function()
     return {}
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.DebugScript'] = function()
+MODULES['v03dl.DebugScript'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22329,7 +22326,7 @@ MGSA_SAMPAPI_MODULES['v03dl.DebugScript'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.Exception'] = function()
+MODULES['v03dl.Exception'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22401,7 +22398,7 @@ MGSA_SAMPAPI_MODULES['v03dl.Exception'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.GUI'] = function()
+MODULES['v03dl.GUI'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22520,7 +22517,7 @@ MGSA_SAMPAPI_MODULES['v03dl.GUI'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.InputHandler'] = function()
+MODULES['v03dl.InputHandler'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22583,7 +22580,7 @@ MGSA_SAMPAPI_MODULES['v03dl.InputHandler'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.KeyStuff'] = function()
+MODULES['v03dl.KeyStuff'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22719,7 +22716,7 @@ MGSA_SAMPAPI_MODULES['v03dl.KeyStuff'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.RPCHandlers'] = function()
+MODULES['v03dl.RPCHandlers'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22878,7 +22875,7 @@ MGSA_SAMPAPI_MODULES['v03dl.RPCHandlers'] = function()
     return RPCHandlers
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.Scripting'] = function()
+MODULES['v03dl.Scripting'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22947,7 +22944,7 @@ MGSA_SAMPAPI_MODULES['v03dl.Scripting'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.Settings'] = function()
+MODULES['v03dl.Settings'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -22996,7 +22993,7 @@ MGSA_SAMPAPI_MODULES['v03dl.Settings'] = function()
     }
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.SpecialAction'] = function()
+MODULES['v03dl.SpecialAction'] = function()
     local __ver = 'v03dl'
     
     local ffi = require 'ffi'
@@ -23031,7 +23028,7 @@ MGSA_SAMPAPI_MODULES['v03dl.SpecialAction'] = function()
     return {}
 end
 
-MGSA_SAMPAPI_MODULES['v03dl.Synchronization'] = function()
+MODULES['v03dl.Synchronization'] = function()
     local __ver = 'v03dl'
     
     local sampapi = require 'sampapi'
@@ -23201,7 +23198,8 @@ MGSA_SAMPAPI_MODULES['v03dl.Synchronization'] = function()
     }
 end
 
--- Initialize API once
+print('[MGSA SAMPAPI] Starting strict bundle initialization')
+
 local ok, api = xpcall(function()
     return __bundle_require('init')
 end, debug.traceback)
@@ -23209,30 +23207,47 @@ end, debug.traceback)
 if not ok then
     state.status = 'failed'
     state.error = api
+    print('[MGSA SAMPAPI INIT ERROR] ' .. tostring(api))
     error(api, 0)
 end
 
-local orig_require = api.require
+local VERSION_MAP = {
+    [0] = 'v037r1',
+    [1] = 'v037r3',
+    [2] = 'v037r5',
+    [3] = 'v03dl'
+}
 
-function api.require(mod, addVersion)
-    local v = api.GetSAMPVersion()
-    local map = {
-        [0] = 'v037r1',
-        [1] = 'v037r3',
-        [2] = 'v037r5',
-        [3] = 'v03dl'
-    }
-
-    local ver = map[v]
-
-    if ver and MGSA_SAMPAPI_MODULES[ver .. '.' .. mod] then
-        return __bundle_require(ver .. '.' .. mod)
+api.require = function(mod, addVersion)
+    if type(mod) ~= 'string' then
+        error('[MGSA SAMPAPI] Module name must be a string', 2)
     end
 
-    return orig_require(mod, addVersion)
+    local version = api.GetSAMPVersion()
+    local ver = VERSION_MAP[version]
+
+    local key = mod
+
+    if addVersion then
+        if not ver then
+            error('[MGSA SAMPAPI] Unknown SA-MP version', 2)
+        end
+        key = ver .. '.' .. mod
+    elseif not MODULES[key] and ver then
+        key = ver .. '.' .. mod
+    end
+
+    if not MODULES[key] then
+        local msg = '[MGSA SAMPAPI] Refusing external fallback. Missing module: ' .. key
+        print(msg)
+        print(debug.traceback())
+        error(msg, 2)
+    end
+
+    return __bundle_require(key)
 end
 
 state.api = api
 state.status = 'ready'
-
+print('[MGSA SAMPAPI] Bundle initialized successfully')
 return api

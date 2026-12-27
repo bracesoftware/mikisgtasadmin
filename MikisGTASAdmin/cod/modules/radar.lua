@@ -367,11 +367,13 @@ local function drawRadar()
 
     for i = 1, #PLAYER_CACHE do
         local p = PLAYER_CACHE[i]
-        local sx, sy = worldToRadarRelative(p.x, p.y, MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, cx, cy, radiusPx)
-        if canFitIntoRadar(sx, sy, rx, ry, rw, rh) then
-            renderDrawBox(sx - half - 1, sy - half - 1, radar.dotSize + 2, radar.dotSize + 2, 0xE6000000)
-            renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, p.color)
-            drawPlayerId(p.id, sx, sy, 0xffffffff)
+        if p ~= nil then
+            local sx, sy = worldToRadarRelative(p.x, p.y, MGSA_LOCAL_PLAYER_DATA.pos.x, MGSA_LOCAL_PLAYER_DATA.pos.y, cx, cy, radiusPx)
+            if canFitIntoRadar(sx, sy, rx, ry, rw, rh) then
+                renderDrawBox(sx - half - 1, sy - half - 1, radar.dotSize + 2, radar.dotSize + 2, 0xE6000000)
+                renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, p.color)
+                drawPlayerId(p.id, sx, sy, 0xffffffff)
+            end
         end
     end
 

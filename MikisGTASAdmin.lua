@@ -11,9 +11,7 @@ if not MGSA_BIT then
     end
 end
 MGSA_BASE64 = require("base64")
-MGSA_SHA = require("sha2")
 MGSA_WEBSOCKET = require("websocket")
-MGSA_UUID = require("uuid")
 
 --API MODULES
 
@@ -23,9 +21,7 @@ if (
     not MGSA_FFI or
     not MGSA_BIT or
     not MGSA_BASE64 or
-    not MGSA_SHA or
-    not MGSA_WEBSOCKET or
-    not MGSA_UUID
+    not MGSA_WEBSOCKET
 ) then
     print("Neki od modula nije ucitan!")
 end

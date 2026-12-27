@@ -128,6 +128,8 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     MGSA_CPlayerPool = MGSA_SAMP_API.require("CPlayerPool", true)
     MGSA_CChat = MGSA_SAMP_API.require("CChat", true)
     MGSA_CDialog = MGSA_SAMP_API.require("CDialog", true)
+    MGSA_UUID = MGSA_SAMP_API.require("uuid")
+    MGSA_SHA = MGSA_SAMP_API.require("sha")
 
     print("[MGSA] PROVJERAVAM AZURIRANJA...")
     MGSA_SAMPMSG("Provjeravam azuriranja...")

@@ -90,17 +90,13 @@ local function drawVisionCone(cx, cy, h, radiusPx, fovDeg, segments, opacity)
         local x2 = cx + (-math.sin(a2)) * radiusPx
         local y2 = cy - (math.cos(a2)) * radiusPx
 
-        if renderDrawTriangle then
-            renderDrawTriangle(cx, cy, x1, y1, x2, y2, col)
-        else
-            local mx = (x1 + x2) * 0.5
-            local my = (y1 + y2) * 0.5
-            for s = 2, 10, 2 do
-                local t = s / 10
-                local px = cx + (mx - cx) * t
-                local py = cy + (my - cy) * t
-                renderDrawBox(px - 1.5, py - 1.5, 3, 3, col)
-            end
+        local mx = (x1 + x2) * 0.5
+        local my = (y1 + y2) * 0.5
+        for s = 2, 10, 2 do
+            local t = s / 10
+            local px = cx + (mx - cx) * t
+            local py = cy + (my - cy) * t
+            renderDrawBox(px - 1.5, py - 1.5, 3, 3, col)
         end
     end
 end

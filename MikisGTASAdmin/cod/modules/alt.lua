@@ -36,7 +36,31 @@ local function __load()
     loaded = true
 
     local ev = MGSA_EVENTS.get()
-    ev.onPlayerConnect.add(function (id)
+    ev.gtasaOnCharDeath.add(
+        function (id)
+            sendc__(
+                {
+                    {
+                        text = "GTA | ",
+                        color = NARANDZASTA
+                    },
+                    {
+                        text = "(CharDeath) ",
+                        color = NICE_PURPLE
+                    },
+                    {
+                        text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                        color = BRIGHT_TURQOISE
+                    },
+                    {
+                        text = string.format(" (%d)", id),
+                        color = SIVA
+                    }
+                }
+            )
+        end
+    )
+    ev.sampOnPlayerConnect.add(function (id)
         sendc__(
             {
                 {
@@ -54,7 +78,7 @@ local function __load()
             }
         )
     end)
-    ev.onPlayerFoundOnServer.add(function (id)
+    ev.sampOnPlayerFoundOnServer.add(function (id)
         sendc__(
             {
                 {
@@ -73,7 +97,7 @@ local function __load()
         )
     end)
 
-    ev.onPlayerDisconnect.add(function (id)
+    ev.sampOnPlayerDisconnect.add(function (id)
         sendc__(
             {
                 {
@@ -92,7 +116,7 @@ local function __load()
         )
     end)
 
-    ev.onPlayerDeath.add(function (id)
+    ev.sampOnPlayerDeath.add(function (id)
         sendc__(
             {
                 {
@@ -111,7 +135,7 @@ local function __load()
         )
     end)
 
-    ev.onPlayerSpawnAfterDeath.add(function (id)
+    ev.sampOnPlayerSpawnAfterDeath.add(function (id)
         sendc__(
             {
                 {
@@ -130,7 +154,7 @@ local function __load()
         )
     end)
 
-    ev.onPlayerStreamIn.add(function (id)
+    ev.sampOnPlayerStreamIn.add(function (id)
         sendc__(
             {
                 {
@@ -148,7 +172,7 @@ local function __load()
             }
         )
     end)
-    ev.onPlayerStreamOut.add(function (id)
+    ev.sampOnPlayerStreamOut.add(function (id)
         sendc__(
             {
                 {
@@ -167,7 +191,7 @@ local function __load()
         )
     end)
 
-    ev.onPlayerPossiblyPause.add(function (id)
+    ev.sampOnPlayerPossiblyPause.add(function (id)
         sendc__(
             {
                 {
@@ -185,7 +209,7 @@ local function __load()
             }
         )
     end)
-    ev.onPlayerResume.add(function (id)
+    ev.sampOnPlayerResume.add(function (id)
         sendc__(
             {
                 {

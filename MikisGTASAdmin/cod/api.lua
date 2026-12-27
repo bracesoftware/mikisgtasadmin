@@ -1801,7 +1801,19 @@ local function __gtasaGetVehicleCornersOnScreen(v)
     return corners2d
 end
 
+local function __gtasaIsCharDead(ped)
+    return isCharDead(ped)
+end
+
+local function __sampGetClientVersionName()
+    return MGSA_SAMP_API.GetSAMPVersionName()
+end
+
+
+
 return {
+    sampGetClientVersionName = __sampGetClientVersionName,
+    gtasaIsCharDead = __gtasaIsCharDead,
     gtasaGetVehicleCornersOnScreen = __gtasaGetVehicleCornersOnScreen,
     gtasaPlaySound = __gtasaPlaySound,
     sampIsPlayerInAir = __sampIsPlayerInAir,

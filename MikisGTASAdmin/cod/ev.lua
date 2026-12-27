@@ -4,7 +4,8 @@ local MGSA_PLAYER_EVENTS_CACHE = {
     alive = {},
     streamed = {},
     waskilled = {},
-    afk = {}
+    afk = {},
+    chardead = {}
 }
 
 local LOADED = false
@@ -41,15 +42,16 @@ local function make_event()
 end
 
 local MGSA_PLAYER_EVENT_INFO = {
-    onPlayerConnect = make_event(),
-    onPlayerDisconnect = make_event(),
-    onPlayerDeath = make_event(),
-    onPlayerFoundOnServer = make_event(),
-    onPlayerSpawnAfterDeath = make_event(),
-    onPlayerStreamIn = make_event(),
-    onPlayerStreamOut = make_event(),
-    onPlayerPossiblyPause = make_event(),
-    onPlayerResume = make_event()
+    sampOnPlayerConnect = make_event(),
+    sampOnPlayerDisconnect = make_event(),
+    sampOnPlayerDeath = make_event(),
+    sampOnPlayerFoundOnServer = make_event(),
+    sampOnPlayerSpawnAfterDeath = make_event(),
+    sampOnPlayerStreamIn = make_event(),
+    sampOnPlayerStreamOut = make_event(),
+    sampOnPlayerPossiblyPause = make_event(),
+    sampOnPlayerResume = make_event(),
+    gtasaOnCharDeath = make_event(),
 }
 
 local function __get()
@@ -61,6 +63,7 @@ local alive = MGSA_PLAYER_EVENTS_CACHE.alive
 local streamed = MGSA_PLAYER_EVENTS_CACHE.streamed
 local waskilled = MGSA_PLAYER_EVENTS_CACHE.waskilled
 local afk = MGSA_PLAYER_EVENTS_CACHE.afk
+local chardead = MGSA_PLAYER_EVENTS_CACHE.chardead
 local CONNECTIONS_HANDLED = false
 local eventfuncs_idx = 1
 local EVENTFUNCS = {
@@ -73,13 +76,13 @@ local EVENTFUNCS = {
             alive[id] = nil
             streamed[id] = nil
             waskilled[id] = nil
-            MGSA_PLAYER_EVENT_INFO.onPlayerConnect.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerConnect.emit(id)
             CONNECTIONS_HANDLED = true
         elseif prev and not cc then
             connection[id] = false
             alive[id] = nil
             streamed[id] = nil
-            MGSA_PLAYER_EVENT_INFO.onPlayerDisconnect.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerDisconnect.emit(id)
             CONNECTIONS_HANDLED = true
         end
     end,
@@ -100,9 +103,9 @@ local EVENTFUNCS = {
 
         if wasalive and not alivenow then
             waskilled[id] = true
-            MGSA_PLAYER_EVENT_INFO.onPlayerDeath.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerDeath.emit(id)
         elseif not wasalive and alivenow then
-            MGSA_PLAYER_EVENT_INFO.onPlayerSpawnAfterDeath.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerSpawnAfterDeath.emit(id)
             waskilled[id] = false
         end
     end,
@@ -118,13 +121,13 @@ local EVENTFUNCS = {
         streamed[id] = ok
         if ok and not wasstreamed then
             alive[id] = nil
-            MGSA_PLAYER_EVENT_INFO.onPlayerStreamIn.emit(id, ped)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerStreamIn.emit(id, ped)
         elseif not ok and wasstreamed then
             alive[id] = nil
-            MGSA_PLAYER_EVENT_INFO.onPlayerStreamOut.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerStreamOut.emit(id)
             if waskilled[id] then
                 waskilled[id] = false
-                MGSA_PLAYER_EVENT_INFO.onPlayerSpawnAfterDeath.emit(id)
+                MGSA_PLAYER_EVENT_INFO.sampOnPlayerSpawnAfterDeath.emit(id)
             end
         end
     end,
@@ -136,11 +139,30 @@ local EVENTFUNCS = {
         local isafk = MGSA_API.sampIsPlayerPossiblyAwayFromPool(id)
         local prev = afk[id]
         if isafk and not prev then
-            MGSA_PLAYER_EVENT_INFO.onPlayerPossiblyPause.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerPossiblyPause.emit(id)
             afk[id] = true
         elseif not isafk and prev then
-            MGSA_PLAYER_EVENT_INFO.onPlayerResume.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerResume.emit(id)
             afk[id] = false
+        end
+    end,
+    [5] = function (id,cc)
+        if not cc or not streamed[id] then
+            chardead[id] = nil
+            return
+        end
+        local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
+        if not ok then
+            chardead[id] = nil
+            return
+        end
+        local isdead = MGSA_API.gtasaIsCharDead(ped)
+        local prev = chardead[id]
+        if isdead and not prev then
+            chardead[id] = true
+            MGSA_PLAYER_EVENT_INFO.gtasaOnCharDeath.emit(id)
+        elseif not isdead and prev then
+            chardead[id] = false
         end
     end
 }
@@ -185,7 +207,7 @@ local function __load()
                     alive[id] = health > 0
                 end
             end
-            MGSA_PLAYER_EVENT_INFO.onPlayerFoundOnServer.emit(id)
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerFoundOnServer.emit(id)
         end
     end
     LOADED = true

@@ -1,15 +1,16 @@
 -- SAMP API FOR MIKIS GTA SADMIN
--- STRICT MONOLITHIC BUILD - NO EXTERNAL SAMP FALLBACK
+-- STRICT MONOLITHIC BUILD V3
+-- NO EXTERNAL SAMP API FALLBACK
 
-local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V2'
+local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V3'
 local state = rawget(_G, REGISTRY_KEY)
 
 if state then
     if state.status == 'ready' then
-        print('[MGSA SAMPAPI] Existing bundle instance reused')
+        print('[MGSA SAMPAPI] Existing V3 bundle reused')
         return state.api
     end
-    error('[MGSA SAMPAPI] Previous initialization state: ' .. tostring(state.status) .. ' / ' .. tostring(state.error), 0)
+    error('[MGSA SAMPAPI] Previous V3 initialization failed: ' .. tostring(state.error), 0)
 end
 
 state = { status = 'loading', cache = {}, loading = {} }
@@ -18,7 +19,97 @@ rawset(_G, REGISTRY_KEY, state)
 local MODULES = {}
 local CACHE = state.cache
 
-local function __bundle_require(key)
+local REAL_REQUIRE = require
+local REAL_DOFILE = dofile
+local REAL_LOADFILE = loadfile
+
+local __bundle_require
+local __MGSA_REQUIRE
+
+local VERSION_MAP = {
+    [0] = 'v037r1',
+    [1] = 'v037r3',
+    [2] = 'v037r5',
+    [3] = 'v03dl'
+}
+
+local function __is_samp_name(name)
+    if type(name) ~= 'string' then return false end
+    return name == 'sampapi'
+        or name:match('^sampapi%.') ~= nil
+        or name:match('^v037r1[./]') ~= nil
+        or name:match('^v037r3[./]') ~= nil
+        or name:match('^v037r5[./]') ~= nil
+        or name:match('^v03dl[./]') ~= nil
+end
+
+local function __resolve_key(name)
+    if type(name) ~= 'string' then
+        error('[MGSA SAMPAPI] Module name must be a string', 3)
+    end
+
+    if name == 'sampapi' then
+        name = 'init'
+    elseif name:match('^sampapi%.') then
+        name = name:gsub('^sampapi%.', '')
+    end
+
+    name = name:gsub('/', '.')
+
+    if MODULES[name] then return name end
+
+    local api = state.api
+    if api and api.GetSAMPVersion then
+        local ver = VERSION_MAP[api.GetSAMPVersion()]
+        if ver then
+            local candidate = ver .. '.' .. name
+            if MODULES[candidate] then return candidate end
+        end
+    end
+
+    return name
+end
+
+__MGSA_REQUIRE = function(name, ...)
+    if __is_samp_name(name) then
+        local key = __resolve_key(name)
+        print('[MGSA SAMPAPI] INTERCEPTED REQUIRE: ' .. tostring(name) .. ' -> ' .. tostring(key))
+        return __bundle_require(key)
+    end
+
+    return REAL_REQUIRE(name, ...)
+end
+
+local function __MGSA_DOFILE(path)
+    if __is_samp_name(path) then
+        local msg = '[MGSA SAMPAPI] BLOCKED external dofile: ' .. tostring(path)
+        print(msg)
+        error(msg, 2)
+    end
+    return REAL_DOFILE(path)
+end
+
+local function __MGSA_LOADFILE(path, ...)
+    if __is_samp_name(path) then
+        local msg = '[MGSA SAMPAPI] BLOCKED external loadfile: ' .. tostring(path)
+        print(msg)
+        error(msg, 2)
+    end
+    return REAL_LOADFILE(path, ...)
+end
+
+local function __make_module_env()
+    return setmetatable({
+        require = __MGSA_REQUIRE,
+        dofile = __MGSA_DOFILE,
+        loadfile = __MGSA_LOADFILE
+    }, {
+        __index = _G,
+        __newindex = _G
+    })
+end
+
+__bundle_require = function(key)
     print('[MGSA SAMPAPI] REQUIRE: ' .. tostring(key))
 
     if CACHE[key] ~= nil then
@@ -31,6 +122,7 @@ local function __bundle_require(key)
     end
 
     local loader = MODULES[key]
+
     if not loader then
         local msg = '[MGSA SAMPAPI] MODULE NOT INCLUDED IN BUNDLE: ' .. tostring(key)
         print(msg)
@@ -39,6 +131,16 @@ local function __bundle_require(key)
     end
 
     state.loading[key] = true
+
+    local env = __make_module_env()
+
+    if not setfenv then
+        state.loading[key] = nil
+        error('[MGSA SAMPAPI] setfenv is unavailable; cannot isolate module require', 0)
+    end
+
+    setfenv(loader, env)
+
     local ok, result = xpcall(loader, debug.traceback)
     state.loading[key] = nil
 
@@ -50,11 +152,22 @@ local function __bundle_require(key)
     end
 
     if result == nil then result = true end
+
+    -- Patch shared.require too, including dynamic calls.
+    if key == 'shared' and type(result) == 'table' then
+        result.require = function(name)
+            local resolved = __resolve_key(name)
+            print('[MGSA SAMPAPI] SHARED REQUIRE: ' .. tostring(name) .. ' -> ' .. tostring(resolved))
+            return __bundle_require(resolved)
+        end
+    end
+
     CACHE[key] = result
     return result
 end
 
 MODULES['metatype'] = function()
+    -- SOURCE MODULE: metatype
     --[[
     	Project: SA Memory (Available from https://blast.hk/)
     	Developers: LUCHARE, FYP
@@ -159,6 +272,7 @@ MODULES['metatype'] = function()
 end
 
 MODULES['shared'] = function()
+    -- SOURCE MODULE: shared
     --[[
     	Project: SA Memory (Available from https://blast.hk/)
     	Developers: LUCHARE, FYP
@@ -226,6 +340,7 @@ MODULES['shared'] = function()
 end
 
 MODULES['CPoint'] = function()
+    -- SOURCE MODULE: CPoint
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -248,6 +363,7 @@ MODULES['CPoint'] = function()
 end
 
 MODULES['CVector'] = function()
+    -- SOURCE MODULE: CVector
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -270,6 +386,7 @@ MODULES['CVector'] = function()
 end
 
 MODULES['CRect'] = function()
+    -- SOURCE MODULE: CRect
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -293,6 +410,7 @@ MODULES['CRect'] = function()
 end
 
 MODULES['CMatrix'] = function()
+    -- SOURCE MODULE: CMatrix
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -322,6 +440,7 @@ MODULES['CMatrix'] = function()
 end
 
 MODULES['init'] = function()
+    -- SOURCE MODULE: init
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -448,6 +567,7 @@ end
 
 MODULES['v037r1.AimStuff'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.AimStuff
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -534,6 +654,7 @@ end
 
 MODULES['v037r1.Animation'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.Animation
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -573,6 +694,7 @@ end
 
 MODULES['v037r1.CActor'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CActor
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -632,6 +754,7 @@ end
 
 MODULES['v037r1.CActorPool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CActorPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -703,6 +826,7 @@ end
 
 MODULES['v037r1.CAudio'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CAudio
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -741,6 +865,7 @@ end
 
 MODULES['v037r1.CAudioStream'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CAudioStream
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -814,6 +939,7 @@ end
 
 MODULES['v037r1.CCamera'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CCamera
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -870,6 +996,7 @@ end
 
 MODULES['v037r1.CChat'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CChat
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -998,6 +1125,7 @@ end
 
 MODULES['v037r1.CChatBubble'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CChatBubble
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1059,6 +1187,7 @@ end
 
 MODULES['v037r1.CConfig'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CConfig
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1151,6 +1280,7 @@ end
 
 MODULES['v037r1.CDeathWindow'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CDeathWindow
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1228,6 +1358,7 @@ end
 
 MODULES['v037r1.CDialog'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CDialog
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1304,6 +1435,7 @@ end
 
 MODULES['v037r1.CEntity'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CEntity
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1382,6 +1514,7 @@ end
 
 MODULES['v037r1.CFonts'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CFonts
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1446,6 +1579,7 @@ end
 
 MODULES['v037r1.CGame'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CGame
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1603,6 +1737,7 @@ end
 
 MODULES['v037r1.CGangZonePool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CGangZonePool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1671,6 +1806,7 @@ end
 
 MODULES['v037r1.CHelpDialog'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CHelpDialog
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1717,6 +1853,7 @@ end
 
 MODULES['v037r1.CHttpClient'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CHttpClient
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1827,6 +1964,7 @@ end
 
 MODULES['v037r1.CInput'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CInput
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1907,6 +2045,7 @@ end
 
 MODULES['v037r1.CLabel'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CLabel
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -1960,6 +2099,7 @@ end
 
 MODULES['v037r1.CLabelPool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CLabelPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2025,6 +2165,7 @@ end
 
 MODULES['v037r1.CLicensePlate'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CLicensePlate
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2084,6 +2225,7 @@ end
 
 MODULES['v037r1.CLocalPlayer'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CLocalPlayer
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2325,6 +2467,7 @@ end
 
 MODULES['v037r1.CMenu'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CMenu
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2402,6 +2545,7 @@ end
 
 MODULES['v037r1.CMenuPool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CMenuPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2458,6 +2602,7 @@ end
 
 MODULES['v037r1.CNetGame'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CNetGame
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2647,6 +2792,7 @@ end
 
 MODULES['v037r1.CNetStats'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CNetStats
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2698,6 +2844,7 @@ end
 
 MODULES['v037r1.CObject'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CObject
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2847,6 +2994,7 @@ end
 
 MODULES['v037r1.CObjectEdit'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CObjectEdit
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -2968,6 +3116,7 @@ end
 
 MODULES['v037r1.CObjectMaterialText'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CObjectMaterialText
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3019,6 +3168,7 @@ end
 
 MODULES['v037r1.CObjectPool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CObjectPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3083,6 +3233,7 @@ end
 
 MODULES['v037r1.CObjectSelection'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CObjectSelection
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3135,6 +3286,7 @@ end
 
 MODULES['v037r1.CPed'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CPed
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3339,6 +3491,7 @@ end
 
 MODULES['v037r1.CPickupPool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CPickupPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3417,6 +3570,7 @@ end
 
 MODULES['v037r1.CPlayerInfo'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CPlayerInfo
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3467,6 +3621,7 @@ end
 
 MODULES['v037r1.CPlayerPool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CPlayerPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3557,6 +3712,7 @@ end
 
 MODULES['v037r1.CPlayerTags'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CPlayerTags
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3613,6 +3769,7 @@ end
 
 MODULES['v037r1.CRemotePlayer'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CRemotePlayer
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3773,6 +3930,7 @@ end
 
 MODULES['v037r1.CScoreboard'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CScoreboard
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3836,6 +3994,7 @@ end
 
 MODULES['v037r1.CSpawnScreen'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CSpawnScreen
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3892,6 +4051,7 @@ end
 
 MODULES['v037r1.CSrvNetStats'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CSrvNetStats
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -3943,6 +4103,7 @@ end
 
 MODULES['v037r1.CTextDraw'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CTextDraw
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4067,6 +4228,7 @@ end
 
 MODULES['v037r1.CTextDrawPool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CTextDrawPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4119,6 +4281,7 @@ end
 
 MODULES['v037r1.CTextDrawSelection'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CTextDrawSelection
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4165,6 +4328,7 @@ end
 
 MODULES['v037r1.CVehicle'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CVehicle
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4292,6 +4456,7 @@ end
 
 MODULES['v037r1.CVehiclePool'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.CVehiclePool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4393,6 +4558,7 @@ end
 
 MODULES['v037r1.Commands'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.Commands
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4461,6 +4627,7 @@ end
 
 MODULES['v037r1.ControllerState'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.ControllerState
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4510,6 +4677,7 @@ end
 
 MODULES['v037r1.Debug'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.Debug
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4546,6 +4714,7 @@ end
 
 MODULES['v037r1.DebugScript'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.DebugScript
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4586,6 +4755,7 @@ end
 
 MODULES['v037r1.Exception'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.Exception
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4628,6 +4798,7 @@ end
 
 MODULES['v037r1.GUI'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.GUI
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4676,6 +4847,7 @@ end
 
 MODULES['v037r1.InputHandler'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.InputHandler
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4716,6 +4888,7 @@ end
 
 MODULES['v037r1.KeyStuff'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.KeyStuff
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4770,6 +4943,7 @@ end
 
 MODULES['v037r1.RPC'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.RPC
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4888,6 +5062,7 @@ end
 
 MODULES['v037r1.Scripting'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.Scripting
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4937,6 +5112,7 @@ end
 
 MODULES['v037r1.Settings'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.Settings
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -4988,6 +5164,7 @@ end
 
 MODULES['v037r1.SpecialAction'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.SpecialAction
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5031,6 +5208,7 @@ end
 
 MODULES['v037r1.Synchronization'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.Synchronization
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5190,6 +5368,7 @@ end
 
 MODULES['v037r1.VehicleSelection'] = function()
     local __ver = 'v037r1'
+    -- SOURCE MODULE: v037r1.VehicleSelection
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5226,6 +5405,7 @@ end
 
 MODULES['v037r3.AimStuff'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.AimStuff
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5314,6 +5494,7 @@ end
 
 MODULES['v037r3.Animation'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.Animation
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5353,6 +5534,7 @@ end
 
 MODULES['v037r3.CActor'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CActor
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5405,6 +5587,7 @@ end
 
 MODULES['v037r3.CActorPool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CActorPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5476,6 +5659,7 @@ end
 
 MODULES['v037r3.CAudio'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CAudio
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5522,6 +5706,7 @@ end
 
 MODULES['v037r3.CAudioStream'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CAudioStream
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5595,6 +5780,7 @@ end
 
 MODULES['v037r3.CCamera'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CCamera
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5652,6 +5838,7 @@ end
 
 MODULES['v037r3.CChat'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CChat
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5778,6 +5965,7 @@ end
 
 MODULES['v037r3.CChatBubble'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CChatBubble
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5839,6 +6027,7 @@ end
 
 MODULES['v037r3.CConfig'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CConfig
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -5931,6 +6120,7 @@ end
 
 MODULES['v037r3.CDeathWindow'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CDeathWindow
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6008,6 +6198,7 @@ end
 
 MODULES['v037r3.CDialog'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CDialog
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6084,6 +6275,7 @@ end
 
 MODULES['v037r3.CEntity'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CEntity
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6159,6 +6351,7 @@ end
 
 MODULES['v037r3.CFont'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CFont
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6198,6 +6391,7 @@ end
 
 MODULES['v037r3.CFonts'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CFonts
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6260,6 +6454,7 @@ end
 
 MODULES['v037r3.CGame'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CGame
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6417,6 +6612,7 @@ end
 
 MODULES['v037r3.CGangZonePool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CGangZonePool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6485,6 +6681,7 @@ end
 
 MODULES['v037r3.CHelpDialog'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CHelpDialog
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6531,6 +6728,7 @@ end
 
 MODULES['v037r3.CHttpClient'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CHttpClient
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6641,6 +6839,7 @@ end
 
 MODULES['v037r3.CInput'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CInput
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6721,6 +6920,7 @@ end
 
 MODULES['v037r3.CLabel'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CLabel
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6774,6 +6974,7 @@ end
 
 MODULES['v037r3.CLabelPool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CLabelPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6839,6 +7040,7 @@ end
 
 MODULES['v037r3.CLicensePlate'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CLicensePlate
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -6898,6 +7100,7 @@ end
 
 MODULES['v037r3.CLocalPlayer'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CLocalPlayer
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7132,6 +7335,7 @@ end
 
 MODULES['v037r3.CMenu'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CMenu
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7209,6 +7413,7 @@ end
 
 MODULES['v037r3.CMenuPool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CMenuPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7265,6 +7470,7 @@ end
 
 MODULES['v037r3.CNetGame'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CNetGame
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7460,6 +7666,7 @@ end
 
 MODULES['v037r3.CNetStats'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CNetStats
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7511,6 +7718,7 @@ end
 
 MODULES['v037r3.CObject'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CObject
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7663,6 +7871,7 @@ end
 
 MODULES['v037r3.CObjectEdit'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CObjectEdit
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7783,6 +7992,7 @@ end
 
 MODULES['v037r3.CObjectMaterialText'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CObjectMaterialText
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7834,6 +8044,7 @@ end
 
 MODULES['v037r3.CObjectPool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CObjectPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7895,6 +8106,7 @@ end
 
 MODULES['v037r3.CObjectSelection'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CObjectSelection
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -7947,6 +8159,7 @@ end
 
 MODULES['v037r3.CPed'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CPed
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8150,6 +8363,7 @@ end
 
 MODULES['v037r3.CPickupPool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CPickupPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8228,6 +8442,7 @@ end
 
 MODULES['v037r3.CPlayerInfo'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CPlayerInfo
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8278,6 +8493,7 @@ end
 
 MODULES['v037r3.CPlayerPool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CPlayerPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8364,6 +8580,7 @@ end
 
 MODULES['v037r3.CPlayerTags'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CPlayerTags
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8420,6 +8637,7 @@ end
 
 MODULES['v037r3.CRemotePlayer'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CRemotePlayer
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8579,6 +8797,7 @@ end
 
 MODULES['v037r3.CScoreboard'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CScoreboard
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8642,6 +8861,7 @@ end
 
 MODULES['v037r3.CSpawnScreen'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CSpawnScreen
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8698,6 +8918,7 @@ end
 
 MODULES['v037r3.CSrvNetStats'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CSrvNetStats
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8749,6 +8970,7 @@ end
 
 MODULES['v037r3.CTextDraw'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CTextDraw
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8873,6 +9095,7 @@ end
 
 MODULES['v037r3.CTextDrawPool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CTextDrawPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8925,6 +9148,7 @@ end
 
 MODULES['v037r3.CTextDrawSelection'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CTextDrawSelection
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -8971,6 +9195,7 @@ end
 
 MODULES['v037r3.CVehicle'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CVehicle
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9098,6 +9323,7 @@ end
 
 MODULES['v037r3.CVehiclePool'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.CVehiclePool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9199,6 +9425,7 @@ end
 
 MODULES['v037r3.Commands'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.Commands
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9271,6 +9498,7 @@ end
 
 MODULES['v037r3.ControllerState'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.ControllerState
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9320,6 +9548,7 @@ end
 
 MODULES['v037r3.DebugScript'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.DebugScript
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9365,6 +9594,7 @@ end
 
 MODULES['v037r3.Exception'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.Exception
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9407,6 +9637,7 @@ end
 
 MODULES['v037r3.GUI'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.GUI
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9455,6 +9686,7 @@ end
 
 MODULES['v037r3.InputHandler'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.InputHandler
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9495,6 +9727,7 @@ end
 
 MODULES['v037r3.KeyStuff'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.KeyStuff
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9549,6 +9782,7 @@ end
 
 MODULES['v037r3.RPCHandlers'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.RPCHandlers
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9835,6 +10069,7 @@ end
 
 MODULES['v037r3.Scripting'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.Scripting
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9884,6 +10119,7 @@ end
 
 MODULES['v037r3.Settings'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.Settings
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9935,6 +10171,7 @@ end
 
 MODULES['v037r3.SpecialAction'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.SpecialAction
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -9978,6 +10215,7 @@ end
 
 MODULES['v037r3.Synchronization'] = function()
     local __ver = 'v037r3'
+    -- SOURCE MODULE: v037r3.Synchronization
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10137,6 +10375,7 @@ end
 
 MODULES['v037r5.AimStuff'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.AimStuff
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10225,6 +10464,7 @@ end
 
 MODULES['v037r5.Animation'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.Animation
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10264,6 +10504,7 @@ end
 
 MODULES['v037r5.CActor'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CActor
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10316,6 +10557,7 @@ end
 
 MODULES['v037r5.CActorPool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CActorPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10387,6 +10629,7 @@ end
 
 MODULES['v037r5.CAudio'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CAudio
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10433,6 +10676,7 @@ end
 
 MODULES['v037r5.CAudioStream'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CAudioStream
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10506,6 +10750,7 @@ end
 
 MODULES['v037r5.CCamera'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CCamera
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10563,6 +10808,7 @@ end
 
 MODULES['v037r5.CChat'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CChat
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10689,6 +10935,7 @@ end
 
 MODULES['v037r5.CChatBubble'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CChatBubble
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10750,6 +10997,7 @@ end
 
 MODULES['v037r5.CConfig'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CConfig
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10842,6 +11090,7 @@ end
 
 MODULES['v037r5.CDeathWindow'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CDeathWindow
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10919,6 +11168,7 @@ end
 
 MODULES['v037r5.CDialog'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CDialog
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -10995,6 +11245,7 @@ end
 
 MODULES['v037r5.CEntity'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CEntity
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11070,6 +11321,7 @@ end
 
 MODULES['v037r5.CFont'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CFont
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11109,6 +11361,7 @@ end
 
 MODULES['v037r5.CFonts'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CFonts
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11171,6 +11424,7 @@ end
 
 MODULES['v037r5.CGame'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CGame
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11328,6 +11582,7 @@ end
 
 MODULES['v037r5.CGangZonePool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CGangZonePool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11396,6 +11651,7 @@ end
 
 MODULES['v037r5.CHelpDialog'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CHelpDialog
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11442,6 +11698,7 @@ end
 
 MODULES['v037r5.CHttpClient'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CHttpClient
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11552,6 +11809,7 @@ end
 
 MODULES['v037r5.CInput'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CInput
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11632,6 +11890,7 @@ end
 
 MODULES['v037r5.CLabel'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CLabel
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11685,6 +11944,7 @@ end
 
 MODULES['v037r5.CLabelPool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CLabelPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11750,6 +12010,7 @@ end
 
 MODULES['v037r5.CLicensePlate'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CLicensePlate
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -11809,6 +12070,7 @@ end
 
 MODULES['v037r5.CLocalPlayer'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CLocalPlayer
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12043,6 +12305,7 @@ end
 
 MODULES['v037r5.CMenu'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CMenu
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12121,6 +12384,7 @@ end
 
 MODULES['v037r5.CMenuPool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CMenuPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12177,6 +12441,7 @@ end
 
 MODULES['v037r5.CNetGame'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CNetGame
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12372,6 +12637,7 @@ end
 
 MODULES['v037r5.CNetStats'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CNetStats
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12423,6 +12689,7 @@ end
 
 MODULES['v037r5.CObject'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CObject
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12575,6 +12842,7 @@ end
 
 MODULES['v037r5.CObjectEdit'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CObjectEdit
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12695,6 +12963,7 @@ end
 
 MODULES['v037r5.CObjectMaterialText'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CObjectMaterialText
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12746,6 +13015,7 @@ end
 
 MODULES['v037r5.CObjectPool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CObjectPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12807,6 +13077,7 @@ end
 
 MODULES['v037r5.CObjectSelection'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CObjectSelection
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -12859,6 +13130,7 @@ end
 
 MODULES['v037r5.CPed'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CPed
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13062,6 +13334,7 @@ end
 
 MODULES['v037r5.CPickupPool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CPickupPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13140,6 +13413,7 @@ end
 
 MODULES['v037r5.CPlayerInfo'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CPlayerInfo
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13191,6 +13465,7 @@ end
 
 MODULES['v037r5.CPlayerPool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CPlayerPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13277,6 +13552,7 @@ end
 
 MODULES['v037r5.CPlayerTags'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CPlayerTags
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13333,6 +13609,7 @@ end
 
 MODULES['v037r5.CRemotePlayer'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CRemotePlayer
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13492,6 +13769,7 @@ end
 
 MODULES['v037r5.CScoreboard'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CScoreboard
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13555,6 +13833,7 @@ end
 
 MODULES['v037r5.CSpawnScreen'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CSpawnScreen
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13611,6 +13890,7 @@ end
 
 MODULES['v037r5.CSrvNetStats'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CSrvNetStats
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13662,6 +13942,7 @@ end
 
 MODULES['v037r5.CTextDraw'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CTextDraw
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13786,6 +14067,7 @@ end
 
 MODULES['v037r5.CTextDrawPool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CTextDrawPool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13838,6 +14120,7 @@ end
 
 MODULES['v037r5.CTextDrawSelection'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CTextDrawSelection
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -13884,6 +14167,7 @@ end
 
 MODULES['v037r5.CVehicle'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CVehicle
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14011,6 +14295,7 @@ end
 
 MODULES['v037r5.CVehiclePool'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.CVehiclePool
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14112,6 +14397,7 @@ end
 
 MODULES['v037r5.Commands'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.Commands
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14184,6 +14470,7 @@ end
 
 MODULES['v037r5.ControllerState'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.ControllerState
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14233,6 +14520,7 @@ end
 
 MODULES['v037r5.DebugScript'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.DebugScript
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14278,6 +14566,7 @@ end
 
 MODULES['v037r5.Exception'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.Exception
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14320,6 +14609,7 @@ end
 
 MODULES['v037r5.GUI'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.GUI
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14368,6 +14658,7 @@ end
 
 MODULES['v037r5.InputHandler'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.InputHandler
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14408,6 +14699,7 @@ end
 
 MODULES['v037r5.KeyStuff'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.KeyStuff
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14462,6 +14754,7 @@ end
 
 MODULES['v037r5.RPCHandlers'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.RPCHandlers
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14748,6 +15041,7 @@ end
 
 MODULES['v037r5.Scripting'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.Scripting
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14797,6 +15091,7 @@ end
 
 MODULES['v037r5.Settings'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.Settings
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14848,6 +15143,7 @@ end
 
 MODULES['v037r5.SpecialAction'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.SpecialAction
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -14891,6 +15187,7 @@ end
 
 MODULES['v037r5.Synchronization'] = function()
     local __ver = 'v037r5'
+    -- SOURCE MODULE: v037r5.Synchronization
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
         Developers: imring, LUCHARE, FYP
@@ -15050,6 +15347,7 @@ end
 
 MODULES['v03dl.AimStuff'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.AimStuff
     
     --[[
         Project: SAMP-API.lua
@@ -15217,6 +15515,7 @@ end
 
 MODULES['v03dl.Animation'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.Animation
     
     --[[
         Project: SAMP-API.lua
@@ -15257,6 +15556,7 @@ end
 
 MODULES['v03dl.CActor'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CActor
     
     --[[
         Project: SAMP-API.lua
@@ -15343,6 +15643,7 @@ end
 
 MODULES['v03dl.CActorPool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CActorPool
     
     --[[
         Project: SAMP-API.lua
@@ -15460,6 +15761,7 @@ end
 
 MODULES['v03dl.CAudio'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CAudio
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -15537,6 +15839,7 @@ end
 
 MODULES['v03dl.CAudioStream'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CAudioStream
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -15680,6 +15983,7 @@ end
 
 MODULES['v03dl.CCamera'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CCamera
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -15796,6 +16100,7 @@ end
 
 MODULES['v03dl.CChat'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CChat
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -16016,6 +16321,7 @@ end
 
 MODULES['v03dl.CChatBubble'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CChatBubble
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -16094,6 +16400,7 @@ end
 
 MODULES['v03dl.CConfig'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CConfig
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -16267,6 +16574,7 @@ end
 
 MODULES['v03dl.CDeathWindow'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CDeathWindow
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -16405,6 +16713,7 @@ end
 
 MODULES['v03dl.CDialog'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CDialog
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -16514,6 +16823,7 @@ end
 
 MODULES['v03dl.CEntity'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CEntity
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -16708,6 +17018,7 @@ end
 
 MODULES['v03dl.CFont'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CFont
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -16760,6 +17071,7 @@ end
 
 MODULES['v03dl.CFonts'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CFonts
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -16866,6 +17178,7 @@ end
 
 MODULES['v03dl.CGame'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CGame
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -17324,6 +17637,7 @@ end
 
 MODULES['v03dl.CGangZonePool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CGangZonePool
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -17416,6 +17730,7 @@ end
 
 MODULES['v03dl.CHelpDialog'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CHelpDialog
     
     --[[
         Project: SAMP-API.lua
@@ -17473,6 +17788,7 @@ end
 
 MODULES['v03dl.CHttpClient'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CHttpClient
     
     --[[
         Project: SAMP-API.lua
@@ -17627,6 +17943,7 @@ end
 
 MODULES['v03dl.CInput'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CInput
     
     --[[
         Project: SAMP-API.lua
@@ -17766,6 +18083,7 @@ end
 
 MODULES['v03dl.CLabel'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CLabel
     
     --[[
         Project: SAMP-API.lua
@@ -17857,6 +18175,7 @@ end
 
 MODULES['v03dl.CLabelPool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CLabelPool
     
     --[[
         Project: SAMP-API.lua
@@ -17944,6 +18263,7 @@ end
 
 MODULES['v03dl.CLicensePlate'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CLicensePlate
     
     --[[
         Project: SAMP-API.lua
@@ -18029,6 +18349,7 @@ end
 
 MODULES['v03dl.CLocalPlayer'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CLocalPlayer
     
     --[[
         Project: SAMP-API.lua
@@ -18516,6 +18837,7 @@ end
 
 MODULES['v03dl.CMenu'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CMenu
     
     --[[
         Project: SAMP-API.lua
@@ -18635,6 +18957,7 @@ end
 
 MODULES['v03dl.CMenuPool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CMenuPool
     
     --[[
         Project: SAMP-API.lua
@@ -18725,6 +19048,7 @@ end
 
 MODULES['v03dl.CNetGame'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CNetGame
     
     --[[
         Project: SAMP-API.lua
@@ -19137,6 +19461,7 @@ end
 
 MODULES['v03dl.CNetStats'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CNetStats
     
     --[[
         Project: SAMP-API.lua
@@ -19196,6 +19521,7 @@ end
 
 MODULES['v03dl.CObject'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CObject
     
     --[[
         Project: SAMP-API.lua
@@ -19419,6 +19745,7 @@ end
 
 MODULES['v03dl.CObjectEdit'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CObjectEdit
     
     --[[
         Project: SAMP-API.lua
@@ -19623,6 +19950,7 @@ end
 
 MODULES['v03dl.CObjectMaterialText'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CObjectMaterialText
     
     --[[
         Project: SAMP-API.lua
@@ -19700,6 +20028,7 @@ end
 
 MODULES['v03dl.CObjectPool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CObjectPool
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -19811,6 +20140,7 @@ end
 
 MODULES['v03dl.CObjectSelection'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CObjectSelection
     
     --[[
         Project: SAMP-API.lua
@@ -19893,6 +20223,7 @@ end
 
 MODULES['v03dl.CPed'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CPed
     
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -20243,6 +20574,7 @@ end
 
 MODULES['v03dl.CPickupPool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CPickupPool
     
     --[[
         Project: SAMP-API.lua
@@ -20357,6 +20689,7 @@ end
 
 MODULES['v03dl.CPlayerInfo'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CPlayerInfo
     
     --[[
         Project: SAMP-API.lua
@@ -20411,6 +20744,7 @@ end
 
 MODULES['v03dl.CPlayerPool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CPlayerPool
     
     --[[
         Project: SAMP-API.lua
@@ -20590,6 +20924,7 @@ end
 
 MODULES['v03dl.CPlayerTags'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CPlayerTags
     
     --[[
         Project: SAMP-API.lua
@@ -20696,6 +21031,7 @@ end
 
 MODULES['v03dl.CRemotePlayer'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CRemotePlayer
     
     --[[
         Project: SAMP-API.lua
@@ -21028,6 +21364,7 @@ end
 
 MODULES['v03dl.CScoreboard'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CScoreboard
     
     --[[
         Project: SAMP-API.lua
@@ -21134,6 +21471,7 @@ end
 
 MODULES['v03dl.CSpawnScreen'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CSpawnScreen
     
     --[[
         Project: SAMP-API.lua
@@ -21225,6 +21563,7 @@ end
 
 MODULES['v03dl.CSrvNetStats'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CSrvNetStats
     
     --[[
         Project: SAMP-API.lua
@@ -21289,6 +21628,7 @@ end
 
 MODULES['v03dl.CTextDraw'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CTextDraw
     
     --[[
         Project: SAMP-API.lua
@@ -21430,6 +21770,7 @@ end
 
 MODULES['v03dl.CTextDrawPool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CTextDrawPool
     
     --[[
         Project: SAMP-API.lua
@@ -21504,6 +21845,7 @@ end
 
 MODULES['v03dl.CTextDrawSelection'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CTextDrawSelection
     
     --[[
         Project: SAMP-API.lua
@@ -21590,6 +21932,7 @@ end
 
 MODULES['v03dl.CVehicle'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CVehicle
     
     --[[
         Project: SAMP-API.lua
@@ -21963,6 +22306,7 @@ end
 
 MODULES['v03dl.CVehiclePool'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.CVehiclePool
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22139,6 +22483,7 @@ end
 
 MODULES['v03dl.Commands'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.Commands
     
     local sampapi = require 'sampapi'
     local ffi = require 'ffi'
@@ -22209,6 +22554,7 @@ end
 
 MODULES['v03dl.ControllerState'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.ControllerState
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22254,6 +22600,7 @@ end
 
 MODULES['v03dl.DebugScript'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.DebugScript
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22328,6 +22675,7 @@ end
 
 MODULES['v03dl.Exception'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.Exception
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22400,6 +22748,7 @@ end
 
 MODULES['v03dl.GUI'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.GUI
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22519,6 +22868,7 @@ end
 
 MODULES['v03dl.InputHandler'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.InputHandler
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22582,6 +22932,7 @@ end
 
 MODULES['v03dl.KeyStuff'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.KeyStuff
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22718,6 +23069,7 @@ end
 
 MODULES['v03dl.RPCHandlers'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.RPCHandlers
     
     local sampapi = require 'sampapi'
     local ffi = require 'ffi'
@@ -22877,6 +23229,7 @@ end
 
 MODULES['v03dl.Scripting'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.Scripting
     
     local sampapi = require 'sampapi'
     local ffi = require 'ffi'
@@ -22946,6 +23299,7 @@ end
 
 MODULES['v03dl.Settings'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.Settings
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -22995,6 +23349,7 @@ end
 
 MODULES['v03dl.SpecialAction'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.SpecialAction
     
     local ffi = require 'ffi'
     
@@ -23030,6 +23385,7 @@ end
 
 MODULES['v03dl.Synchronization'] = function()
     local __ver = 'v03dl'
+    -- SOURCE MODULE: v03dl.Synchronization
     
     local sampapi = require 'sampapi'
     local shared = sampapi.shared
@@ -23211,30 +23567,24 @@ if not ok then
     error(api, 0)
 end
 
-local VERSION_MAP = {
-    [0] = 'v037r1',
-    [1] = 'v037r3',
-    [2] = 'v037r5',
-    [3] = 'v03dl'
-}
+state.api = api
 
 api.require = function(mod, addVersion)
     if type(mod) ~= 'string' then
         error('[MGSA SAMPAPI] Module name must be a string', 2)
     end
 
+    local key = mod:gsub('/', '.')
     local version = api.GetSAMPVersion()
     local ver = VERSION_MAP[version]
-
-    local key = mod
 
     if addVersion then
         if not ver then
             error('[MGSA SAMPAPI] Unknown SA-MP version', 2)
         end
-        key = ver .. '.' .. mod
-    elseif not MODULES[key] and ver then
-        key = ver .. '.' .. mod
+        key = ver .. '.' .. key
+    elseif not MODULES[key] and ver and MODULES[ver .. '.' .. key] then
+        key = ver .. '.' .. key
     end
 
     if not MODULES[key] then

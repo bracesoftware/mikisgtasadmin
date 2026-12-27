@@ -21,9 +21,8 @@ INIT_REQ_RE = re.compile(
     r"""(?<![\w.])require\s*\(?\s*["']sampapi\.([^"']+)["']\s*\)?"""
 )
 
-# Detect ordinary require calls that could escape the bundle.
 EXTERNAL_REQ_RE = re.compile(
-    r"""(?<![\w.])require\s*\(?\s*["'](sampapi|v037r1|v037r3|v037r5|v03dl)(?:\.|/)"""
+    r"""(?<![\w.])require\s*\(?\s*["'](?:sampapi|v037r1|v037r3|v037r5|v03dl)(?:\.|/)"""
 )
 
 
@@ -32,13 +31,13 @@ def mod_key(path: Path) -> str:
     return ".".join(rel.parts)
 
 
-def current_ver_from_key(key: str) -> str | None:
+def current_ver_from_key(key: str):
     first = key.split(".", 1)[0]
     return first if first in VERSIONS else None
 
 
-def main() -> None:
-    modules: dict[str, str] = {}
+def main():
+    modules = {}
 
     if not SRC_DIR.is_dir():
         raise FileNotFoundError(SRC_DIR)
@@ -55,14 +54,14 @@ def main() -> None:
         code = path.read_text(encoding="utf-8-sig")
         ver = current_ver_from_key(key)
 
-        # shared.require(...)
+        # shared.require("module")
         code = SHARED_REQ_RE.sub(
             lambda m: f'__bundle_require("{m.group(1)}")',
             code
         )
 
-        # sampapi.require(...)
-        def repl_samp_req(m: re.Match) -> str:
+        # sampapi.require("module")
+        def repl_samp_req(m):
             target = m.group(1)
 
             if "." in target or not ver:
@@ -72,14 +71,15 @@ def main() -> None:
 
         code = SAMP_REQ_RE.sub(repl_samp_req, code)
 
-        # require("sampapi.X")
+        # require("sampapi.module")
         code = INIT_REQ_RE.sub(
             lambda m: f'__bundle_require("{m.group(1)}")',
             code
         )
 
-        # Do not silently allow original SAMP API imports.
+        # Static imports that were not rewritten are build errors.
         external = EXTERNAL_REQ_RE.search(code)
+
         if external:
             raise RuntimeError(
                 f"External SAMP require detected in {key}: "
@@ -108,17 +108,18 @@ def main() -> None:
 
     lines = [
         "-- SAMP API FOR MIKIS GTA SADMIN",
-        "-- STRICT MONOLITHIC BUILD - NO EXTERNAL SAMP FALLBACK",
+        "-- STRICT MONOLITHIC BUILD V3",
+        "-- NO EXTERNAL SAMP API FALLBACK",
         "",
-        "local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V2'",
+        "local REGISTRY_KEY = '__MGSA_SAMPAPI_STATE_V3'",
         "local state = rawget(_G, REGISTRY_KEY)",
         "",
         "if state then",
         "    if state.status == 'ready' then",
-        "        print('[MGSA SAMPAPI] Existing bundle instance reused')",
+        "        print('[MGSA SAMPAPI] Existing V3 bundle reused')",
         "        return state.api",
         "    end",
-        "    error('[MGSA SAMPAPI] Previous initialization state: ' .. tostring(state.status) .. ' / ' .. tostring(state.error), 0)",
+        "    error('[MGSA SAMPAPI] Previous V3 initialization failed: ' .. tostring(state.error), 0)",
         "end",
         "",
         "state = { status = 'loading', cache = {}, loading = {} }",
@@ -127,7 +128,97 @@ def main() -> None:
         "local MODULES = {}",
         "local CACHE = state.cache",
         "",
-        "local function __bundle_require(key)",
+        "local REAL_REQUIRE = require",
+        "local REAL_DOFILE = dofile",
+        "local REAL_LOADFILE = loadfile",
+        "",
+        "local __bundle_require",
+        "local __MGSA_REQUIRE",
+        "",
+        "local VERSION_MAP = {",
+        "    [0] = 'v037r1',",
+        "    [1] = 'v037r3',",
+        "    [2] = 'v037r5',",
+        "    [3] = 'v03dl'",
+        "}",
+        "",
+        "local function __is_samp_name(name)",
+        "    if type(name) ~= 'string' then return false end",
+        "    return name == 'sampapi'",
+        "        or name:match('^sampapi%.') ~= nil",
+        "        or name:match('^v037r1[%.\\/]') ~= nil",
+        "        or name:match('^v037r3[%.\\/]') ~= nil",
+        "        or name:match('^v037r5[%.\\/]') ~= nil",
+        "        or name:match('^v03dl[%.\\/]') ~= nil",
+        "end",
+        "",
+        "local function __resolve_key(name)",
+        "    if type(name) ~= 'string' then",
+        "        error('[MGSA SAMPAPI] Module name must be a string', 3)",
+        "    end",
+        "",
+        "    if name == 'sampapi' then",
+        "        name = 'init'",
+        "    elseif name:match('^sampapi%.') then",
+        "        name = name:gsub('^sampapi%.', '')",
+        "    end",
+        "",
+        "    name = name:gsub('/', '.')",
+        "",
+        "    if MODULES[name] then return name end",
+        "",
+        "    local api = state.api",
+        "    if api and api.GetSAMPVersion then",
+        "        local ver = VERSION_MAP[api.GetSAMPVersion()]",
+        "        if ver then",
+        "            local candidate = ver .. '.' .. name",
+        "            if MODULES[candidate] then return candidate end",
+        "        end",
+        "    end",
+        "",
+        "    return name",
+        "end",
+        "",
+        "__MGSA_REQUIRE = function(name, ...)",
+        "    if __is_samp_name(name) then",
+        "        local key = __resolve_key(name)",
+        "        print('[MGSA SAMPAPI] INTERCEPTED REQUIRE: ' .. tostring(name) .. ' -> ' .. tostring(key))",
+        "        return __bundle_require(key)",
+        "    end",
+        "",
+        "    return REAL_REQUIRE(name, ...)",
+        "end",
+        "",
+        "local function __MGSA_DOFILE(path)",
+        "    if __is_samp_name(path) then",
+        "        local msg = '[MGSA SAMPAPI] BLOCKED external dofile: ' .. tostring(path)",
+        "        print(msg)",
+        "        error(msg, 2)",
+        "    end",
+        "    return REAL_DOFILE(path)",
+        "end",
+        "",
+        "local function __MGSA_LOADFILE(path, ...)",
+        "    if __is_samp_name(path) then",
+        "        local msg = '[MGSA SAMPAPI] BLOCKED external loadfile: ' .. tostring(path)",
+        "        print(msg)",
+        "        error(msg, 2)",
+        "    end",
+        "    return REAL_LOADFILE(path, ...)",
+        "end",
+        "",
+        "local function __make_module_env()",
+        "    return setmetatable({",
+        "        require = __MGSA_REQUIRE,",
+        "        dofile = __MGSA_DOFILE,",
+        "        loadfile = __MGSA_LOADFILE",
+        "    }, {",
+        "        __index = _G,",
+        "        __newindex = _G",
+        "    })",
+        "end",
+        "",
+        "__bundle_require = function(key)",
         "    print('[MGSA SAMPAPI] REQUIRE: ' .. tostring(key))",
         "",
         "    if CACHE[key] ~= nil then",
@@ -140,6 +231,7 @@ def main() -> None:
         "    end",
         "",
         "    local loader = MODULES[key]",
+        "",
         "    if not loader then",
         "        local msg = '[MGSA SAMPAPI] MODULE NOT INCLUDED IN BUNDLE: ' .. tostring(key)",
         "        print(msg)",
@@ -148,6 +240,16 @@ def main() -> None:
         "    end",
         "",
         "    state.loading[key] = true",
+        "",
+        "    local env = __make_module_env()",
+        "",
+        "    if not setfenv then",
+        "        state.loading[key] = nil",
+        "        error('[MGSA SAMPAPI] setfenv is unavailable; cannot isolate module require', 0)",
+        "    end",
+        "",
+        "    setfenv(loader, env)",
+        "",
         "    local ok, result = xpcall(loader, debug.traceback)",
         "    state.loading[key] = nil",
         "",
@@ -159,6 +261,16 @@ def main() -> None:
         "    end",
         "",
         "    if result == nil then result = true end",
+        "",
+        "    -- Patch shared.require too, including dynamic calls.",
+        "    if key == 'shared' and type(result) == 'table' then",
+        "        result.require = function(name)",
+        "            local resolved = __resolve_key(name)",
+        "            print('[MGSA SAMPAPI] SHARED REQUIRE: ' .. tostring(name) .. ' -> ' .. tostring(resolved))",
+        "            return __bundle_require(resolved)",
+        "        end",
+        "    end",
+        "",
         "    CACHE[key] = result",
         "    return result",
         "end",
@@ -172,6 +284,8 @@ def main() -> None:
 
         if ver:
             lines.append(f"    local __ver = {ver!r}")
+
+        lines.append(f"    -- SOURCE MODULE: {key}")
 
         for raw_line in modules[key].splitlines():
             lines.append("    " + raw_line)
@@ -193,30 +307,24 @@ def main() -> None:
         "    error(api, 0)",
         "end",
         "",
-        "local VERSION_MAP = {",
-        "    [0] = 'v037r1',",
-        "    [1] = 'v037r3',",
-        "    [2] = 'v037r5',",
-        "    [3] = 'v03dl'",
-        "}",
+        "state.api = api",
         "",
         "api.require = function(mod, addVersion)",
         "    if type(mod) ~= 'string' then",
         "        error('[MGSA SAMPAPI] Module name must be a string', 2)",
         "    end",
         "",
+        "    local key = mod:gsub('/', '.')",
         "    local version = api.GetSAMPVersion()",
         "    local ver = VERSION_MAP[version]",
-        "",
-        "    local key = mod",
         "",
         "    if addVersion then",
         "        if not ver then",
         "            error('[MGSA SAMPAPI] Unknown SA-MP version', 2)",
         "        end",
-        "        key = ver .. '.' .. mod",
-        "    elseif not MODULES[key] and ver then",
-        "        key = ver .. '.' .. mod",
+        "        key = ver .. '.' .. key",
+        "    elseif not MODULES[key] and ver and MODULES[ver .. '.' .. key] then",
+        "        key = ver .. '.' .. key",
         "    end",
         "",
         "    if not MODULES[key] then",
@@ -240,10 +348,11 @@ def main() -> None:
     tmp_file.replace(OUT_FILE)
 
     print("========================================")
-    print("MGSA SAMPAPI STRICT BUNDLE GENERATED")
+    print("MGSA SAMPAPI STRICT BUNDLE V3 GENERATED")
     print(f"Modules: {len(ordered_keys)}")
     print(f"Output: {OUT_FILE}")
-    print("External SAMP fallback: DISABLED")
+    print("External SAMP require: BLOCKED")
+    print("Module-local require isolation: ENABLED")
     print("========================================")
 
 

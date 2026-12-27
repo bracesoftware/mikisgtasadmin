@@ -2,7 +2,6 @@
 -- Collection of essential scripts
 MGSA_MOONLOADER = require("moonloader")
 MGSA_MEMORY = require("memory")
-MGSA_SAMP_API = require("sampapi")
 MGSA_FFI = require("ffi")
 MGSA_BIT = rawget(_G, "bit")
 if not MGSA_BIT then
@@ -17,19 +16,10 @@ MGSA_WEBSOCKET = require("websocket")
 MGSA_UUID = require("uuid")
 
 --API MODULES
-MGSA_CNetGame = MGSA_SAMP_API.require("CNetGame", true)
-MGSA_CInput = MGSA_SAMP_API.require("CInput", true)
-MGSA_CRemotePlayer = MGSA_SAMP_API.require("CRemotePlayer", true)
-MGSA_CPed = MGSA_SAMP_API.require("CPed", true)
-MGSA_CNetGame = MGSA_SAMP_API.require("CNetGame", true)
-MGSA_CPlayerPool = MGSA_SAMP_API.require("CPlayerPool", true)
-MGSA_CChat = MGSA_SAMP_API.require("CChat", true)
-MGSA_CDialog = MGSA_SAMP_API.require("CDialog", true)
 
 if (
     not MGSA_MOONLOADER or
     not MGSA_MEMORY or
-    not MGSA_SAMP_API or
     not MGSA_FFI or
     not MGSA_BIT or
     not MGSA_BASE64 or
@@ -38,19 +28,6 @@ if (
     not MGSA_UUID
 ) then
     print("Neki od modula nije ucitan!")
-end
-
-if (
-    not MGSA_CNetGame or
-    not MGSA_CInput or
-    not MGSA_CRemotePlayer or
-    not MGSA_CPed or
-    not MGSA_CNetGame or
-    not MGSA_CPlayerPool or
-    not MGSA_CChat or
-    not MGSA_CDialog
-) then
-    print("Neki od SAMP API modula nije ucitan!")
 end
 
 local MGSA_GITHUB = {

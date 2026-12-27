@@ -63,6 +63,29 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     local ok
     local result
 
+    local APICORE_FILE = "apicore.lua"
+    local APICORE_DEST = roooooot.."/"..APICORE_FILE
+    MGSA_SAMP_API = nil
+    local apidownloaded = downfunc(
+        githubinf.BASE_URL.."MikisGTASAdmin/"..APICORE_FILE,
+        APICORE_DEST
+    )
+
+    if not apidownloaded then
+        print("JEBEM TE U GUZICU!!!")
+        return true
+    end
+
+    MGSA_SAMP_API = dofile(APICORE_DEST)
+    MGSA_CNetGame = MGSA_SAMP_API.require("CNetGame", true)
+    MGSA_CInput = MGSA_SAMP_API.require("CInput", true)
+    MGSA_CRemotePlayer = MGSA_SAMP_API.require("CRemotePlayer", true)
+    MGSA_CPed = MGSA_SAMP_API.require("CPed", true)
+    MGSA_CNetGame = MGSA_SAMP_API.require("CNetGame", true)
+    MGSA_CPlayerPool = MGSA_SAMP_API.require("CPlayerPool", true)
+    MGSA_CChat = MGSA_SAMP_API.require("CChat", true)
+    MGSA_CDialog = MGSA_SAMP_API.require("CDialog", true)
+
     print("[MGSA] PROVJERAVAM AZURIRANJA...")
     MGSA_SAMPMSG("Provjeravam azuriranja...")
 
@@ -77,6 +100,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
     print("Trenutna verzija: v"..VERSION_NOW)
     print("SKIDAM INFORMACIJE O NAJNOVIJOJ VERZIJI")
     MGSA_SAMPMSG("Skidam informacije o novom azuriranju!")
+    MGSA_SAMPMSG("Preuzeto: monoliticni SAMP API")
     local tmpver = roooooot ..MGSA_CODE_DIR.."/".. githubinf.VERSION .. ".tmp"
     local ver = downfunc(
         githubinf.BASE_URL.."MikisGTASAdmin/".. MGSA_CODE_DIR.."/"..githubinf.VERSION,

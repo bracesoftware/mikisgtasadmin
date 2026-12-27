@@ -823,15 +823,15 @@ function MGSA_ENTRY()
         MGSAAltChat.send(
             {{
                 text = "Dobrodosli u ",
-                color = ZLATNA
+                color = TURQOISE
             },
             {
                 text = MGSA_PROJECT_NAME.." ",
-                color = TAMNO_ZELENA
+                color = DARK_TURQOISE
             },
             {
                 text = "kolekciju esencijalnih skripti!",
-                color = ZUTA
+                color = BRIGHT_TURQOISE
             }}
         )
         MGSAAltChat.send(

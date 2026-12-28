@@ -438,12 +438,16 @@ local function whRenderVehicles()
                             color = TURQOISE
                         },
                         {
-                            text = string.format("(%d) %s ", vehid, vehname),
+                            text = string.format("(%d) %s"..MGSA_TAB, vehid, vehname),
                             color = LIGHT_GRAY
                         },
                         {
-                            text = string.format("[%.0f m | %.0f km/h]", distance, speed),
+                            text = string.format("%.0f m"..MGSA_TAB, distance),
                             color = BRIGHT_TURQOISE
+                        },
+                        {
+                            text = string.format("%.0f km/h"..MGSA_TAB, speed * math.pi),
+                            color = TURQOISE
                         },
                         {
                             vbar = getCarHealth(vhandle),

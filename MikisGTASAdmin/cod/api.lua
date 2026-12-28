@@ -1809,8 +1809,6 @@ local function __sampGetClientVersionName()
     return MGSA_SAMP_API.GetSAMPVersionName()
 end
 
-
-
 return {
     sampGetClientVersionName = __sampGetClientVersionName,
     gtasaIsCharDead = __gtasaIsCharDead,

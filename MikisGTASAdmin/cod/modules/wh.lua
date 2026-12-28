@@ -23,27 +23,6 @@ local function __update()
 end
 
 --------------------------
-
-
---takes ped handle
-
-local function whGetSpeed(ped)
-    if not doesCharExist(ped) then return 0 end
-
-    local vx, vy, vz = 0, 0, 0
-    if isCharInAnyCar(ped) then
-        local veh = storeCarCharIsInNoSave(ped)
-        if doesVehicleExist(veh) then
-            return getCarSpeed(veh)
-        end
-    else
-        vx, vy, vz = getCharVelocity(ped)
-    end
-
-    return math.sqrt(vx * vx + vy * vy + vz * vz)
-end
-
-
 local MGSA_GTA_VEHICLE_NAMES = {
     [400] = "Landstalker", [401] = "Bravura", [402] = "Buffalo", [403] = "Linerunner", [404] = "Perennial",
     [405] = "Sentinel", [406] = "Dumper", [407] = "Firetruck", [408] = "Trashmaster", [409] = "Stretch",
@@ -284,7 +263,7 @@ local function whRenderPlayer(id)
                 local ping = MGSA_API.sampGetPlayerPingFromPool(id)
                 local nickname = MGSA_API.sampGetPlayerNicknameFromPool(id)
                 local hp, armor = whGetPlayerHealthAndArmor(id)
-                local speed = whGetSpeed(ped)
+                local speed = MGSA_API.sampGetPlayerSpeedFromPool(id)
                 local vhandle, vehid, vehname = MGSA_GET_VEHICLE_INFO(ped)
                 local wid,weapon = MGSA_API.sampGetPlayerWeaponInfoFromPool(id)
                 --local ammo = MGSA_GET_WEAPON_AMMO(id)

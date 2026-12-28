@@ -11,10 +11,10 @@ local function __renderBikeCharge()
     local v = storeCarCharIsInNoSave(PLAYER_PED)
     if v ~= nil and v ~= 0 then
         local x, y, z = getCarCoordinates(v)
-        local sx, sy = convert3DCoordsToScreen(x, y, z + 0.8)
+        local sx, sy = convert3DCoordsToScreen(x, y, z)
         if sx and sy then
             MGSARender.renderComplexLabel(
-                MGSA_FONT, sx, sy + 34,
+                MGSA_FONT, sx, sy,
                 {
                     {
                         text = "Charge za skok: ",

@@ -747,6 +747,22 @@ local function __sampGetLargestPlayerId()
     return MGSA_PLAYERS_INFO.LARGEST_PLAYER_ID
 end
 
+local function __gtasaGetCharSpeed(ped)
+    if not doesCharExist(ped) then return 0 end
+
+    local vx, vy, vz = 0, 0, 0
+    if isCharInAnyCar(ped) then
+        local veh = storeCarCharIsInNoSave(ped)
+        if doesVehicleExist(veh) then
+            return getCarSpeed(veh)
+        end
+    else
+        vx, vy, vz = getCharVelocity(ped)
+    end
+
+    return math.sqrt(vx * vx + vy * vy + vz * vz) * math.pi
+end
+
 local function updatePlayerPoolBatch()
     if not __isSampAvailable() then return end
     local pool = MGSA_PLAYERS_INFO.POOL
@@ -763,8 +779,11 @@ local function updatePlayerPoolBatch()
             local armor = __sampGetPlayerArmor(id)
             local health = __sampGetPlayerHealth(id)
             local pedres, ped = __sampGetCharHandleBySampPlayerId(id)
+            local speed = 0
             if not pedres then
                 ped = nil
+            else
+                speed = __gtasaGetCharSpeed(ped)
             end
             local skin = __sampGetPlayerSkinModel(id)
             local colres, col = __sampGetPlayerColor(id)
@@ -787,7 +806,8 @@ local function updatePlayerPoolBatch()
                 weapid = weapid,
                 weapname = weapname,
                 afk = afk,
-                air = air
+                air = air,
+                speed = speed
             }
         end
     end
@@ -813,6 +833,13 @@ MGSA_CHRONO.task(
     true
 )
 
+local function __sampGetPlayerSpeedFromPool(id)
+    local player = MGSA_PLAYERS_INFO.POOL[id]
+    if player then
+        return player.speed
+    end
+    return 0
+end
 local function __sampGetPlayerPingFromPool(id)
     local player = MGSA_PLAYERS_INFO.POOL[id]
     if player then
@@ -1810,6 +1837,7 @@ local function __sampGetClientVersionName()
 end
 
 return {
+    gtasaGetCharSpeed = __gtasaGetCharSpeed,
     sampGetClientVersionName = __sampGetClientVersionName,
     gtasaIsCharDead = __gtasaIsCharDead,
     gtasaGetVehicleCornersOnScreen = __gtasaGetVehicleCornersOnScreen,
@@ -1871,5 +1899,6 @@ return {
     sampStringToLuaString = __sampStringToLuaString,
     gtasaGetCharBonePos = __gtasaGetCharBonePos,
     gtasaGetPlayerBoneIdentifiers = __gtasaGetPlayerBoneIdentifiers,
-    gtasaGetLocalPlayerSkinModel = __gtasaGetLocalPlayerSkinModel
+    gtasaGetLocalPlayerSkinModel = __gtasaGetLocalPlayerSkinModel,
+    sampGetPlayerSpeedFromPool = __sampGetPlayerSpeedFromPool,
 }

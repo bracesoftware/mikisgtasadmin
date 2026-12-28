@@ -125,6 +125,8 @@ local BONE_RIGHT_HIP     = 41
 local BONE_RIGHT_KNEE    = 42
 local BONE_RIGHT_FOOT    = 43
 
+local MGSA_STICKMAN_THICKNESS = 1.0
+
 local function whRenderBone(ped, bone1, bone2, color)
     local x,y,z = MGSA_API.gtasaGetCharBonePos(ped,bone1)
     local sx1, sy1 = convert3DCoordsToScreen(x,y,z)
@@ -135,7 +137,7 @@ local function whRenderBone(ped, bone1, bone2, color)
         return nil
     end
 
-    renderDrawLine(sx1, sy1, sx2, sy2, 4.0, color)
+    renderDrawLine(sx1, sy1, sx2, sy2, MGSA_STICKMAN_THICKNESS, color)
 
     local dx = math.abs(sx1 - sx2)
     local dy = math.abs(sy1 - sy2)
@@ -187,7 +189,7 @@ local function whRenderPlayerStickman(ped, color)
 
     MGSARender.drawCircleWithThickness(
         headinfo.firstpos.x, headinfo.firstpos.y - headinfo.distance * 2,
-        dis / 4, MGSA_STICKMAN_COLOR, 16, 4.0
+        dis / 4, MGSA_STICKMAN_COLOR, 16, MGSA_STICKMAN_THICKNESS
     )
 
     if isCharInAnyCar(ped) then
@@ -446,7 +448,7 @@ local function whRenderVehicles()
                             color = BRIGHT_TURQOISE
                         },
                         {
-                            text = string.format("%.0f km/h"..MGSA_TAB, speed * math.pi),
+                            text = string.format("%.0f km/h"..MGSA_TAB, speed),
                             color = TURQOISE
                         },
                         {
@@ -487,7 +489,7 @@ local function whRenderVehicles()
                                 },
                                 {
                                     text = "Skin: ",
-                                    color = GOLD
+                                    color = TURQOISE
                                 },
                                 {
                                     text = string.format("%d"..MGSA_TAB, skin),

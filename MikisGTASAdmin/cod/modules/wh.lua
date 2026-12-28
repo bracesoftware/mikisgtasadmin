@@ -315,12 +315,16 @@ local function whRenderPlayer(id)
                             color = MGSA_GET_PING_COLOR(ping)
                         },
                         {
-                            text = string.format("(%d) %s ", id, nickname),
+                            text = string.format("(%d) %s"..MGSA_TAB, id, nickname),
                             color = col
                         },
                         {
-                            text = string.format("[%.0f m | %.0f km/h]", distance, speed * 3),
-                            color = MASLINASTA
+                            text = string.format("%.0f m"..MGSA_TAB, distance),
+                            color = TURQOISE
+                        },
+                        {
+                            text = string.format("%.0f km/h",speed * math.pi),
+                            color = BRIGHT_TURQOISE
                         }
                     }
                 )
@@ -348,7 +352,7 @@ local function whRenderPlayer(id)
                     {
                         {
                             text = "Vozilo: ",
-                            color = ZUTA
+                            color = TURQOISE
                         },
                         {
                             text = "(-1) Pjeske"..MGSA_TAB,--string.format("(%d) %s"..MGSA_TAB, vehid, vehname),
@@ -370,7 +374,7 @@ local function whRenderPlayer(id)
                     {
                         {
                             text = "Skin: ",
-                            color = ORANGE
+                            color = BLUE_AS_SEA
                         },
                         {
                             text = string.format("%d"..MGSA_TAB, skin),
@@ -378,7 +382,7 @@ local function whRenderPlayer(id)
                         },
                         {
                             text = "Oruzje: ",
-                            color = GOLD
+                            color = TURQOISE
                         },
                         {
                             text = string.format("(%d) %s",wid, weapon),
@@ -431,7 +435,7 @@ local function whRenderVehicles()
                     {
                         {
                             text = "Vozilo: ",
-                            color = ORANGE
+                            color = TURQOISE
                         },
                         {
                             text = string.format("(%d) %s ", vehid, vehname),
@@ -439,11 +443,11 @@ local function whRenderVehicles()
                         },
                         {
                             text = string.format("[%.0f m | %.0f km/h]", distance, speed),
-                            color = MASLINASTA
+                            color = BRIGHT_TURQOISE
                         },
                         {
                             vbar = getCarHealth(vhandle),
-                            color = MASLINASTA
+                            color = BRIGHT_TURQOISE
                         }
                     }
                 )

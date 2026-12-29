@@ -7,7 +7,9 @@ local MGSA_CHARGE = 0
 local MINIMUM_BIKE_CHARGE = 30
 local function __renderBikeCharge()
     if MGSA_CHARGE <= 0 then return end
-    if not isCharInAnyCar(PLAYER_PED) then return end
+    local model = MGSA_API.gtasaGetPlayerVehicleModel()
+    local bb = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
+    if not bb then return end
     local v = storeCarCharIsInNoSave(PLAYER_PED)
     if v ~= nil and v ~= 0 then
         local x, y, z = getCarCoordinates(v)
@@ -148,8 +150,8 @@ local function __bikeJump__()
     if not MGSA_BIKE_TWEAKS then return end
     if not MIKIGTASADMIN_CANSPRINT then return end
     local model = MGSA_API.gtasaGetPlayerVehicleModel()
-    local bike = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
-    if not bike then return end
+    local bb = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
+    if not bb then return end
     local ped = MGSA_API.gtasaGetPlayerPointer()
     if ped == nil or ped == 0 then return end
     local veh = MGSA_API.gtasaGetPlayerVehiclePointer(ped)

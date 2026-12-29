@@ -77,9 +77,9 @@ MGSA_SPECIAL_COLORS = {
 MGSA_API.registerFontFile(MGSA_RESOURCE_PATH("font.ttf"))
 local FONT_NAME = "Roboto Thin"
 
-MGSA_FONT = renderCreateFont(FONT_NAME, 9, 5)
-MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 9, 13)
-MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 7, 5)
+MGSA_FONT = renderCreateFont(FONT_NAME, 10, 5)
+MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, 13)
+MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, 5)
 
 MGSA_FONTS_FAILED = (not MGSA_FONT) or (not MGSA_FONT_BOLD) or (not MGSA_FONT_SMALL)
 

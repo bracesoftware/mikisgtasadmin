@@ -27,7 +27,7 @@ if (
 end
 
 local MGSA_GITHUB = {
-    BASE_URL = "https://bracesoftware.github.io/mikisgtasadmin/",
+    BASE_URL = "https://mikisgtasadmin.zukanoviceltarik.workers.dev/",--"https://bracesoftware.github.io/mikisgtasadmin/",
     VERSION = "version.lua",
     MANIFEST = "manifest.lua",
     UPDATE = "update.lua"

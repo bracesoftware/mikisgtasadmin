@@ -1836,7 +1836,20 @@ local function __sampGetClientVersionName()
     return MGSA_SAMP_API.GetSAMPVersionName()
 end
 
+local function __gtasaIsCharInAnyVeh(ped)
+    return (
+        isCharInAnyBoat(ped) or
+        isCharInAnyCar(ped) or
+        isCharOnAnyBike(ped) or
+        isCharInAnyPlane(ped) or
+        isCharInAnyHeli(ped) or
+        isCharInAnyPoliceVehicle(ped) or
+        isCharInAnyTrain(ped)
+    )
+end
+
 return {
+    gtasaIsCharInAnyVeh = __gtasaIsCharInAnyVeh,
     gtasaGetCharSpeed = __gtasaGetCharSpeed,
     sampGetClientVersionName = __sampGetClientVersionName,
     gtasaIsCharDead = __gtasaIsCharDead,

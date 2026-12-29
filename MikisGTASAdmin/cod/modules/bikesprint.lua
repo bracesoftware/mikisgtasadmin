@@ -7,6 +7,7 @@ local MGSA_CHARGE = 0
 local MINIMUM_BIKE_CHARGE = 30
 local function __renderBikeCharge()
     if MGSA_CHARGE <= 0 then return end
+    if not MGSA_API.gtasaIsCharInAnyVeh(PLAYER_PED) then return end
     local model = MGSA_API.gtasaGetPlayerVehicleModel()
     local bb = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
     if not bb then return end

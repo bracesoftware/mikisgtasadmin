@@ -818,7 +818,7 @@ function MGSA_ENTRY()
     MGSA_REGISTER_COMMAND(
         {
             name = MGSA_COMMAND_NAMES.MAX_CHARGE,
-            func = nil,
+            func = MGSAAutoBikeSprint.maxbjc,
             warn = true,
             args = true,
             desc = "Podesavate maksimalnu vrijednost napona prilikom skoka na biciklu."

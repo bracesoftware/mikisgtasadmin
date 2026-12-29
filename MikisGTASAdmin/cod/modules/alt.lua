@@ -5,7 +5,7 @@ local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
 local CONNECTION_HISTORY = {}
-local CONNECTION_MAX_LINES = 33
+local CONNECTION_MAX_LINES = 36
 
 local function sendc__(format)
     if not loaded then return end
@@ -42,7 +42,7 @@ local function __load()
                 {
                     {
                         text = "(Ulaz u vozilo) ",
-                        color = CVEKLA_BAJO
+                        color = CIJAN
                     },
                     {
                         text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),

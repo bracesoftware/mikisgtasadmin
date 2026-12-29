@@ -1,5 +1,5 @@
 
-local MAX_LINES = 10
+local MAX_LINES = 14
 local MESSAGE_HISTORY = {}
 local MGSA_ALT_INTERVAL = 10
 local loaded = false
@@ -306,11 +306,11 @@ local function __loop()
     local x = MGSA_LOCAL_PLAYER_DATA.rendering.margin
     local y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.48)
     for i,format in ipairs(MESSAGE_HISTORY) do
-        y = y + h + 3
+        y = y + h
         MGSARender.renderComplexLabel(font, x + format.x_offset,y,format.format,MGSA_RENDER_ALIGNMENT_LEFT)
     end
     x = (MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - MGSA_LOCAL_PLAYER_DATA.rendering.margin)
-    y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.43)
+    y = math.ceil(MGSA_LOCAL_PLAYER_DATA.rendering.screen_height * 0.42)
     for i, ff in ipairs(CONNECTION_HISTORY) do
         y = y + h
         MGSARender.renderComplexLabel(font, x - ff.x_offset,y,ff.format,MGSA_RENDER_ALIGNMENT_RIGHT)

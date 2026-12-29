@@ -76,7 +76,6 @@ MGSA_SPECIAL_COLORS = {
 
 MGSA_API.registerFontFile(MGSA_RESOURCE_PATH("font.ttf"))
 local FONT_NAME = "Arial"
-
 MGSA_FONT = renderCreateFont(FONT_NAME, 10, 5)
 MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, 13)
 MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, 5)

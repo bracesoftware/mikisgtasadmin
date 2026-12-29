@@ -14,7 +14,7 @@ local function __renderBikeCharge()
         local sx, sy = convert3DCoordsToScreen(x, y, z)
         if sx and sy then
             MGSARender.renderComplexLabel(
-                MGSA_FONT, sx, sy,
+                MGSA_FONT, sx, sy - 20,
                 {
                     {
                         text = "Charge za skok: ",
@@ -28,6 +28,7 @@ local function __renderBikeCharge()
                             if x > 50 then col = YELLOW end
                             if x > 60 then col = ORANGE end
                             if x > 70 then col = CRVENA end
+                            if x >= MGSA_BIKEJUMP_MAXCHARGE then col = KORALJNA end
                             return col
                         end)(MGSA_CHARGE)
                     }
@@ -44,6 +45,7 @@ end
 local function __toggle()
     MGSARender.loading(2)
     MGSA_BIKE_TWEAKS = not MGSA_BIKE_TWEAKS
+    MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.BIKESPRINT.id, MGSA_BIKE_TWEAKS)
     sendWarningMessage("Bike Tweaks modul je izmijenjen!")
     if MGSA_BIKE_TWEAKS then
         MGSAAltChat.send(
@@ -155,7 +157,7 @@ local function __bikeJump__()
     ---------------------
     local lalt = isKeyDown(MGSA_KEY_LALT)
     if lalt then
-        if not (getCharHeightAboveGround(PLAYER_PED) >= 1.5) then
+        if not (getCharHeightAboveGround(PLAYER_PED) >= 1.5) and MGSA_CHARGE < MGSA_BIKEJUMP_MAXCHARGE then
             MGSA_CHARGE = MGSA_CHARGE + 1
         end
     end
@@ -178,9 +180,23 @@ local function __bikeJump()
     end
 end
 
+local function maxbjc(param)
+    local maxc = tonumber(param)
+
+    if not maxc or maxc < MINIMUM_BIKE_CHARGE or maxc > 99999 or maxc % 1 ~= 0 then
+        sendWarningMessage(string.format("Koristi: maxbjc [%d-99999]",MINIMUM_BIKE_CHARGE))
+        return
+    end
+    MGSA_BIKEJUMP_MAXCHARGE = maxc
+    MGSA_CONFIG.saveInteger(MGSA_COMMAND_NAMES.MAX_CHARGE, maxc)
+    sendSuccessMessage("Postavljen maksimalni napon na biciklu: " .. maxc)
+end
+
+
 return {
     toggle = __toggle,
     bikeJump = __bikeJump,
     loop = __loop,
-    load = __load
+    load = __load,
+    maxbjc = maxbjc
 }

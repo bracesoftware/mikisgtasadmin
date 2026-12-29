@@ -102,7 +102,7 @@ MGSA_LOADING_SCREEN_IFNO = {
 local MGSA_CPS_COUNTER = 0
 MGSA_RENDERING_LOGIC_CPS = 0
 --KOMANDE
-local MGSA_COMMAND_NAMES = {
+MGSA_COMMAND_NAMES = {
     SET_SKIN = "setskin",
     TOGGLE_RECORD_OBS = "obs",
     RECORD_STATUS = "obss",
@@ -117,7 +117,9 @@ local MGSA_COMMAND_NAMES = {
     RADAR = "radar",
     TOGGLE_OBS_MODULE = "obsm",
     AIRB = "airb",
-    QT = "qt"
+    QT = "qt",
+    --
+    MAX_CHARGE = "maxbjc"
 }
 
 --------------LIBRARIES-----------
@@ -133,6 +135,7 @@ function MGSA_RESOURCE_PATH(text)
 end
 
 MGSA_VERSION = MGSA_STATIC_INCLUDE("version.lua")
+MGSA_CONFIG = MGSA_STATIC_INCLUDE("cfg.lua")
 MGSA_PROJECT_NAME = "Miki's GTASAdmin"
 ---------------------------
 script_name(MGSA_PROJECT_NAME)
@@ -182,15 +185,6 @@ MGSA_DIALOG_OPEN = false
 MGSA_CHAT_OPEN = false
 
 MESSAGE_HEADER = COLOR_PURPLE..".:!"..COLOR_TURQOISE.."Miki's"..COLOR_DARK_TURQOISE.." GTASAdmin"..COLOR_PURPLE .."!:."
---------MODULI
-MGSA_SPRINTHOOK = true
-MGSA_ALT_CHAT = true
-MGSA_BIKE_TWEAKS = true
-MGSA_WALLHACK = true
-MGSA_OBS = true
-MGSA_MINIRADAR = true
-MGSA_AIRBREAK = true
-MGSA_QUICK_TURN = true
 --*************************************************************
 MGSA_TAB = "   "
 --*************************************************************
@@ -199,58 +193,80 @@ MGSA_LOADED_MODULES = {}
 MGSA_SYSTEM_MODULES = {
     CMDIN = {
         name = "KomandKonzol",
-        desc = "Interni modul koji implementira komandnu konzolu."
+        desc = "Interni modul koji implementira komandnu konzolu.",
+        id = "cmdin"
     },
     AIRB = {
         name = "AirBreak",
         desc = "Omogucava da se krecete slobodno kroz zrak.\n"
-        .."Airbreak rezim kretanja palite klikom na "..'`B + ENTER`'.."."
+        .."Airbreak rezim kretanja palite klikom na "..'`B + ENTER`'..".",
+        id = "airb"
     },
     ALT = {
         name = "Alternativni Chat",
-        desc = "Modul koji ugradjuje alternativni chat."
+        desc = "Modul koji ugradjuje alternativni chat.",
+        id = "altc"
     },
     BIKESPRINT = {
         name = "Bike Tweaks",
         desc = "Omogucava razne hackove vezane za biciklo."
         ..'\n'..MGSA_TAB..MGSA_TAB.."- R za automatski sprint."
-        ..'\n'..MGSA_TAB..MGSA_TAB.."- LALT za visoki skok/bike bunnyhop."
+        ..'\n'..MGSA_TAB..MGSA_TAB.."- LALT za visoki skok/bike bunnyhop.",
+        id = "biketweaks"
     },
     DIALOG = {
         name = "Dialozi",
-        desc = "Pruza funkcije za upravljanje dijalozima."
+        desc = "Pruza funkcije za upravljanje dijalozima.",
+        id = "dialog"
     },
     OBSCONNECT = {
         name = "SAMP-OBS Connect",
-        desc = "Omogucava pokretanje snimanja u OBS preko\n odgovarajucih komandi."
+        desc = "Omogucava pokretanje snimanja u OBS preko\n odgovarajucih komandi.",
+        id = "obsc"
     },
     QT = {
         name = "QuickTurn",
-        desc = "Modul koji popravlja kretanje igraca."
+        desc = "Modul koji popravlja kretanje igraca.",
+        id = "qt"
     },
     RADAR = {
         name = "MiniRadar",
-        desc = "Jednostavan sistem radara koji otkriva poziciju okolnih igraca!"
+        desc = "Jednostavan sistem radara koji otkriva poziciju okolnih igraca!",
+        id = "radar"
     },
     RENDER = {
         name = "RenderUtils",
         desc = "Interni modul koji kompletnom sistemu pruza mogucnost efikasnog\n prikazivanja teksta i drugih vizuelnih elemenata.\n"
-        .."Moze se nazvati i rendering engineom."
+        .."Moze se nazvati i rendering engineom.",
+        id = "renderu"
     },
     SPEC = {
         name = "Spec-Hack",
-        desc = "Omogucava specanje strimovanih igraca i kada niste admin \nna datom serveru."
+        desc = "Omogucava specanje strimovanih igraca i kada niste admin \nna datom serveru.",
+        id = "spechack"
     },
     SPRINTHOOK = {
         name = "Sprinthook",
-        desc = "Pruza automatsko brzo trcanje pri cemu se ne mozete umoriti."
+        desc = "Pruza automatsko brzo trcanje pri cemu se ne mozete umoriti.",
+        id = "sprinthook"
     },
     WH = {
         name = "Wallhack",
-        desc = "Omogucava da vidite informacije o udaljenim igracima i vozilima."
+        desc = "Omogucava da vidite informacije o udaljenim igracima i vozilima.",
+        id = "esp"
     }
 }
+--------MODULI cfg
+MGSA_SPRINTHOOK = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.SPRINTHOOK.id, true)
+MGSA_ALT_CHAT = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.ALT.id, true)
+MGSA_BIKE_TWEAKS = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.BIKESPRINT.id, true)
+MGSA_WALLHACK = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.WH.id, true)
+MGSA_OBS = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.OBSCONNECT.id, true)
+MGSA_MINIRADAR = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.RADAR.id, true)
+MGSA_AIRBREAK = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.AIRB.id, true)
+MGSA_QUICK_TURN = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.QT.id, true)
 
+MGSA_BIKEJUMP_MAXCHARGE = MGSA_CONFIG.loadInteger(MGSA_COMMAND_NAMES.MAX_CHARGE,9999)
 
 --*************************************************************
 function sendFormattedChat(fullMessage)
@@ -797,6 +813,15 @@ function MGSA_ENTRY()
             warn = true,
             args = false,
             desc = "Ukljucite/iskljucite QuickTurn modul!"
+        }
+    )
+    MGSA_REGISTER_COMMAND(
+        {
+            name = MGSA_COMMAND_NAMES.MAX_CHARGE,
+            func = nil,
+            warn = true,
+            args = true,
+            desc = "Podesavate maksimalnu vrijednost napona prilikom skoka na biciklu."
         }
     )
     -------------------------

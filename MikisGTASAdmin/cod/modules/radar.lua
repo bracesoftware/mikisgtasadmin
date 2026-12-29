@@ -2,6 +2,7 @@
 local function __toggle()
     MGSARender.loading(2)
     MGSA_MINIRADAR = not MGSA_MINIRADAR
+    MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.RADAR.id, MGSA_MINIRADAR)
     if MGSA_MINIRADAR then
         sendSuccessMessage("Uspjesno ste ukljucili radar modul!")
         return

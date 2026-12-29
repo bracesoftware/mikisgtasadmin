@@ -210,6 +210,7 @@ local function __toggle()
 
     MGSARender.loading(2)
     MGSA_WALLHACK = not MGSA_WALLHACK
+    MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.WH.id, MGSA_WALLHACK)
 
     if MGSA_WALLHACK then
         MGSAAltChat.send(

@@ -3,6 +3,7 @@ local SLOW_TURN_RATE = 8.0
 local function __toggle()
     MGSARender.loading(2)
     MGSA_QUICK_TURN = not MGSA_QUICK_TURN
+    MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.QT.id, MGSA_QUICK_TURN)
     sendWarningMessage("QuickTurn modul je izmijenjen!")
     if MGSA_QUICK_TURN then
         MGSAAltChat.send(

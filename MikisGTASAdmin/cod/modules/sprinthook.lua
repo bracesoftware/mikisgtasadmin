@@ -2,6 +2,7 @@ local n = 0
 
 local function __toggle()
     MGSA_SPRINTHOOK = not MGSA_SPRINTHOOK
+    MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.SPRINTHOOK.id, MGSA_SPRINTHOOK)
     sendInfoMessage("Promijenjen status sprinthook-a!")
     if MGSA_SPRINTHOOK then
         MGSAAltChat.send(

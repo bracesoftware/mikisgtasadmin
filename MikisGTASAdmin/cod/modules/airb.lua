@@ -2,6 +2,7 @@
 local function __toggle()
     MGSARender.loading(2)
     MGSA_AIRBREAK = not MGSA_AIRBREAK
+    MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.AIRB.id, MGSA_AIRBREAK)
     sendWarningMessage("Promijenjen status airbreaka!")
     if MGSA_AIRBREAK then
         MGSAAltChat.send(

@@ -275,6 +275,7 @@ end
 local function __toggleModule()
     MGSARender.loading(2)
     MGSA_OBS = not MGSA_OBS
+    MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.OBSCONNECT.id, MGSA_OBS)
     if MGSA_OBS then
         sendSuccessMessage("Uspjesno ste omogucili SAMP-OBS modul.")
         return

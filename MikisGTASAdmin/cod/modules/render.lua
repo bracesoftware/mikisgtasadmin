@@ -75,7 +75,7 @@ MGSA_SPECIAL_COLORS = {
 }
 
 MGSA_API.registerFontFile(MGSA_RESOURCE_PATH("font.ttf"))
-local FONT_NAME = "Fira Code Light"
+local FONT_NAME = "Roboto Thin"
 
 MGSA_FONT = renderCreateFont(FONT_NAME, 9, 5)
 MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 9, 13)

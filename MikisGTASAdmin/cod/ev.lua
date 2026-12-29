@@ -5,7 +5,8 @@ local MGSA_PLAYER_EVENTS_CACHE = {
     streamed = {},
     waskilled = {},
     afk = {},
-    chardead = {}
+    chardead = {},
+    inveh = {}
 }
 
 local LOADED = false
@@ -52,6 +53,8 @@ local MGSA_PLAYER_EVENT_INFO = {
     sampOnPlayerPossiblyPause = make_event(),
     sampOnPlayerResume = make_event(),
     gtasaOnCharDeath = make_event(),
+    sampOnPlayerEnterVehicle = make_event(),
+    sampOnPlayerExitVehicle = make_event(),
 }
 
 local function __get()
@@ -64,6 +67,7 @@ local streamed = MGSA_PLAYER_EVENTS_CACHE.streamed
 local waskilled = MGSA_PLAYER_EVENTS_CACHE.waskilled
 local afk = MGSA_PLAYER_EVENTS_CACHE.afk
 local chardead = MGSA_PLAYER_EVENTS_CACHE.chardead
+local inveh = MGSA_PLAYER_EVENTS_CACHE.inveh
 local CONNECTIONS_HANDLED = false
 local eventfuncs_idx = 1
 local EVENTFUNCS = {
@@ -149,11 +153,13 @@ local EVENTFUNCS = {
     function (id,cc)
         if not cc or not streamed[id] then
             chardead[id] = nil
+            inveh[id] = nil
             return
         end
         local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
         if not ok then
             chardead[id] = nil
+            inveh[id] = nil
             return
         end
         local isdead = MGSA_API.gtasaIsCharDead(ped)
@@ -163,6 +169,16 @@ local EVENTFUNCS = {
             MGSA_PLAYER_EVENT_INFO.gtasaOnCharDeath.emit(id)
         elseif not isdead and prev then
             chardead[id] = false
+        end
+        --
+        local isinveh = MGSA_API.gtasaIsCharInAnyVehicle(ped)
+        prev = inveh[id]
+        if isinveh and not prev then
+            inveh[id] = true
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerEnterVehicle.emit(id)
+        elseif not isinveh and prev then
+            inveh[id] = false
+            MGSA_PLAYER_EVENT_INFO.sampOnPlayerExitVehicle.emit(id)
         end
     end
 }
@@ -199,6 +215,7 @@ local function __load()
         waskilled[id] = nil
         afk[id] = nil
         chardead[id] = nil
+        inveh[id] = nil
         if cc then
             local ok, ped = MGSA_API.sampGetCharHandleBySampPlayerId(id)
             streamed[id] = ok

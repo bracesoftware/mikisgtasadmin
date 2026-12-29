@@ -7,7 +7,7 @@ local MGSA_CHARGE = 0
 local MINIMUM_BIKE_CHARGE = 30
 local function __renderBikeCharge()
     if MGSA_CHARGE <= 0 then return end
-    if not MGSA_API.gtasaIsCharInAnyVeh(PLAYER_PED) then return end
+    if not MGSA_API.gtasaIsCharInAnyVehicle(PLAYER_PED) then return end
     local model = MGSA_API.gtasaGetPlayerVehicleModel()
     local bb = MGSA_API.gtasaIsPlayerInVehicle() and bike[model]
     if not bb then return end
@@ -25,13 +25,13 @@ local function __renderBikeCharge()
                     },
                     {
                         text = string.format("%d", MGSA_CHARGE),
-                        color = (function (x)
+                        color = (function (xx)
                             local col = SIVA
-                            if x > MINIMUM_BIKE_CHARGE then col = GREEN end
-                            if x > 50 then col = YELLOW end
-                            if x > 60 then col = ORANGE end
-                            if x > 70 then col = CRVENA end
-                            if x >= MGSA_BIKEJUMP_MAXCHARGE then col = KORALJNA end
+                            if xx > MINIMUM_BIKE_CHARGE then col = GREEN end
+                            if xx > 50 then col = YELLOW end
+                            if xx > 60 then col = ORANGE end
+                            if xx > 70 then col = CRVENA end
+                            if xx >= MGSA_BIKEJUMP_MAXCHARGE then col = KORALJNA end
                             return col
                         end)(MGSA_CHARGE)
                     }

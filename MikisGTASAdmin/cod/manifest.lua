@@ -27,6 +27,7 @@ return {
     "MikisGTASAdmin/res/mgsa_2.png",
     "MikisGTASAdmin/res/typewriter.wav",
     "MikisGTASAdmin/res/intro.wav",
+    "MikisGTASAdmin/res/font.ttf",
     "MikisGTASAdmin/res/click.wav",
     "MikisGTASAdmin/res/select.wav"
 }

@@ -69,11 +69,17 @@ BRIGHT_TURQOISE = 0xff97d4de
 BLACK_TURQOISE = 0xff011214
 DARK_TURQOISE = 0xff115f6b
 
-local FONT_NAME = "Arial"
+MGSA_SPECIAL_COLORS = {
+    CHAR_DEATH = 0xff59100b,
+    VEHICLE_EXIT = 0xff00c3ff
+}
 
-MGSA_FONT = renderCreateFont(FONT_NAME, 10, 5)
-MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, 13)
-MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, 5)
+MGSA_API.registerFontFile(MGSA_RESOURCE_PATH("font.ttf"))
+local FONT_NAME = "Fira Code Light"
+
+MGSA_FONT = renderCreateFont(FONT_NAME, 9, 5)
+MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 9, 13)
+MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 7, 5)
 
 MGSA_FONTS_FAILED = (not MGSA_FONT) or (not MGSA_FONT_BOLD) or (not MGSA_FONT_SMALL)
 

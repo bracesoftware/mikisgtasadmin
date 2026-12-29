@@ -5,7 +5,7 @@ local MGSA_ALT_INTERVAL = 10
 local loaded = false
 
 local CONNECTION_HISTORY = {}
-local CONNECTION_MAX_LINES = 30
+local CONNECTION_MAX_LINES = 33
 
 local function sendc__(format)
     if not loaded then return end
@@ -36,17 +36,57 @@ local function __load()
     loaded = true
 
     local ev = MGSA_EVENTS.get()
+    ev.sampOnPlayerEnterVehicle.add(
+        function (id)
+            sendc__(
+                {
+                    {
+                        text = "(Ulaz u vozilo) ",
+                        color = CVEKLA_BAJO
+                    },
+                    {
+                        text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                        color = BRIGHT_TURQOISE
+                    },
+                    {
+                        text = string.format(" (%d)", id),
+                        color = SIVA
+                    }
+                }
+            )
+        end
+    )
+    ev.sampOnPlayerExitVehicle.add(
+        function (id)
+            sendc__(
+                {
+                    {
+                        text = "(Izlaz iz vozila) ",
+                        color = MGSA_SPECIAL_COLORS.VEHICLE_EXIT
+                    },
+                    {
+                        text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),
+                        color = BRIGHT_TURQOISE
+                    },
+                    {
+                        text = string.format(" (%d)", id),
+                        color = SIVA
+                    }
+                }
+            )
+        end
+    )
     ev.gtasaOnCharDeath.add(
         function (id)
             sendc__(
                 {
                     {
-                        text = "GTA | ",
+                        text = "GTA ",
                         color = NARANDZASTA
                     },
                     {
-                        text = "(CharDeath) ",
-                        color = NICE_PURPLE
+                        text = "| CharDeath | ",
+                        color = MGSA_SPECIAL_COLORS.CHAR_DEATH
                     },
                     {
                         text = string.format("%s", MGSA_API.sampGetPlayerNicknameFromPool(id)),

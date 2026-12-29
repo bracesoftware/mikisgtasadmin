@@ -1848,8 +1848,38 @@ local function __gtasaIsCharInAnyVeh(ped)
     )
 end
 
+local function __gtasaIsCharGettingIntoAVehicle(ped)
+    return isCharGettingInToACar(ped)
+end
+
+MGSA_FFI.cdef[[
+    int AddFontResourceExA(const char* name, unsigned int fl, void* res);
+    int RemoveFontResourceExA(const char* name, unsigned int fl, void* res);
+]]
+
+local registeredFonts = {}
+local function __registerFontFile(ttfPath)
+    local FR_PRIVATE = 0x10
+    if MGSA_FFI.C.AddFontResourceExA(ttfPath, FR_PRIVATE, nil) > 0 then
+        table.insert(registeredFonts, ttfPath)
+        return true
+    end
+    return false
+end
+
+function onScriptTerminate(script, quitGame)
+    if script == thisScript() then
+        local FR_PRIVATE = 0x10
+        for _, path in ipairs(registeredFonts) do
+            MGSA_FFI.C.RemoveFontResourceExA(path, FR_PRIVATE, nil)
+        end
+    end
+end
+
 return {
-    gtasaIsCharInAnyVeh = __gtasaIsCharInAnyVeh,
+    registerFontFile = __registerFontFile,
+    gtasaIsCharGettingIntoAVehicle = __gtasaIsCharGettingIntoAVehicle,
+    gtasaIsCharInAnyVehicle = __gtasaIsCharInAnyVeh,
     gtasaGetCharSpeed = __gtasaGetCharSpeed,
     sampGetClientVersionName = __sampGetClientVersionName,
     gtasaIsCharDead = __gtasaIsCharDead,

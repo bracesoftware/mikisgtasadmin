@@ -88,11 +88,15 @@ local function __loop()
     if MIKIGTASADMIN_CANSPRINT ~= MIKIGTASADMIN_CANSPRINT_OLD then
         MGSAAltChat.send({
             {
-                text = "Automatsko sprintanje sa biciklom ",
+                text = "[BikeTweaks]",
+                color = ZUTA
+            },
+            {
+                text = "Autosprint sa biciklom ",
                 color = LIGHT_GRAY
             },
             {
-                text = MIKIGTASADMIN_CANSPRINT and "ukljuceno" or "iskljuceno",
+                text = MIKIGTASADMIN_CANSPRINT and "ukljucen" or "iskljucen",
                 color = MIKIGTASADMIN_CANSPRINT and TURQOISE or DARK_TURQOISE
             },
             {

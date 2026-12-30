@@ -118,8 +118,9 @@ MGSA_COMMAND_NAMES = {
     TOGGLE_OBS_MODULE = "obsm",
     AIRB = "airb",
     QT = "qt",
+    SNIPERSCOPE = "sniperscope",
     --
-    MAX_CHARGE = "maxbjc"
+    MAX_CHARGE = "maxbjc",
 }
 
 --------------LIBRARIES-----------
@@ -139,7 +140,7 @@ MGSA_CONFIG = MGSA_STATIC_INCLUDE("cfg.lua")
 MGSA_PROJECT_NAME = "Miki's GTASAdmin"
 ---------------------------
 script_name(MGSA_PROJECT_NAME)
-script_authors("Mikhail Elyfterov aka Bioxemicar aka DEntisT")
+script_authors("Mikhail Elyfterov aka Bioxemicar aka DEntisT aka 3elmbshf")
 script_version(MGSA_VERSION)
 
 function MGSA_SAFE_GUARD_THAT_IS_SAFE(func, ...)
@@ -980,17 +981,18 @@ end
 
 local MGSA_TIPS = {
     "Koristite sisteme oprezno!",
-    "Klikni 'Z' pa 'ENTER' da vidis sve dostupne komande!",
-    "Redovno kucaj ["..MGSA_COMMAND_NAMES.RECORD_STATUS.."] komandu da vidis status snimanja.",
-    "Status modula koji sacinjavaju sistem mozes provjeriti komandom ["..MGSA_COMMAND_NAMES.STATUS.."].",
-    "Sistem radara mozes ugasiti komandom ["..MGSA_COMMAND_NAMES.RADAR.."].",
-    "Mozes obustaviti konekciju sa OBS modulom komandom ["..MGSA_COMMAND_NAMES.TOGGLE_OBS_MODULE.."].",
-    "Mozes obustaviti konekciju sa Sprinthook modulom komandom ["..MGSA_COMMAND_NAMES.SPRINT.."].",
-    "Mozes obustaviti konekciju sa BikeTweaks modulom komandom ["..MGSA_COMMAND_NAMES.BIKE.."].",
-    "Pomocu komande ["..MGSA_COMMAND_NAMES.SET_SKIN.."] mozes postaviti sebi skin.",
-    "Pomocu komande ["..MGSA_COMMAND_NAMES.AIRB.."] gasite/palite admin airbreak modul.",
-    "Pomocu komande ["..MGSA_COMMAND_NAMES.QT.."] gasite/palite admin QuickTurn modul.",
-    "Klikom na "..MGSAAirBreak.getKeyCombination().text.." palis admin airbreak rezim kretanja!"
+    "Klikni `Z` pa `ENTER` da vidis sve dostupne komande!",
+    "Redovno kucaj `"..MGSA_COMMAND_NAMES.RECORD_STATUS.."` komandu da vidis status snimanja.",
+    "Status modula koji sacinjavaju sistem mozes provjeriti komandom `"..MGSA_COMMAND_NAMES.STATUS.."`.",
+    "Sistem radara mozes ugasiti komandom `"..MGSA_COMMAND_NAMES.RADAR.."`.",
+    "Mozes obustaviti konekciju sa OBS modulom komandom `"..MGSA_COMMAND_NAMES.TOGGLE_OBS_MODULE.."`.",
+    "Mozes obustaviti konekciju sa Sprinthook modulom komandom `"..MGSA_COMMAND_NAMES.SPRINT.."`.",
+    "Mozes obustaviti konekciju sa BikeTweaks modulom komandom `"..MGSA_COMMAND_NAMES.BIKE.."`.",
+    "Pomocu komande `"..MGSA_COMMAND_NAMES.SET_SKIN.."` mozes postaviti sebi skin.",
+    "Pomocu komande `"..MGSA_COMMAND_NAMES.AIRB.."` gasite/palite admin airbreak modul.",
+    "Pomocu komande `"..MGSA_COMMAND_NAMES.QT.."` gasite/palite admin QuickTurn modul.",
+    "Pomocu komande `"..MGSA_COMMAND_NAMES.SNIPERSCOPE.."` gasite/palite togglable sniperscope modul.",
+    "Klikom na `"..MGSAAirBreak.getKeyCombination().text.."` palis admin airbreak rezim kretanja!"
 }
 
 function getRandomTip()

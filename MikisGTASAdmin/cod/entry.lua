@@ -992,7 +992,7 @@ local MGSA_TIPS = {
     "Pomocu komande `"..MGSA_COMMAND_NAMES.AIRB.."` gasite/palite admin airbreak modul.",
     "Pomocu komande `"..MGSA_COMMAND_NAMES.QT.."` gasite/palite admin QuickTurn modul.",
     "Pomocu komande `"..MGSA_COMMAND_NAMES.SNIPERSCOPE.."` gasite/palite togglable sniperscope modul.",
-    "Klikom na `"..MGSAAirBreak.getKeyCombination().text.."` palis admin airbreak rezim kretanja!"
+    "Klikom na "..MGSAAirBreak.getKeyCombination().text.." palis admin airbreak rezim kretanja!"
 }
 
 function getRandomTip()

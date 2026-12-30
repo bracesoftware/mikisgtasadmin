@@ -88,7 +88,7 @@ local function __loop()
     if MIKIGTASADMIN_CANSPRINT ~= MIKIGTASADMIN_CANSPRINT_OLD then
         MGSAAltChat.send({
             {
-                text = "[BikeTweaks]",
+                text = "[BikeTweaks] ",
                 color = ZUTA
             },
             {

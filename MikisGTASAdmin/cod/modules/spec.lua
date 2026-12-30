@@ -18,6 +18,11 @@ local function stopSpec()
     MGSA_SPEC_TARGET = nil
 
     sendWarningMessage("Izasli ste iz speca.")
+    MGSAAltChat.send({
+        { text = "[", color = KORALJNA },
+        { text = " Spec ugasen. ", color = SVIJETLO_SIVA },
+        { text = "]", color = KORALJNA },
+    })
 end
 
 local function startSpec(targetId)
@@ -57,6 +62,11 @@ local function startSpec(targetId)
     MGSA_SPEC_TARGET = targetId
 
     sendInfoMessage("Poceli ste sa specom igraca " .. targetId .. "!")
+    MGSAAltChat.send({
+        { text = "[", color = MGSA_SPECIAL_COLORS.VEHICLE_EXIT },
+        { text = " Spec pokrenut. ", color = SVIJETLO_SIVA },
+        { text = "]", color = MGSA_SPECIAL_COLORS.VEHICLE_EXIT },
+    })
 end
 
 local function __spec(arg)
@@ -92,12 +102,19 @@ local function __update()
 
     local result, ped = MGSA_API.sampGetCharHandleBySampPlayerId(MGSA_SPEC_TARGET)
 
-    if not result or not doesCharExist(ped) then
+    if not result or not ped or not doesCharExist(ped) or ped == 0 then
+        sendWarningMessage("Ped pointer vise nije validan, spec ugasen.")
+        stopSpec()
         return
     end
 
     if isCharInAnyCar(ped) then
         local veh = storeCarCharIsInNoSave(ped)
+        if not veh or veh == 0 or not doesVehicleExist(veh) then
+            stopSpec()
+            sendWarningMessage("Vehicle pointer vise nije validan, spec ugasen.")
+            return
+        end
 
         attachCameraToVehicle(
             veh,

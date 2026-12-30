@@ -5,28 +5,20 @@ local function __toggle()
     MGSA_QUICK_TURN = not MGSA_QUICK_TURN
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.QT.id, MGSA_QUICK_TURN)
     sendWarningMessage("QuickTurn modul je izmijenjen!")
-    if MGSA_QUICK_TURN then
-        MGSAAltChat.send(
-            {{
+    MGSAAltChat.send(
+        {
+            {
                 text = "QuickTurn modul ",
-                color = BIJELA
+                color = SVIJETLO_SIVA
             },
             {
-                text = "omogucen!",
-                color = ZELENA
-            }}
-        )
-        return
-    end
-    MGSAAltChat.send(
-        {{
-            text = "QuickTurn modul ",
-            color = BIJELA
-        },
-        {
-            text = "onemogucen!",
-            color = CRVENA
-        }}
+                text = MGSA_QUICK_TURN and "omogucen" or "onemogucen",
+                color = MGSA_QUICK_TURN and ZELENA or CRVENA
+            },
+            {
+                text = ".", color = SVIJETLO_SIVA
+            }
+        }
     )
 end
 

@@ -4,30 +4,18 @@ local function __toggle()
     MGSA_AIRBREAK = not MGSA_AIRBREAK
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.AIRB.id, MGSA_AIRBREAK)
     sendWarningMessage("Promijenjen status airbreaka!")
-    if MGSA_AIRBREAK then
-        MGSAAltChat.send(
-            {
-                {
-                    text = "AirBreak ",
-                    color = CRVENA
-                },
-                {
-                    text = "ukljucen!",
-                    color = ZELENA
-                }
-            }
-        )
-        return
-    end
     MGSAAltChat.send(
         {
             {
-                text = "AirBreak ",
-                color = CRVENA
+                text = "AirBreak modul ",
+                color = SVIJETLO_SIVA
             },
             {
-                text = "iskljucen!",
-                color = SIVA
+                text = MGSA_AIRBREAK and "omogucen" or "onemogucen",
+                color = MGSA_AIRBREAK and ZELENA or CRVENA
+            },
+            {
+                text = ".", color = SVIJETLO_SIVA
             }
         }
     )

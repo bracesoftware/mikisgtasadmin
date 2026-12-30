@@ -22,6 +22,7 @@ return {
     "MikisGTASAdmin/cod/modules/radar.lua",
     "MikisGTASAdmin/cod/modules/airb.lua",
     "MikisGTASAdmin/cod/modules/qt.lua",
+    "MikisGTASAdmin/cod/modules/sniperscope.lua",
     --resources
     "MikisGTASAdmin/res/mgsa.png",
     "MikisGTASAdmin/res/mgsa_2.png",

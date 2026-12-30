@@ -4,29 +4,21 @@ local function __toggle()
     MGSA_SPRINTHOOK = not MGSA_SPRINTHOOK
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.SPRINTHOOK.id, MGSA_SPRINTHOOK)
     sendInfoMessage("Promijenjen status sprinthook-a!")
-    if MGSA_SPRINTHOOK then
-        MGSAAltChat.send(
-            {{
-                text = "Brzo trcanje ",
-                color = BIJELA
+    MGSAAltChat.send(
+        {
+            {
+                text = "Sprinthook modul ",
+                color = SVIJETLO_SIVA
             },
             {
-                text = "ukljuceno!",
-                color = ZELENA
-            }}
-        )
-    else
-        MGSAAltChat.send(
-            {{
-                text = "Brzo trcanje ",
-                color = BIJELA
+                text = MGSA_SPRINTHOOK and "omogucen" or "onemogucen",
+                color = MGSA_SPRINTHOOK and ZELENA or CRVENA
             },
             {
-                text = "iskljuceno!",
-                color = ZELENA
-            }}
-        )
-    end
+                text = ".", color = SVIJETLO_SIVA
+            }
+        }
+    )
 end
 
 local function __load()

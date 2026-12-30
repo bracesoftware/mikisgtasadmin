@@ -281,6 +281,21 @@ local function __toggleModule()
         return
     end
     sendWarningMessage("Onemogucili ste SAMP-OBS modul. Sada necete moci koristiti OBS komande dok ih opet ne ukljucite.")
+    MGSAAltChat.send(
+        {
+            {
+                text = "OBSConnect modul ",
+                color = SVIJETLO_SIVA
+            },
+            {
+                text = MGSA_OBS and "omogucen" or "onemogucen",
+                color = MGSA_OBS and ZELENA or CRVENA
+            },
+            {
+                text = ".", color = SVIJETLO_SIVA
+            }
+        }
+    )
 end
 
 local function __status()

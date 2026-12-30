@@ -49,29 +49,21 @@ local function __toggle()
     MGSARender.loading(2)
     MGSA_BIKE_TWEAKS = not MGSA_BIKE_TWEAKS
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.BIKESPRINT.id, MGSA_BIKE_TWEAKS)
-    sendWarningMessage("Bike Tweaks modul je izmijenjen!")
-    if MGSA_BIKE_TWEAKS then
-        MGSAAltChat.send(
-            {{
-                text = "Biketweaks modul ",
-                color = BIJELA
+    sendWarningMessage("BikeTweaks modul je izmijenjen!")
+    MGSAAltChat.send(
+        {
+            {
+                text = "BikeTweaks modul ",
+                color = SVIJETLO_SIVA
             },
             {
-                text = "omogucen!",
-                color = ZELENA
-            }}
-        )
-        return
-    end
-    MGSAAltChat.send(
-        {{
-            text = "Biketweaks modul ",
-            color = BIJELA
-        },
-        {
-            text = "onemogucen!",
-            color = CRVENA
-        }}
+                text = MGSA_BIKE_TWEAKS and "omogucen" or "onemogucen",
+                color = MGSA_BIKE_TWEAKS and ZELENA or CRVENA
+            },
+            {
+                text = ".", color = SVIJETLO_SIVA
+            }
+        }
     )
 end
 
@@ -94,29 +86,19 @@ local function __loop()
     __renderBikeCharge()
 
     if MIKIGTASADMIN_CANSPRINT ~= MIKIGTASADMIN_CANSPRINT_OLD then
-        if MIKIGTASADMIN_CANSPRINT then
-            MGSAAltChat.send(
-                {{
-                    text = "Automatsko sprintanje sa biciklom ",
-                    color = BIJELA
-                },
-                {
-                    text = "ukljuceno!",
-                    color = ZELENA
-                }}
-            )
-        else
-            MGSAAltChat.send(
-                {{
-                    text = "Automatsko sprintanje sa biciklom ",
-                    color = BIJELA
-                },
-                {
-                    text = "iskljuceno!",
-                    color = CRVENA
-                }}
-            )
-        end
+        MGSAAltChat.send({
+            {
+                text = "Automatsko sprintanje sa biciklom ",
+                color = LIGHT_GRAY
+            },
+            {
+                text = MIKIGTASADMIN_CANSPRINT and "ukljuceno" or "iskljuceno",
+                color = MIKIGTASADMIN_CANSPRINT and TURQOISE or DARK_TURQOISE
+            },
+            {
+                text = ".", color = LIGHT_GRAY
+            }
+        })
         MIKIGTASADMIN_CANSPRINT_OLD = MIKIGTASADMIN_CANSPRINT
     end
 

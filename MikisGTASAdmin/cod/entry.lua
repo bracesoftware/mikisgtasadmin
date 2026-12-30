@@ -254,6 +254,11 @@ MGSA_SYSTEM_MODULES = {
         name = "Wallhack",
         desc = "Omogucava da vidite informacije o udaljenim igracima i vozilima.",
         id = "esp"
+    },
+    SNIPERSCOPE = {
+        name = "TogglableSniperScope",
+        desc = "Ne morate drzati RMB da vam je nisan snajpera prikazan na ekranu.",
+        id = "sniperscope"
     }
 }
 --------MODULI cfg
@@ -265,6 +270,7 @@ MGSA_OBS = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.OBSCONNECT.id, true)
 MGSA_MINIRADAR = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.RADAR.id, true)
 MGSA_AIRBREAK = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.AIRB.id, true)
 MGSA_QUICK_TURN = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.QT.id, true)
+MGSA_SNIPER_SCOPE = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.SNIPERSCOPE.id, false)
 
 MGSA_BIKEJUMP_MAXCHARGE = MGSA_CONFIG.loadInteger(MGSA_COMMAND_NAMES.MAX_CHARGE,9999)
 
@@ -366,6 +372,7 @@ MGSAObsConnect = MGSA_STATIC_INCLUDE("modules/obsconnect.lua")
 MGSAMiniRadar = MGSA_STATIC_INCLUDE("modules/radar.lua")
 MGSAAirBreak = MGSA_STATIC_INCLUDE("modules/airb.lua")
 MGSAQuickTurn = MGSA_STATIC_INCLUDE("modules/qt.lua")
+MGSASniperScope = MGSA_STATIC_INCLUDE("modules/sniperscope.lua")
 
 -------------------------------------------------------
 ---  MGSA ---------------------------------------------
@@ -498,6 +505,8 @@ function MGSA_STATUS()
     INFO = MODUL(INFO, "AirBreak") INFO = STATUS(MGSA_AIRBREAK, INFO)
     --------------------------------QuickTurn
     INFO = MODUL(INFO, "QuickTurn") INFO = STATUS(MGSA_QUICK_TURN, INFO)
+    --------------------------------Sniper scope
+    INFO = MODUL(INFO, "SniperScope") INFO = STATUS(MGSA_SNIPER_SCOPE, INFO)
     --------------------------------
     INFO = INFO..'\n\n'..COLOR_TURQOISE.."* Ovaj dijalog obuhvata iskljucivo promjenjive odnosno varijabilne komponente sistema."
     ..'\n'.."Pod 'varijabilne' misli se na module koji se mogu gasiti-paliti po potrebi!"
@@ -824,6 +833,15 @@ function MGSA_ENTRY()
             desc = "Podesavate maksimalnu vrijednost napona prilikom skoka na biciklu."
         }
     )
+    MGSA_REGISTER_COMMAND(
+        {
+            name = MGSA_COMMAND_NAMES.SNIPERSCOPE,
+            func = MGSASniperScope.toggle,
+            warn = false,
+            args = false,
+            desc = "Ukljucujete/iskljucujete sniper scope modul - sniper scope toggle mode!"
+        }
+    )
     -------------------------
     MGSA_UPDATE()
     MGSA_SAFE(function()
@@ -839,6 +857,7 @@ function MGSA_ENTRY()
         MGSAMiniRadar.load()
         MGSAAirBreak.load()
         MGSAQuickTurn.load()
+        MGSASniperScope.load()
         MGSA_PREPARE_LOADING_SCREEN()
     end)
 
@@ -938,6 +957,7 @@ function MGSA_ENTRY()
         MGSAMiniRadar.loop()
         MGSAAirBreak.loop()
         MGSAQuickTurn.loop()
+        MGSASniperScope.loop()
     end
 
     MGSARender.fadeOut()

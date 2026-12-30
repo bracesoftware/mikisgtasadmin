@@ -206,37 +206,24 @@ local function MGSA_COMPLEX_LABEL_RENDER(font,x,y,parts)
 end
 
 local function __toggle()
-    --MGSA_TRACE("WALLHACK ENTER")
-
     MGSARender.loading(2)
     MGSA_WALLHACK = not MGSA_WALLHACK
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.WH.id, MGSA_WALLHACK)
-
-    if MGSA_WALLHACK then
-        MGSAAltChat.send(
-            {{
-                text = "Wallhack ",
-                color = CRVENA
+    MGSAAltChat.send(
+        {
+            {
+                text = "Wallhack modul ",
+                color = SVIJETLO_SIVA
             },
             {
-                text = "ukljucen!",
-                color = ZELENA
-            }}
-        )
-    else
-        MGSAAltChat.send(
-            {{
-                text = "Wallhack ",
-                color = CRVENA
+                text = MGSA_WALLHACK and "omogucen" or "onemogucen",
+                color = MGSA_WALLHACK and ZELENA or CRVENA
             },
             {
-                text = "iskljucen!",
-                color = SIVA
-            }}
-        )
-    end
-
-    --MGSA_TRACE("WALLHACK EXIT")
+                text = ".", color = SVIJETLO_SIVA
+            }
+        }
+    )
 end
 
 local function __load()

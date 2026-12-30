@@ -346,11 +346,21 @@ local MGSA_ALT_CHAT_MATH = MGSA_CHRONO.task(
 local function __toggle()
     MGSA_ALT_CHAT = not MGSA_ALT_CHAT
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.ALT.id, MGSA_ALT_CHAT)
-    if MGSA_ALT_CHAT then
-        sendSuccessMessage("Uspjesno se ukljucili alt chat.")
-        return
-    end
-    sendWarningMessage("Uspjesno ste ugasili alt chat!")
+    __send(
+        {
+            {
+                text = "Alternativni chat ",
+                color = SVIJETLO_SIVA
+            },
+            {
+                text = MGSA_ALT_CHAT and "ukljucen" or "iskljucen",
+                color = MGSA_ALT_CHAT and ZELENA or CRVENA
+            },
+            {
+                text = ".", color = SVIJETLO_SIVA
+            }
+        }
+    )
 end
 
 local function __update()

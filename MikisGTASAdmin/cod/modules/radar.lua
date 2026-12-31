@@ -3,7 +3,6 @@ local function __toggle()
     MGSARender.loading(2)
     MGSA_MINIRADAR = not MGSA_MINIRADAR
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.RADAR.id, MGSA_MINIRADAR)
-    displayRadar(not MGSA_MINIRADAR)
     MGSAAltChat.send(
         {
             {
@@ -120,7 +119,6 @@ end
 
 local function __load()
     MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.RADAR)
-    displayRadar(not MGSA_MINIRADAR)
 end
 
 local function canFitIntoRadar(sx,sy,rx,ry,rw,rh)

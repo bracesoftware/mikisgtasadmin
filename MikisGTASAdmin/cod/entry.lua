@@ -600,6 +600,7 @@ function MGSA_UPDATE()
     MGSA_LOCAL_PLAYER_DATA.rendering.margin = MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * MGSA_RENDERING_MARGIN
     MGSA_MESSAGEBOX_RENDERED = MGSAMsgBox.isMessageBoxOpen()
     MGSA_COMMANDCONSOLE_RENDERED = MGSACommandInput.isCommandConsoleOpen()
+    displayRadar(not MGSA_MINIRADAR)
 end
 
 MGSA_CPS_TIMER = MGSA_CHRONO.task(

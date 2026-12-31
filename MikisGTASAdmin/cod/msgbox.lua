@@ -177,8 +177,6 @@ local function __isMessageBoxOpen() return MGSA_MESSAGEBOX_OPEN end
 
 local function __render()
     MGSA_MESSAGEBOX_OPEN = render and active
-    --if MGSA_COMMANDCONSOLE_RENDERED then return end
-    --if MGSA_API.gtasaIsGameMinimized() then return end
     if not render then return end
 
     local tt = getText(MESSAGEBOX_INFO.opacity)

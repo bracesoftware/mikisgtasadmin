@@ -484,7 +484,7 @@ end
 local MGSA_RENDER_WALLHACK = true
 
 local function __render()
-    MGSA_RENDER_WALLHACK = (not MGSA_API.gtasaIsGameMinimized()) and MGSA_WALLHACK and not MGSA_FONTS_FAILED
+    MGSA_RENDER_WALLHACK = MGSA_WALLHACK and not MGSA_FONTS_FAILED
     if not MGSA_RENDER_WALLHACK then return end
 
     MGSA_PLAYER_VEH_MAP = {}

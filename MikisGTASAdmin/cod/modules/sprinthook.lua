@@ -26,7 +26,6 @@ local function __load()
 end
 
 local function __loop()
-    if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_SPRINTHOOK then
         setPlayerNeverGetsTired(PLAYER_HANDLE, false)
         return

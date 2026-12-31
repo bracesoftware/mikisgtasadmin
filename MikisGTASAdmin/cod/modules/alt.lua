@@ -307,7 +307,6 @@ end
 MGSA_ALT_CHAT_CLEAR = 0
 
 local function __loop()
-    if MGSA_API.gtasaIsGameMinimized() then return end
     if not loaded then return end
     if not MGSA_ALT_CHAT then return end
     local font = MGSA_FONT_SMALL

@@ -394,7 +394,6 @@ local function drawRadar()
 end
 
 local function __loop()
-    if MGSA_API.gtasaIsGameMinimized() then return end
     if not MGSA_MINIRADAR then return end
     drawRadar()
 end

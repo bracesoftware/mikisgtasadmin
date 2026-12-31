@@ -28,7 +28,6 @@ local function __isDeadTask(id)
 end
 
 local function __proc()
-    if MGSA_API.gtasaIsGameMinimized() then return end
     local now = os.clock()
 
     local dueIds = {}

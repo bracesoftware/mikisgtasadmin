@@ -955,6 +955,7 @@ function MGSA_ENTRY()
 
     local function eh()
         if MGSA_LOADING_SCREEN_IFNO.render then return end
+        if MGSA_API.gtasaIsGameMinimized() then return end
         MGSAWallhack.render()
         MGSASprinthookHandle.loop()
         MGSAAutoBikeSprint.loop()

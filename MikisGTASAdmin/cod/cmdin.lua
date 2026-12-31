@@ -269,8 +269,6 @@ local function __isCommandConsoleOpen() return MGSA_COMMAND_CONSOLE_OPEN end
 
 local function __render()
     MGSA_COMMAND_CONSOLE_OPEN = render and active
-    --if MGSA_MESSAGEBOX_RENDERED then return end
-    --if MGSA_API.gtasaIsGameMinimized() then return end
     if not render then return end
 
     local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) + CONSOLE_INFO.pos.x

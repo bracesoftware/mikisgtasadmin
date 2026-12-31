@@ -22,6 +22,7 @@ local COLORS = {
     footer = WINDOW_TEXT_COL
 }
 local ANIMATION_ID = nil
+local SHININGANIMATION_HOST_TASK_ID = nil
 local MESSAGEBOX_RENDER_INF = {
     border_thickness = 2
 }
@@ -58,6 +59,11 @@ local function __close()
     if ANIMATION_ID ~= nil then
         MGSARender.killShiningAnimation(ANIMATION_ID)
         ANIMATION_ID = nil
+    end
+
+    if SHININGANIMATION_HOST_TASK_ID ~= nil then
+        MGSA_CHRONO.kill(SHININGANIMATION_HOST_TASK_ID)
+        SHININGANIMATION_HOST_TASK_ID = nil
     end
 
     MESSAGEBOX_INFO.timer = MGSA_CHRONO.task(
@@ -105,6 +111,11 @@ local function __open(title, text)
         ANIMATION_ID = nil
     end
 
+    if SHININGANIMATION_HOST_TASK_ID ~= nil then
+        MGSA_CHRONO.kill(SHININGANIMATION_HOST_TASK_ID)
+        SHININGANIMATION_HOST_TASK_ID = nil
+    end
+
     MESSAGEBOX_INFO.opacity = 0
     MESSAGEBOX_INFO.pos.y = MESSAGEBOX_INFO.max_y_offset
     MESSAGEBOX_INFO.delay = MGSA_LOCAL_PLAYER_DATA.rendering.delay
@@ -116,7 +127,7 @@ local function __open(title, text)
                 MESSAGEBOX_INFO.pos.y = 0
                 MGSA_CHRONO.kill(MESSAGEBOX_INFO.timer)
                 MESSAGEBOX_INFO.timer = nil
-                MGSA_CHRONO.task(
+                SHININGANIMATION_HOST_TASK_ID = MGSA_CHRONO.task(
                     0.5, function (id)
                         ANIMATION_ID = MGSARender.renderShiningAnimation(
                             POS.x + MESSAGEBOX_RENDER_INF.border_thickness,
@@ -156,6 +167,9 @@ local function __render()
     --if MGSA_API.gtasaIsGameMinimized() then return end
     if not render then return end
 
+    local tt = getText(MESSAGEBOX_INFO.opacity)
+    HEIGHT = 100 + #tt * 13
+
     local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) - MESSAGEBOX_INFO.pos.x
     local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - HEIGHT) * 0.5) - MESSAGEBOX_INFO.pos.y
     POS.x = x
@@ -189,10 +203,9 @@ local function __render()
         },
         MGSA_RENDER_ALIGNMENT_RIGHT
     )
-
-    for i, line in pairs(getText(MESSAGEBOX_INFO.opacity)) do
+    for i, line in pairs(tt) do
         MGSARender.renderComplexLabel(
-            MGSA_FONT_SMALL, x + 18, y + 47 + (i * 10),
+            MGSA_FONT_SMALL, x + 18, y + 30 + (i * 10),
             line,
             MGSA_RENDER_ALIGNMENT_LEFT
         )

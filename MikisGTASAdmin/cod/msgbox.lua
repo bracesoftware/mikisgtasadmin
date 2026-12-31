@@ -176,12 +176,7 @@ local function __render()
         },
         MGSA_RENDER_ALIGNMENT_RIGHT
     )
-    renderFontDrawText(
-        MGSA_FONT_SMALL,
-        messageBoxText,
-        x + 18, y + 47,
-        MGSARender.setColorOpacity(COLORS.footer, MESSAGEBOX_INFO.opacity)
-    )
+
     for i, line in pairs(messageBoxText) do
         MGSARender.renderComplexLabel(
             MGSA_FONT_SMALL, x + 18, y + 47 + (i * 10),

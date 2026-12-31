@@ -199,6 +199,11 @@ local function __loop()
         return
     end
 
+    if MGSA_API.isSampDialogOnScreen() then
+        __close()--if somewhy somehow dialog opens while the console is open then close the console
+        return
+    end
+
     if wasKeyPressed(MGSA_KEY_ESC) then
         selectSound()
         __close()

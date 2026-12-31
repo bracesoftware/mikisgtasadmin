@@ -168,7 +168,7 @@ local function __render()
     if not render then return end
 
     local tt = getText(MESSAGEBOX_INFO.opacity)
-    HEIGHT = 100 + #tt * 13
+    HEIGHT = #tt * 11
 
     local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) - MESSAGEBOX_INFO.pos.x
     local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - HEIGHT) * 0.5) - MESSAGEBOX_INFO.pos.y

@@ -16,7 +16,7 @@ local function __textWidth(text)
 end
 
 local spaceWidth = 0
-local delimiter = "\t"
+local delimiter = " "
 
 function MGSA_SetSpaceWidth()
     spaceWidth = __textWidth(" ")

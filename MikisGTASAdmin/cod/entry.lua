@@ -476,7 +476,7 @@ function MGSA_COMMAND_EXECUTE(name, ...)
     return true
 end
 
-local MGSA_SPACING = 20
+local MGSA_SPACING = 50
 local function ISKLJUCENO(locstring)
     return locstring..MGSA_TEXT_FORMAT.ralign(COLOR_PEACH.."[ "..COLOR_RED.."Iskljuceno"..COLOR_PEACH.." ]", MGSA_SPACING)
 end

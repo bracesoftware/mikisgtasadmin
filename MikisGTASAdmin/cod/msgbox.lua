@@ -25,7 +25,8 @@ local ANIMATION_ID = nil
 local SHININGANIMATION_HOST_TASK_ID = nil
 local MESSAGEBOX_RENDER_INF = {
     border_thickness = 2,
-    font_height = 0
+    font_height = 0,
+    longest = 0
 }
 local MESSAGEBOX_INFO = {
     timer = nil,
@@ -103,6 +104,13 @@ local function __open(title, text)
     MGSA_DISPLAYTEXT_CACHE = {}
     originalText = text
     messageBoxText = getText(0)
+    for i, p in pairs(messageBoxText) do
+        local len = MGSARender.getComplexLabelLength(p)
+        if len > MESSAGEBOX_RENDER_INF.longest then
+            MESSAGEBOX_RENDER_INF.longest = len
+        end
+    end
+    WIDTH = 60 + MESSAGEBOX_RENDER_INF.longest
     messageBoxTitle = title
     MGSA_API.setPlayerControllable(false)
 

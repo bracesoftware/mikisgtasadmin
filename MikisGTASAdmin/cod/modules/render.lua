@@ -315,6 +315,22 @@ local function __renderComplexLabel(font, x, y, parts, alignment)
         end
     end
 end
+local function __getComplexLabelLength(font, parts)
+    local padding = getFontPadding(font)
+    local total = 0
+    for _, part in ipairs(parts) do
+        if (
+            part.abar ~= nil or
+            part.hbar ~= nil or
+            part.vbar ~= nil
+        ) then
+            total = total + padding
+        else
+            total = total + renderGetFontDrawTextLength(font, part.text)
+        end
+    end
+    return total
+end
 local function hexToArgb(hex, defaultAlpha)
     local alpha = defaultAlpha or 0xFF
     if #hex == 8 then
@@ -897,4 +913,5 @@ return {
     setFadeAnimationOpacity = __setFadeAnimationOpacity,
     parseComplexText = __parseComplexText,
     getFontFlags = __getFontFlags,
+    getComplexLabelLength = __getComplexLabelLength,
 }

@@ -1,7 +1,7 @@
 
-local MAX_LINES = 14
+local MAX_LINES = 17
 local MESSAGE_HISTORY = {}
-local MGSA_ALT_INTERVAL = 10
+local MGSA_ALT_INTERVAL = 13
 local loaded = false
 
 local CONNECTION_HISTORY = {}

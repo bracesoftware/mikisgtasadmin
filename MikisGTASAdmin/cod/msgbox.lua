@@ -24,7 +24,8 @@ local COLORS = {
 local ANIMATION_ID = nil
 local SHININGANIMATION_HOST_TASK_ID = nil
 local MESSAGEBOX_RENDER_INF = {
-    border_thickness = 2
+    border_thickness = 2,
+    font_height = 0
 }
 local MESSAGEBOX_INFO = {
     timer = nil,
@@ -37,6 +38,10 @@ local MESSAGEBOX_INFO = {
     max_y_offset = 50,
     max_opacity = 100
 }
+
+local function __load()
+    MESSAGEBOX_RENDER_INF.font_height = renderGetFontDrawHeight(MGSA_FONT_SMALL)
+end
 
 local function __isOpen()
     return active
@@ -168,7 +173,7 @@ local function __render()
     if not render then return end
 
     local tt = getText(MESSAGEBOX_INFO.opacity)
-    HEIGHT = #tt * 17
+    HEIGHT = (#tt * MESSAGEBOX_RENDER_INF.font_height) + 60
 
     local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) - MESSAGEBOX_INFO.pos.x
     local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - HEIGHT) * 0.5) - MESSAGEBOX_INFO.pos.y
@@ -205,7 +210,7 @@ local function __render()
     )
     for i, line in pairs(tt) do
         MGSARender.renderComplexLabel(
-            MGSA_FONT_SMALL, x + 18, y + 30 + (i * 10),
+            MGSA_FONT_SMALL, x + 18, y + 30 + (i * MESSAGEBOX_RENDER_INF.font_height),
             line,
             MGSA_RENDER_ALIGNMENT_LEFT
         )
@@ -229,4 +234,5 @@ return {
     loop = __loop,
     open = __open,
     close = __close,
+    load = __load,
 }

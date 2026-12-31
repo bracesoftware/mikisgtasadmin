@@ -504,7 +504,7 @@ function MGSA_STATUS()
     INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.ALT.name) INFO = STATUS(MGSA_ALT_CHAT, INFO)
     --------------------------------OBS
     INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.OBSCONNECT.name) INFO = STATUS(MGSA_OBS, INFO)
-    INFO = INFO..MGSA_TEXT_FORMAT.ralign(OBS_WEBSOCKET_INFO, 50)
+    INFO = INFO..MGSA_TEXT_FORMAT.ralign(OBS_WEBSOCKET_INFO, MGSA_SPACING)
     --------------------------------OBS
     INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.RADAR.name) INFO = STATUS(MGSA_MINIRADAR, INFO)
     --------------------------------airbreak
@@ -530,7 +530,7 @@ function MGSA_KOMANDE(params)
 
     INFO = COLOR_PEACH .. "Dostupne komande:\n\n"
     for i, what in ipairs(MGSA_COMMANDS) do
-        INFO = INFO..COLOR_PINK.."* "..COLOR_TURQOISE..MGSA_TEXT_FORMAT.lalign(what.name)..COLOR_PEACH..(what.desc)..'\n'
+        INFO = INFO..COLOR_PINK.."* "..COLOR_TURQOISE..MGSA_TEXT_FORMAT.lalign(what.name,MGSA_SPACING)..COLOR_PEACH..(what.desc)..'\n'
     end
 
     INFO = INFO..'\n'..COLOR_DARK_TURQOISE.."Sve navedene komande koriste se iskljucivo preko Z konzole!".."\n"
@@ -538,7 +538,7 @@ function MGSA_KOMANDE(params)
     INFO = INFO..'\n'..COLOR_ORANGE.."Ucitani moduli ("..COLOR_RED..tostring(#MGSA_LOADED_MODULES)..COLOR_ORANGE.."):\n"
     for i, modul in ipairs(MGSA_LOADED_MODULES) do
         if modul.name and modul.desc then
-            INFO = INFO..MGSA_TAB..COLOR_YELLOW..'* '..COLOR_BRIGHT_TURQOISE..MGSA_TEXT_FORMAT.lalign(modul.name)..COLOR_PEACH..modul.desc..'\n'
+            INFO = INFO..MGSA_TAB..COLOR_YELLOW..'* '..COLOR_BRIGHT_TURQOISE..MGSA_TEXT_FORMAT.lalign(modul.name,MGSA_SPACING)..COLOR_PEACH..modul.desc..'\n'
         end
     end
 
@@ -867,6 +867,7 @@ function MGSA_ENTRY()
         MGSAAirBreak.load()
         MGSAQuickTurn.load()
         MGSASniperScope.load()
+        MGSAMsgBox.load()
         MGSA_PREPARE_LOADING_SCREEN()
     end)
 

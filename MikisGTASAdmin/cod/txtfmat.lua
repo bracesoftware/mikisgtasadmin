@@ -35,7 +35,7 @@ end
 
 local function __align(text, where, count)
     text = tostring(text or "")
-    count = tonumber(count) or 0
+    count = __textWidth(string.rep(' ', count))
     local width = __textWidth(text)
     local remaining = math.max(0, count - width)
     if remaining <= 0 then

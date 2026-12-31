@@ -181,7 +181,7 @@ local function __render()
         MGSARender.renderComplexLabel(
             MGSA_FONT_SMALL, x + 18, y + 47 + (i * 10),
             line,
-            MGSA_RENDER_ALIGNMENT_RIGHT
+            MGSA_RENDER_ALIGNMENT_LEFT
         )
     end
     MGSARender.renderComplexLabel(

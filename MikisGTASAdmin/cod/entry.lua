@@ -95,6 +95,8 @@ MGSA_LOCAL_PLAYER_DATA = {
     },
     cps = 0
 }
+MGSA_MESSAGEBOX_RENDERED = false
+MGSA_COMMANDCONSOLE_RENDERED = false
 MGSA_LOADING_SCREEN_IFNO = {
     render = true,
     x_offset = 0
@@ -361,6 +363,7 @@ end
 
 MGSARender = MGSA_STATIC_INCLUDE("modules/render.lua")
 MGSA_STICKMAN_COLOR = TIRKIZNA
+MGSAMsgBox = MGSA_STATIC_INCLUDE("msgbox.lua")
 MGSAAltChat = MGSA_STATIC_INCLUDE("modules/alt.lua")
 MGSADialog = MGSA_STATIC_INCLUDE("modules/dialog.lua")
 MGSACommandInput = MGSA_STATIC_INCLUDE("cmdin.lua")
@@ -514,8 +517,8 @@ function MGSA_STATUS()
     INFO = INFO..'\n\n'..COLOR_TURQOISE.."* Ovaj dijalog obuhvata iskljucivo promjenjive odnosno varijabilne komponente sistema."
     ..'\n'.."Pod 'varijabilne' misli se na module koji se mogu gasiti-paliti po potrebi!"
     ..'\n'.."Sve ucitane module mozete pregledati klikom na 'Z' pa 'Enter'."
-
-    safe_call(MGSADialog.show, "Aktivnost sistema",INFO)
+    MGSAMsgBox.open("Aktivnost modula", INFO)
+    --safe_call(MGSADialog.show, "Aktivnost sistema",INFO)
 end
 
 function MGSA_KOMANDE(params)
@@ -595,6 +598,8 @@ function MGSA_UPDATE()
     end
 
     MGSA_LOCAL_PLAYER_DATA.rendering.margin = MGSA_LOCAL_PLAYER_DATA.rendering.screen_width * MGSA_RENDERING_MARGIN
+    MGSA_MESSAGEBOX_RENDERED = MGSAMsgBox.isMessageBoxOpen()
+    MGSA_COMMANDCONSOLE_RENDERED = MGSACommandInput.isCommandConsoleOpen()
 end
 
 MGSA_CPS_TIMER = MGSA_CHRONO.task(
@@ -604,7 +609,7 @@ MGSA_CPS_TIMER = MGSA_CHRONO.task(
 
         MGSA_LOCAL_PLAYER_DATA.rendering.logic_speed = MGSA_RENDERING_LOGIC_CPS
         MGSA_RENDERING_LOGIC_CPS = 0
-    end,true
+    end, true
 )
 
 function MGSA_PLAYER_DATA_LOAD()
@@ -957,6 +962,8 @@ function MGSA_ENTRY()
         MGSAAutoBikeSprint.bikeJump()
         MGSACommandInput.loop()
         MGSACommandInput.render()
+        MGSAMsgBox.loop()
+        MGSAMsgBox.render()
         MGSAMiniRadar.loop()
         MGSAAirBreak.loop()
         MGSAQuickTurn.loop()

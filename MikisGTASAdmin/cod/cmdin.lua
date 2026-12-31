@@ -38,13 +38,17 @@ local CONSOLE_INFO = {
     clipboard_idx = 0
 }
 
-local PLACEHOLDER = "Unesite komandu ili pritisnite Enter za pomoc!"
+local PLACEHOLDER = "Unesite komandu ili pritisnite `ENTER` za pomoc!"
 
 local function __isOpen()
     return active
 end
 
 local function __open()
+    if MGSA_MESSAGEBOX_RENDERED then
+        MGSAAltChat.err("Prvo zatvorite prikazanu poruku!")
+        return false
+    end
     if active then return false end
 
     inputText = ""
@@ -264,8 +268,9 @@ end
 local function __isCommandConsoleOpen() return MGSA_COMMAND_CONSOLE_OPEN end
 
 local function __render()
-    if MGSA_API.gtasaIsGameMinimized() then return end
-    MGSA_COMMAND_CONSOLE_OPEN = render
+    MGSA_COMMAND_CONSOLE_OPEN = render and active
+    --if MGSA_MESSAGEBOX_RENDERED then return end
+    --if MGSA_API.gtasaIsGameMinimized() then return end
     if not render then return end
 
     local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) + CONSOLE_INFO.pos.x

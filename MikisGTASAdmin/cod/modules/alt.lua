@@ -295,6 +295,15 @@ local function __send(format)
     send____(format)
 end
 
+local function __err(text)
+    __send({
+        { text = "[", color = TURQOISE },
+        { text = "Greska", color = CVEKLA_BAJO },
+        { text = "]  ", color = TURQOISE },
+        { text = text, color = SVIJETLO_SIVA },
+    })
+end
+
 MGSA_ALT_CHAT_CLEAR = 0
 
 local function __loop()
@@ -377,5 +386,6 @@ return {
     loop = __loop,
     update = __update,
     toggle = __toggle,
-    send = __send
+    send = __send,
+    err = __err,
 }

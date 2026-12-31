@@ -141,13 +141,10 @@ local function __drawCircleWithThickness(x, y, radius, color, segments, thicknes
     for i = 0, segments - 1 do
         local a1 = (i / segments) * math.pi * 2
         local a2 = ((i + 1) / segments) * math.pi * 2
-
         local x1 = x + math.cos(a1) * radius
         local y1 = y + math.sin(a1) * radius
-
         local x2 = x + math.cos(a2) * radius
         local y2 = y + math.sin(a2) * radius
-
         renderDrawLine(x1, y1, x2, y2, thickness, color)
     end
 end
@@ -163,16 +160,12 @@ local function __drawCirclePartWithThickness(x, y, radius, color, segments, thic
     for i = 0, segments - 1 do
         local a1 = (i / segments) * math.pi * 2
         local a2 = ((i + 1) / segments) * math.pi * 2
-
         if a1 >= maxa then return end
         if a2 > maxa then a2 = maxa end
-
         local x1 = x + math.cos(a1 + angular_offset) * radius
         local y1 = y + math.sin(a1 + angular_offset) * radius
-
         local x2 = x + math.cos(a2 + angular_offset) * radius
         local y2 = y + math.sin(a2 + angular_offset) * radius
-
         renderDrawLine(x1, y1, x2, y2, thickness, color)
     end
 end

@@ -4,29 +4,28 @@ local alignment = {
     center = 3,
 }
 
-local function __visibleLength(text)
-    return #text:gsub("{%x%x%x%x%x%x}", "")
-end
-
 local function __align(text, where, count)
-    local length = __visibleLength(text)
-    local remaining = math.max(0, count - length)
+    local width = renderGetFontDrawTextLength(MGSA_FONT, text)
+    local remaining = math.max(0, count - width)
     if where == alignment.right then
-        return string.rep(" ", remaining)..text
+        return string.rep(" ", math.floor(remaining / renderGetFontDrawTextLength(MGSA_FONT, " ")))..text
     elseif where == alignment.center then
-        local left = math.floor(remaining / 2)
-        local right = remaining - left
+        local spaceWidth = renderGetFontDrawTextLength(MGSA_FONT, " ")
+        local left = math.floor(remaining / spaceWidth / 2)
+        local right = math.floor(remaining / spaceWidth) - left
         return string.rep(" ", left)..text..string.rep(" ", right)
     end
-    return text..string.rep(" ", remaining)
+    return text..string.rep(" ", math.floor(remaining / renderGetFontDrawTextLength(MGSA_FONT, " ")))
 end
 
 local function __ralign(text, c)
     return __align(text, alignment.right, c)
 end
+
 local function __calign(text, c)
     return __align(text, alignment.center, c)
 end
+
 local function __lalign(text, c)
     return __align(text, alignment.left, c)
 end

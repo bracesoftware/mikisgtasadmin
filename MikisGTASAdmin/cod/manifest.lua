@@ -8,6 +8,7 @@ return {
     "MikisGTASAdmin/cod/ev.lua",
     "MikisGTASAdmin/cod/txtfmat.lua",
     "MikisGTASAdmin/cod/cfg.lua",
+    "MikisGTASAdmin/cod/msgbox.lua",
 
     "MikisGTASAdmin/cod/dynamic/obscfg.lua",
 

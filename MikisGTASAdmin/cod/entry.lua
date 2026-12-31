@@ -473,14 +473,15 @@ function MGSA_COMMAND_EXECUTE(name, ...)
     return true
 end
 
+local MGSA_SPACING = 50
 local function ISKLJUCENO(locstring)
-    return locstring..MGSA_TAB..MGSA_TAB..COLOR_PEACH.."[ "..COLOR_RED.."Iskljuceno"..COLOR_PEACH.." ]"
+    return locstring..MGSA_TEXT_FORMAT.ralign(COLOR_PEACH.."[ "..COLOR_RED.."Iskljuceno"..COLOR_PEACH.." ]", MGSA_SPACING)
 end
 local function UKLJUCENO(locstring)
-    return locstring..MGSA_TAB..MGSA_TAB..COLOR_PEACH.."[ "..COLOR_GREEN.."Ukljuceno"..COLOR_PEACH.." ]"
+    return locstring..MGSA_TEXT_FORMAT.ralign(COLOR_PEACH.."[ "..COLOR_GREEN.."Ukljuceno"..COLOR_PEACH.." ]", MGSA_SPACING)
 end
 local function MODUL(locstring,nnn)
-    return locstring..'\n'..COLOR_PINK.." * "..MGSA_TAB..COLOR_NEON_PURPLE..nnn
+    return locstring..MGSA_TEXT_FORMAT.ralign('\n'..COLOR_PINK.." * "..MGSA_TAB..COLOR_NEON_PURPLE..nnn, MGSA_SPACING)
 end
 
 local function STATUS(status,str)
@@ -491,24 +492,24 @@ function MGSA_STATUS()
     local OBS_WEBSOCKET_INFO = COLOR_BRIGHT_TURQOISE.."OBS WebSocket server: " ..COLOR_NEON_PURPLE ..MGSA_OBS_HOSTNAME ..":" ..tostring(MGSA_OBS_PORT)
     INFO = COLOR_BEAUTIFUL_BLUE.."Aktivnost modula:"
     --------------------------------WALLHACK
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.WH.name, 50)) INFO = STATUS(MGSA_WALLHACK, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.WH.name) INFO = STATUS(MGSA_WALLHACK, INFO)
     --------------------------------BIKETWEAKS
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.BIKESPRINT.name, 50)) INFO = STATUS(MGSA_BIKE_TWEAKS, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.BIKESPRINT.name) INFO = STATUS(MGSA_BIKE_TWEAKS, INFO)
     --------------------------------SPRINTHOOK
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.SPRINTHOOK.name, 50)) INFO = STATUS(MGSA_SPRINTHOOK, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.SPRINTHOOK.name) INFO = STATUS(MGSA_SPRINTHOOK, INFO)
     --------------------------------ALTCHAT
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.ALT.name, 50)) INFO = STATUS(MGSA_ALT_CHAT, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.ALT.name) INFO = STATUS(MGSA_ALT_CHAT, INFO)
     --------------------------------OBS
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.OBSCONNECT.name, 50)) INFO = STATUS(MGSA_OBS, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.OBSCONNECT.name) INFO = STATUS(MGSA_OBS, INFO)
     INFO = INFO..MGSA_TEXT_FORMAT.ralign(OBS_WEBSOCKET_INFO, 50)
     --------------------------------OBS
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.RADAR.name, 50)) INFO = STATUS(MGSA_MINIRADAR, INFO)
-    --------------------------------OBS
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.AIRB.name, 50)) INFO = STATUS(MGSA_AIRBREAK, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.RADAR.name) INFO = STATUS(MGSA_MINIRADAR, INFO)
+    --------------------------------airbreak
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.AIRB.name) INFO = STATUS(MGSA_AIRBREAK, INFO)
     --------------------------------QuickTurn
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.QT.name, 50)) INFO = STATUS(MGSA_QUICK_TURN, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.QT.name) INFO = STATUS(MGSA_QUICK_TURN, INFO)
     --------------------------------Sniper scope
-    INFO = MODUL(INFO, MGSA_TEXT_FORMAT.ralign(MGSA_SYSTEM_MODULES.SNIPERSCOPE.name, 50)) INFO = STATUS(MGSA_SNIPER_SCOPE, INFO)
+    INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.SNIPERSCOPE.name) INFO = STATUS(MGSA_SNIPER_SCOPE, INFO)
     --------------------------------
     INFO = INFO..'\n\n'..COLOR_TURQOISE.."* Ovaj dijalog obuhvata iskljucivo promjenjive odnosno varijabilne komponente sistema."
     ..'\n'.."Pod 'varijabilne' misli se na module koji se mogu gasiti-paliti po potrebi!"

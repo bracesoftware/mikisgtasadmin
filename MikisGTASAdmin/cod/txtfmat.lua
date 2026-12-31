@@ -5,17 +5,27 @@ local alignment = {
 }
 
 local function __align(text, where, count)
+    text = tostring(text or "")
+    count = tonumber(count) or 0
+
+    local tabWidth = renderGetFontDrawTextLength(MGSA_FONT, "\t")
+    if not tabWidth or tabWidth <= 0 then
+        return text
+    end
+
     local width = renderGetFontDrawTextLength(MGSA_FONT, text)
     local remaining = math.max(0, count - width)
+    local tabs = math.floor(remaining / tabWidth)
+
     if where == alignment.right then
-        return string.rep(" ", math.floor(remaining / renderGetFontDrawTextLength(MGSA_FONT, " ")))..text
+        return string.rep("\t", tabs) .. text
     elseif where == alignment.center then
-        local spaceWidth = renderGetFontDrawTextLength(MGSA_FONT, " ")
-        local left = math.floor(remaining / spaceWidth / 2)
-        local right = math.floor(remaining / spaceWidth) - left
-        return string.rep(" ", left)..text..string.rep(" ", right)
+        local left = math.floor(tabs / 2)
+        local right = tabs - left
+        return string.rep("\t", left) .. text .. string.rep("\t", right)
     end
-    return text..string.rep(" ", math.floor(remaining / renderGetFontDrawTextLength(MGSA_FONT, " ")))
+
+    return text .. string.rep("\t", tabs)
 end
 
 local function __ralign(text, c)

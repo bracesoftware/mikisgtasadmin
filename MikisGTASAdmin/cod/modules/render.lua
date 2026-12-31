@@ -303,6 +303,68 @@ local function __renderComplexLabel(font, x, y, parts, alignment)
         end
     end
 end
+local function hexToArgb(hex, defaultAlpha)
+    local alpha = defaultAlpha or 0xFF
+    if #hex == 8 then
+        alpha = tonumber(hex:sub(1, 2), 16)
+        hex = hex:sub(3, 8)
+    end
+    local rgb = tonumber(hex, 16)
+    if not rgb then return nil end
+    return (alpha * 0x1000000) + rgb
+end
+
+local function __parseComplexText(rawText, defaultColor)
+    defaultColor = defaultColor or 0xFFFFFFFF
+    rawText = tostring(rawText or ""):gsub("\r\n", "\n")
+    local lines = {}
+    local currentLine = {}
+    local currentColor = defaultColor
+    local function pushSegment(text, color)
+        if text ~= "" then
+            table.insert(currentLine, { text = text, color = color })
+        end
+    end
+    local function flushLine()
+        if #currentLine == 0 then
+            table.insert(currentLine, { text = "", color = currentColor })
+        end
+        table.insert(lines, currentLine)
+        currentLine = {}
+    end
+    local i = 1
+    local len = #rawText
+    while i <= len do
+        local nlPos = rawText:find("\n", i, true)
+        local tagStart, tagEnd, hexTag = rawText:find("{(%x%x%x%x%x%x)}", i)
+        if not tagStart then
+            tagStart, tagEnd, hexTag = rawText:find("{(%x%x%x%x%x%x%x%x)}", i)
+        end
+        if nlPos and (not tagStart or nlPos < tagStart) then
+            pushSegment(rawText:sub(i, nlPos - 1), currentColor)
+            flushLine()
+            i = nlPos + 1
+        elseif tagStart then
+            if tagStart > i then
+                pushSegment(rawText:sub(i, tagStart - 1), currentColor)
+            end
+            local parsedColor = hexToArgb(hexTag)
+            if parsedColor then
+                currentColor = parsedColor
+            else
+                pushSegment(rawText:sub(tagStart, tagEnd), currentColor)
+            end
+            i = tagEnd + 1
+        else
+            pushSegment(rawText:sub(i), currentColor)
+            break
+        end
+    end
+
+    flushLine()
+    return lines
+end
+
 
 local function __load()
     MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.RENDER)
@@ -820,5 +882,6 @@ return {
     killShiningAnimation = __killShiningAnimation,
     fadeIn = __fadein,
     fadeOut = __fadeout,
-    setFadeAnimationOpacity = __setFadeAnimationOpacity
+    setFadeAnimationOpacity = __setFadeAnimationOpacity,
+    parseComplexText = __parseComplexText
 }

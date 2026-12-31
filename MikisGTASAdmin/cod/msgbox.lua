@@ -1,6 +1,6 @@
 local active = false
 local render = false
-local messageBoxText = ""
+local messageBoxText = {}
 local messageBoxTitle = ""
 local POS = {
     x = 0, y = 0
@@ -78,7 +78,7 @@ local function __open(title, text)
     end
     active = true
     render = true
-    messageBoxText = text
+    messageBoxText = MGSARender.parseComplexText(text, SVIJETLO_SIVA)
     messageBoxTitle = title
     MGSA_API.setPlayerControllable(false)
 
@@ -122,7 +122,7 @@ local function __open(title, text)
 end
 
 local function __loop()
-    if MGSA_COMMANDCONSOLE_RENDERED then return end
+    if not render then return end
     if wasKeyPressed(MGSA_KEY_SPACE) then
         selectSound()
         __close()
@@ -182,6 +182,13 @@ local function __render()
         x + 18, y + 47,
         MGSARender.setColorOpacity(COLORS.footer, MESSAGEBOX_INFO.opacity)
     )
+    for i, line in pairs(messageBoxText) do
+        MGSARender.renderComplexLabel(
+            MGSA_FONT_SMALL, x + 18, y + 47 + (i * 10),
+            line,
+            MGSA_RENDER_ALIGNMENT_RIGHT
+        )
+    end
     MGSARender.renderComplexLabel(
         MGSA_FONT_SMALL, x + WIDTH - 10, y + HEIGHT - 20,
         {

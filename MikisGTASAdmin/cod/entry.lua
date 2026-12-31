@@ -690,6 +690,7 @@ function MGSA_LOADING_SCREEN_LOOP()
 end
 
 function MGSA_ENTRY()
+    MGSA_SetSpaceWidth()
     MGSA_DUMP_STACK("ENTRY POZIV")
     if MGSA_LOADED then return end
     MGSA_LOADED = true

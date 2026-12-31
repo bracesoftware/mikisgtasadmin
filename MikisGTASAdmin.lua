@@ -107,17 +107,45 @@ function main()
     else
         print("Nije moguce skinuti updater!")
     end
+
     local ok, res = pcall(MGSA_Update,MGSA_GITHUB,MGSA_ROOT,MGSA_Download)
     if not ok or not res then
         print("[MGSA] UPDATE NIJE ZAVRSEN! ENTRY SE NECE POKRENUTI -> "..tostring(res))
         return
     end
-    local entry = MGSA_ROOT.."cod/entry.lua"
-    print("Pokusavamo otvoriti: "..entry)
-    if doesFileExist(entry) then
-        dofile(entry)
-        print("[MGSA] GTASADMIN UCITAN!")
 
+    local entry = MGSA_ROOT .. "cod/entry.lua"
+    print("Pokusavamo otvoriti: " .. entry)
+    if doesFileExist(entry) then
+        local chunk, loadErr = loadfile(entry)
+        if not chunk then
+            print("[MGSA] LOADFILE ERROR: " .. tostring(loadErr))
+            return
+        end
+
+        local crashLog = io.open(getWorkingDirectory() .. "\\mgsa_crash.txt", "w")
+        debug.sethook(function(event)
+            if not crashLog then return end
+            local info = debug.getinfo(2, "Sl")
+            if info then
+                crashLog:write(event .. " " .. tostring(info.short_src) .. ":" .. tostring(info.currentline) .. "\n")
+                crashLog:flush()
+            end
+        end, "c")
+
+        local okEntry, runErr = xpcall(chunk, function(err)
+            return debug.traceback(tostring(err), 2)
+        end)
+
+        debug.sethook()
+        if crashLog then crashLog:close() end
+
+        if not okEntry then
+            print("[MGSA] ENTRY TRACEBACK:\n" .. tostring(runErr))
+            return
+        end
+
+        print("[MGSA] GTASADMIN UCITAN!")
         if type(MGSA_ENTRY__) == "function" then
             MGSA_ENTRY__()
         end

@@ -15,7 +15,11 @@ local function __textWidth(text)
     )
 end
 
-local spaceWidth = __textWidth(" ")
+local spaceWidth = 0
+
+function MGSA_SetSpaceWidth()
+    spaceWidth = __textWidth(" ")
+end
 
 local function __padding(width)
     if not spaceWidth or spaceWidth <= 0 then

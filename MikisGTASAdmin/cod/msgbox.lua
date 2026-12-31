@@ -104,8 +104,9 @@ local function __open(title, text)
     MGSA_DISPLAYTEXT_CACHE = {}
     originalText = text
     messageBoxText = getText(0)
+    MESSAGEBOX_RENDER_INF.longest = 0
     for i, p in pairs(messageBoxText) do
-        local len = MGSARender.getComplexLabelLength(p)
+        local len = MGSARender.getComplexLabelLength(MGSA_FONT_SMALL, p)
         if len > MESSAGEBOX_RENDER_INF.longest then
             MESSAGEBOX_RENDER_INF.longest = len
         end

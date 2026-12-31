@@ -19,7 +19,9 @@ System consists of several modules:
 - Airbreak
 - MiniRadar
 - OBSConnect
-- Bike tweaks
+- AltChat
+- TogglableSniperScope
+- BikeTweaks
 - and many more!
 
 > [!WARNING]

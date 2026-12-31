@@ -4,28 +4,47 @@ local alignment = {
     center = 3,
 }
 
+local function __stripColors(text)
+    return (text:gsub("{%x%x%x%x%x%x}", ""))
+end
+
+local function __textWidth(text)
+    return renderGetFontDrawTextLength(
+        MGSA_FONT,
+        __stripColors(text)
+    )
+end
+
+local spaceWidth = __textWidth(" ")
+
+local function __padding(width)
+    if not spaceWidth or spaceWidth <= 0 then
+        return ""
+    end
+    return string.rep(
+        " ", math.max(
+            0,
+            math.floor(width / spaceWidth + 0.5)
+        )
+    )
+end
+
 local function __align(text, where, count)
     text = tostring(text or "")
     count = tonumber(count) or 0
-
-    local tabWidth = renderGetFontDrawTextLength(MGSA_FONT, "\t")
-    if not tabWidth or tabWidth <= 0 then
+    local width = __textWidth(text)
+    local remaining = math.max(0, count - width)
+    if remaining <= 0 then
         return text
     end
-
-    local width = renderGetFontDrawTextLength(MGSA_FONT, text)
-    local remaining = math.max(0, count - width)
-    local tabs = math.floor(remaining / tabWidth)
-
     if where == alignment.right then
-        return string.rep("\t", tabs) .. text
+        return __padding(remaining) .. text
     elseif where == alignment.center then
-        local left = math.floor(tabs / 2)
-        local right = tabs - left
-        return string.rep("\t", left) .. text .. string.rep("\t", right)
+        local left = remaining / 2
+        local right = remaining - left
+        return __padding(left)..text..__padding(right)
     end
-
-    return text .. string.rep("\t", tabs)
+    return text..__padding(remaining)
 end
 
 local function __ralign(text, c)

@@ -476,7 +476,7 @@ function MGSA_COMMAND_EXECUTE(name, ...)
     return true
 end
 
-local MGSA_SPACING = 8
+local MGSA_SPACING = 50
 local function ISKLJUCENO(locstring)
     return locstring..MGSA_TEXT_FORMAT.ralign(COLOR_PEACH.."[ "..COLOR_RED.."Iskljuceno"..COLOR_PEACH.." ]", MGSA_SPACING)
 end
@@ -484,7 +484,7 @@ local function UKLJUCENO(locstring)
     return locstring..MGSA_TEXT_FORMAT.ralign(COLOR_PEACH.."[ "..COLOR_GREEN.."Ukljuceno"..COLOR_PEACH.." ]", MGSA_SPACING)
 end
 local function MODUL(locstring,nnn)
-    return locstring..MGSA_TEXT_FORMAT.ralign('\n'..COLOR_PINK.." * "..MGSA_TAB..COLOR_NEON_PURPLE..nnn, MGSA_SPACING)
+    return locstring..'\n'..MGSA_TEXT_FORMAT.lalign(COLOR_PINK.." * "..MGSA_TAB..COLOR_NEON_PURPLE..nnn, MGSA_SPACING)
 end
 
 local function STATUS(status,str)
@@ -530,7 +530,7 @@ function MGSA_KOMANDE(params)
 
     INFO = COLOR_PEACH .. "Dostupne komande:\n\n"
     for i, what in ipairs(MGSA_COMMANDS) do
-        INFO = INFO..COLOR_PINK.."* "..COLOR_TURQOISE..(what.name)..MGSA_TAB..MGSA_TAB..COLOR_PEACH..(what.desc)..'\n'
+        INFO = INFO..COLOR_PINK.."* "..COLOR_TURQOISE..MGSA_TEXT_FORMAT.lalign(what.name)..COLOR_PEACH..(what.desc)..'\n'
     end
 
     INFO = INFO..'\n'..COLOR_DARK_TURQOISE.."Sve navedene komande koriste se iskljucivo preko Z konzole!".."\n"
@@ -538,14 +538,14 @@ function MGSA_KOMANDE(params)
     INFO = INFO..'\n'..COLOR_ORANGE.."Ucitani moduli ("..COLOR_RED..tostring(#MGSA_LOADED_MODULES)..COLOR_ORANGE.."):\n"
     for i, modul in ipairs(MGSA_LOADED_MODULES) do
         if modul.name and modul.desc then
-            INFO = INFO..MGSA_TAB..COLOR_YELLOW..'* '..COLOR_BRIGHT_TURQOISE..modul.name..MGSA_TAB..COLOR_PEACH..modul.desc..'\n'
+            INFO = INFO..MGSA_TAB..COLOR_YELLOW..'* '..COLOR_BRIGHT_TURQOISE..MGSA_TEXT_FORMAT.lalign(modul.name)..COLOR_PEACH..modul.desc..'\n'
         end
     end
 
     INFO = INFO..'\n\n'..COLOR_BEAUTIFUL_BLUE.."Trenutno instalirana verzija: "..COLOR_RED.."v"..tostring(MGSA_VERSION)
 
     if not command or command == "" then
-        safe_call(MGSADialog.show,"Informacije",INFO)
+        MGSAMsgBox.open("Informacije", INFO)
         return
     end
 

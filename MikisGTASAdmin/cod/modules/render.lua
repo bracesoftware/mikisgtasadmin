@@ -83,13 +83,14 @@ local font_flag = {
     BORDER = 4,
     SHADOW = 8
 }
+
 local function __getFontFlags()
     return font_flag
 end
-MGSA_FONT = renderCreateFont(FONT_NAME, 10, font_flag.BORDER)
-MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, font_flag.BORDER + font_flag.SHADOW)
-MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, font_flag.BORDER)
 
+MGSA_FONT = renderCreateFont(FONT_NAME, 10, font_flag.BORDER)
+MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, font_flag.BORDER + font_flag.BOLD)
+MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, font_flag.BORDER)
 
 MGSA_FONTS_FAILED = (not MGSA_FONT) or (not MGSA_FONT_BOLD) or (not MGSA_FONT_SMALL)
 

@@ -76,9 +76,20 @@ MGSA_SPECIAL_COLORS = {
 
 MGSA_API.registerFontFile(MGSA_RESOURCE_PATH("font.ttf"))
 local FONT_NAME = "Arial"
-MGSA_FONT = renderCreateFont(FONT_NAME, 10, 5)
-MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, 13)
-MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, 5)
+local font_flag = {
+    NONE = 0,
+    BOLD = 1,
+    ITALICS = 2,
+    BORDER = 4,
+    SHADOW = 8
+}
+local function __getFontFlags()
+    return font_flag
+end
+MGSA_FONT = renderCreateFont(FONT_NAME, 10, font_flag.BORDER)
+MGSA_FONT_BOLD = renderCreateFont(FONT_NAME, 10, font_flag.BORDER + font_flag.SHADOW)
+MGSA_FONT_SMALL = renderCreateFont(FONT_NAME, 8, font_flag.BORDER)
+
 
 MGSA_FONTS_FAILED = (not MGSA_FONT) or (not MGSA_FONT_BOLD) or (not MGSA_FONT_SMALL)
 
@@ -883,5 +894,6 @@ return {
     fadeIn = __fadein,
     fadeOut = __fadeout,
     setFadeAnimationOpacity = __setFadeAnimationOpacity,
-    parseComplexText = __parseComplexText
+    parseComplexText = __parseComplexText,
+    getFontFlags = __getFontFlags,
 }

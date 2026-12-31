@@ -4,10 +4,10 @@ An admin system made of essential scripts required for moderating a server!
 
 Supports SAMP versions:
 
-* 0.3.7-r1
-* 0.3.7-r3
-* 0.3.7-r5
-* 0.3-dl
+* 0.3.7-R1
+* 0.3.7-R3
+* 0.3.7-R5
+* 0.3-DL
 
 > [!NOTE]
 > Does NOT require SAMPFUNCS or MoonAddtions!

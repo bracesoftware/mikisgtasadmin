@@ -8,6 +8,8 @@ local POS = {
 local WIDTH = 800
 local HEIGHT = 400
 local MGSA_MESSAGEBOX_OPEN = false
+local originalText = ""
+local MGSA_DISPLAYTEXT_CACHE = {}
 local COLORS = {
     background = WINDOW_BACKGROUND_COL,
     header = BLACK_TURQOISE,
@@ -72,13 +74,24 @@ local function __close()
     )
 end
 
+local function getText(op)
+    if MGSA_DISPLAYTEXT_CACHE[op] ~= nil then
+        return MGSA_DISPLAYTEXT_CACHE[op]
+    end
+    local text = MGSARender.parseComplexText(originalText, BIJELA, op)
+    MGSA_DISPLAYTEXT_CACHE[op] = text
+    return text
+end
+
 local function __open(title, text)
     if active then
         __close()
     end
     active = true
     render = true
-    messageBoxText = MGSARender.parseComplexText(text, SVIJETLO_SIVA)
+    MGSA_DISPLAYTEXT_CACHE = {}
+    originalText = text
+    messageBoxText = getText(0)
     messageBoxTitle = title
     MGSA_API.setPlayerControllable(false)
 
@@ -177,7 +190,7 @@ local function __render()
         MGSA_RENDER_ALIGNMENT_RIGHT
     )
 
-    for i, line in pairs(messageBoxText) do
+    for i, line in pairs(getText(MESSAGEBOX_INFO.opacity)) do
         MGSARender.renderComplexLabel(
             MGSA_FONT_SMALL, x + 18, y + 47 + (i * 10),
             line,

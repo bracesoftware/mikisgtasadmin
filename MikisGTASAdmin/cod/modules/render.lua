@@ -314,7 +314,7 @@ local function hexToArgb(hex, defaultAlpha)
     return (alpha * 0x1000000) + rgb
 end
 
-local function __parseComplexText(rawText, defaultColor)
+local function __parseComplexText(rawText, defaultColor, opacity)
     defaultColor = defaultColor or 0xFFFFFFFF
     rawText = tostring(rawText or ""):gsub("\r\n", "\n")
     local lines = {}
@@ -322,12 +322,12 @@ local function __parseComplexText(rawText, defaultColor)
     local currentColor = defaultColor
     local function pushSegment(text, color)
         if text ~= "" then
-            table.insert(currentLine, { text = text, color = color })
+            table.insert(currentLine, { text = text, color = __setColorOpacity(color, opacity) })
         end
     end
     local function flushLine()
         if #currentLine == 0 then
-            table.insert(currentLine, { text = "", color = currentColor })
+            table.insert(currentLine, { text = "", color = __setColorOpacity(currentColor, opacity) })
         end
         table.insert(lines, currentLine)
         currentLine = {}

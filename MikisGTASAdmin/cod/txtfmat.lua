@@ -16,6 +16,7 @@ local function __textWidth(text)
 end
 
 local spaceWidth = 0
+local delimiter = "\t"
 
 function MGSA_SetSpaceWidth()
     spaceWidth = __textWidth(" ")
@@ -26,7 +27,7 @@ local function __padding(width)
         return ""
     end
     return string.rep(
-        " ", math.max(
+        delimiter, math.max(
             0,
             math.floor(width / spaceWidth + 0.5)
         )
@@ -35,7 +36,7 @@ end
 
 local function __align(text, where, count)
     text = tostring(text or "")
-    count = __textWidth(string.rep(' ', count))
+    count = __textWidth(string.rep(delimiter, count))
     local width = __textWidth(text)
     local remaining = math.max(0, count - width)
     if remaining <= 0 then

@@ -476,7 +476,7 @@ function MGSA_COMMAND_EXECUTE(name, ...)
     return true
 end
 
-local MGSA_SPACING = 50
+local MGSA_SPACING = 20
 local function ISKLJUCENO(locstring)
     return locstring..MGSA_TEXT_FORMAT.ralign(COLOR_PEACH.."[ "..COLOR_RED.."Iskljuceno"..COLOR_PEACH.." ]", MGSA_SPACING)
 end
@@ -504,7 +504,7 @@ function MGSA_STATUS()
     INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.ALT.name) INFO = STATUS(MGSA_ALT_CHAT, INFO)
     --------------------------------OBS
     INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.OBSCONNECT.name) INFO = STATUS(MGSA_OBS, INFO)
-    INFO = INFO..MGSA_TEXT_FORMAT.ralign(OBS_WEBSOCKET_INFO, MGSA_SPACING)
+    INFO = INFO..MGSA_TEXT_FORMAT.ralign(OBS_WEBSOCKET_INFO, MGSA_SPACING * 2)
     --------------------------------OBS
     INFO = MODUL(INFO, MGSA_SYSTEM_MODULES.RADAR.name) INFO = STATUS(MGSA_MINIRADAR, INFO)
     --------------------------------airbreak

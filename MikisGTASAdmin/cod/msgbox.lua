@@ -173,7 +173,7 @@ local function __render()
     if not render then return end
 
     local tt = getText(MESSAGEBOX_INFO.opacity)
-    HEIGHT = (#tt * MESSAGEBOX_RENDER_INF.font_height) + 60
+    HEIGHT = (#tt * MESSAGEBOX_RENDER_INF.font_height) + 65
 
     local x = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_width - WIDTH) * 0.5) - MESSAGEBOX_INFO.pos.x
     local y = math.floor((MGSA_LOCAL_PLAYER_DATA.rendering.screen_height - HEIGHT) * 0.5) - MESSAGEBOX_INFO.pos.y
@@ -210,7 +210,7 @@ local function __render()
     )
     for i, line in pairs(tt) do
         MGSARender.renderComplexLabel(
-            MGSA_FONT_SMALL, x + 18, y + 30 + (i * MESSAGEBOX_RENDER_INF.font_height),
+            MGSA_FONT_SMALL, x + 18, y + 25 + (i * MESSAGEBOX_RENDER_INF.font_height),
             line,
             MGSA_RENDER_ALIGNMENT_LEFT
         )

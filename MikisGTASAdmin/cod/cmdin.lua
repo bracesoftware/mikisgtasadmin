@@ -279,7 +279,7 @@ local function __loop()
     for i, k in pairs(SPECIAL_SYMBOLS) do
         if wasKeyPressed(i) then
             typeSound()
-            inputText = inputText..(shift and k[1] or k[2])
+            inputText = inputText..(shift and k[2] or k[1])
         end
     end
 

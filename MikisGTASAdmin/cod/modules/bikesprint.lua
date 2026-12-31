@@ -170,7 +170,7 @@ end
 local function maxbjc(param)
     local maxc = tonumber(param)
 
-    if not maxc or maxc < MINIMUM_BIKE_CHARGE or maxc > 99999 or maxc % 1 ~= 0 then
+    if not maxc or maxc == nil or maxc < MINIMUM_BIKE_CHARGE or maxc > 99999 or maxc % 1 ~= 0 then
         sendWarningMessage(string.format("Koristi: maxbjc [%d-99999]",MINIMUM_BIKE_CHARGE))
         return
     end

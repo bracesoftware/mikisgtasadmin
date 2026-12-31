@@ -340,9 +340,46 @@ local function __load()
     MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.OBSCONNECT)
 end
 
+local function __obspw(params)
+    MGSA_OBS_PASSWORD = tostring(params)
+    if not MGSA_OBS_PASSWORD or MGSA_OBS_PASSWORD == nil or type(MGSA_OBS_PASSWORD) ~= "string" then
+        sendWarningMessage("Koristi: "..MGSA_COMMAND_NAMES.OBS_PW.." [sifra od 4+ karaktera]")
+        return
+    end
+    if string.len(MGSA_OBS_PASSWORD) < 4 then
+        sendErrorMessage("Sifra za OBS mora sadrzati barem 4+ karaktera!")
+        return
+    end
+    sendInfoMessage("Uspjesno ste postavili sifru za OBS: "..MGSA_OBS_PASSWORD)
+    MGSA_CONFIG.saveString(MGSA_COMMAND_NAMES.OBS_PW, MGSA_OBS_PASSWORD)
+end
+
+local function __obshost(params)
+    MGSA_OBS_HOSTNAME = tostring(params)
+    if not MGSA_OBS_HOSTNAME or MGSA_OBS_HOSTNAME == nil or type(MGSA_OBS_HOSTNAME) ~= "string" then
+        sendWarningMessage("Koristi: "..MGSA_COMMAND_NAMES.OBS_HOST.." [host]")
+        return
+    end
+    sendInfoMessage("Uspjesno ste postavili host za OBS: "..MGSA_OBS_HOSTNAME)
+    MGSA_CONFIG.saveString(MGSA_COMMAND_NAMES.OBS_HOST, MGSA_OBS_HOSTNAME)
+end
+
+local function __obsport(params)
+    MGSA_OBS_PORT = tonumber(params)
+    if not MGSA_OBS_PORT or MGSA_OBS_PORT == nil or type(MGSA_OBS_PORT) ~= "number" then
+        sendWarningMessage("Koristi: "..MGSA_COMMAND_NAMES.OBS_PORT.." [port]")
+        return
+    end
+    sendInfoMessage("Uspjesno ste postavili port za OBS: "..MGSA_OBS_PORT)
+    MGSA_CONFIG.saveInteger(MGSA_COMMAND_NAMES.OBS_PORT, MGSA_OBS_PORT)
+end
+
 return {
     load = __load,
     toggleModule = __toggleModule,
     status = __status,
-    toggle = __toggle
+    toggle = __toggle,
+    obs_host = __obshost,
+    obs_pw = __obspw,
+    obs_port = __obsport,
 }

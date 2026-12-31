@@ -123,6 +123,9 @@ MGSA_COMMAND_NAMES = {
     SNIPERSCOPE = "sniperscope",
     --
     MAX_CHARGE = "maxbjc",
+    OBS_PW = "obs-pw",
+    OBS_HOST = "obs-host",
+    OBS_PORT = "obs-port",
 }
 
 --------------LIBRARIES-----------
@@ -263,6 +266,11 @@ MGSA_SYSTEM_MODULES = {
         name = "TogglableSniperScope",
         desc = "Ne morate drzati RMB da vam je nisan snajpera prikazan na ekranu.",
         id = "sniperscope"
+    },
+    MSGBOX = {
+        name = "MessageBox",
+        desc = "Lijepi moderni dijalozi koji sluze za prikazivanje informacija.",
+        id = "msgbox"
     }
 }
 --------MODULI cfg
@@ -277,6 +285,10 @@ MGSA_QUICK_TURN = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.QT.id, true)
 MGSA_SNIPER_SCOPE = MGSA_CONFIG.loadBoolean(MGSA_SYSTEM_MODULES.SNIPERSCOPE.id, false)
 
 MGSA_BIKEJUMP_MAXCHARGE = MGSA_CONFIG.loadInteger(MGSA_COMMAND_NAMES.MAX_CHARGE,9999)
+
+MGSA_OBS_HOSTNAME = MGSA_CONFIG.loadString(MGSA_COMMAND_NAMES.OBS_HOST,"127.0.0.1")
+MGSA_OBS_PORT = MGSA_CONFIG.loadInteger(MGSA_COMMAND_NAMES.OBS_PORT, 4455)
+MGSA_OBS_PASSWORD = MGSA_CONFIG.loadString(MGSA_COMMAND_NAMES.OBS_PW, "qwertz")
 
 --*************************************************************
 function sendFormattedChat(fullMessage)
@@ -372,7 +384,6 @@ MGSASprinthookHandle = MGSA_STATIC_INCLUDE("modules/sprinthook.lua")
 MGSASkin = MGSA_STATIC_INCLUDE("modules/skin.lua")
 MGSAWallhack = MGSA_STATIC_INCLUDE("modules/wh.lua")
 MGSASpecHack = MGSA_STATIC_INCLUDE("modules/spec.lua")
-MGSA_STATIC_INCLUDE("dynamic/obscfg.lua")
 MGSAObsConnect = MGSA_STATIC_INCLUDE("modules/obsconnect.lua")
 MGSAMiniRadar = MGSA_STATIC_INCLUDE("modules/radar.lua")
 MGSAAirBreak = MGSA_STATIC_INCLUDE("modules/airb.lua")
@@ -601,6 +612,7 @@ function MGSA_UPDATE()
     MGSA_MESSAGEBOX_RENDERED = MGSAMsgBox.isMessageBoxOpen()
     MGSA_COMMANDCONSOLE_RENDERED = MGSACommandInput.isCommandConsoleOpen()
     displayRadar(not MGSA_MINIRADAR)
+    MGSA_API.setPlayerControllable(MGSA_COMMANDCONSOLE_RENDERED or MGSA_MESSAGEBOX_RENDERED)
 end
 
 MGSA_CPS_TIMER = MGSA_CHRONO.task(
@@ -850,6 +862,33 @@ function MGSA_ENTRY()
             warn = false,
             args = false,
             desc = "Ukljucujete/iskljucujete sniper scope modul - sniper scope toggle mode!"
+        }
+    )
+    MGSA_REGISTER_COMMAND(
+        {
+            name = MGSA_COMMAND_NAMES.OBS_HOST,
+            func = MGSAObsConnect.obs_host,
+            warn = false,
+            args = true,
+            desc = "Postavljate host za OBS konekciju!"
+        }
+    )
+    MGSA_REGISTER_COMMAND(
+        {
+            name = MGSA_COMMAND_NAMES.OBS_PORT,
+            func = MGSAObsConnect.obs_port,
+            warn = false,
+            args = true,
+            desc = "Postavljate port za OBS konekciju!"
+        }
+    )
+    MGSA_REGISTER_COMMAND(
+        {
+            name = MGSA_COMMAND_NAMES.OBS_PW,
+            func = MGSAObsConnect.obs_pw,
+            warn = false,
+            args = true,
+            desc = "Postavljate sifru za OBS konekciju!"
         }
     )
     -------------------------

@@ -42,6 +42,7 @@ local MESSAGEBOX_INFO = {
 
 local function __load()
     MESSAGEBOX_RENDER_INF.font_height = renderGetFontDrawHeight(MGSA_FONT_SMALL)
+    MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.MSGBOX)
 end
 
 local function __isOpen()
@@ -53,9 +54,6 @@ local function __close()
         return
     end
     active = false
-    MGSA_CHRONO.task(0.2, function ()
-        MGSA_API.setPlayerControllable(true)
-    end, false)
 
     if MESSAGEBOX_INFO.timer ~= nil then
         MGSA_CHRONO.kill(MESSAGEBOX_INFO.timer)
@@ -113,7 +111,6 @@ local function __open(title, text)
     end
     WIDTH = 60 + MESSAGEBOX_RENDER_INF.longest
     messageBoxTitle = title
-    MGSA_API.setPlayerControllable(false)
 
     if MESSAGEBOX_INFO.timer ~= nil then
         MGSA_CHRONO.kill(MESSAGEBOX_INFO.timer)

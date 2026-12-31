@@ -10,8 +10,6 @@ return {
     "MikisGTASAdmin/cod/cfg.lua",
     "MikisGTASAdmin/cod/msgbox.lua",
 
-    "MikisGTASAdmin/cod/dynamic/obscfg.lua",
-
     "MikisGTASAdmin/cod/modules/alt.lua",
     "MikisGTASAdmin/cod/modules/bikesprint.lua",
     "MikisGTASAdmin/cod/modules/dialog.lua",

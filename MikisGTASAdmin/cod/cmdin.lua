@@ -1,6 +1,5 @@
 local active = false
 local inputText = ""
-local maxLength = 96
 local render = false
 
 local POS = {
@@ -55,7 +54,6 @@ local function __open()
     active = true
     render = true
 
-    MGSA_API.setPlayerControllable(false)
     MGSAAltChat.send(
         {
             {
@@ -114,9 +112,6 @@ local function __close()
     active = false
     inputText = ""
 
-    MGSA_CHRONO.task(0.2, function ()
-        MGSA_API.setPlayerControllable(true)
-    end, false)
     MGSAAltChat.send(
         {
             {
@@ -184,6 +179,34 @@ local function __execute()
     return true
 end
 
+local SPECIAL_SYMBOLS = {
+    [0xBD] = { "-", "_" },   -- - / _
+    [0xBB] = { "=", "+" },   -- = / +
+    [0xBF] = { "/", "?" },   -- / / ?
+    [0xBE] = { ".", ">" },   -- . / >
+    [0xBC] = { ",", "<" },   -- , / <
+    [0xBA] = { ";", ":" },   -- ; / :
+    [0xDE] = { "'", "\"" },  -- ' / "
+    [0xDB] = { "[", "{" },   -- [ / {
+    [0xDD] = { "]", "}" },   -- ] / }
+    [0xDC] = { "\\", "|" },  -- \ / |
+    [0xC0] = { "`", "~" },   -- ` / ~
+}
+
+local SHIFT_NUMBERS = {
+    [0x30] = ")",
+    [0x31] = "!",
+    [0x32] = "@",
+    [0x33] = "#",
+    [0x34] = "$",
+    [0x35] = "%",
+    [0x36] = "^",
+    [0x37] = "&",
+    [0x38] = "*",
+    [0x39] = "(",
+}
+
+
 local function __loop()
     if not active then
         if (
@@ -238,31 +261,46 @@ local function __loop()
         end
     end
 
+    local shift = isKeyDown(MGSA_KEY_SHIFT) or isKeyDown(MGSA_KEY_LSHIFT) or isKeyDown(MGSA_KEY_RSHIFT)
+
     for i = 0, 9 do
         local key = 0x30 + i
-        if wasKeyPressed(key) and #inputText < maxLength then
-            inputText = inputText .. tostring(i)
+        local kk = wasKeyPressed(key)
+        if kk and shift then
+            inputText = inputText..tostring(SHIFT_NUMBERS[key])
             typeSound()
+        end
+        if kk and not shift then
+            inputText = inputText..tostring(i)
+            typeSound()
+        end
+    end
+
+    for i, k in pairs(SPECIAL_SYMBOLS) do
+        if wasKeyPressed(i) then
+            typeSound()
+            inputText = inputText..(shift and k[1] or k[2])
         end
     end
 
     for i = 0, 25 do
         local key = 0x41 + i
-        if wasKeyPressed(key) and #inputText < maxLength then
+        if wasKeyPressed(key) then
             local shift = isKeyDown(0x10) or isKeyDown(0xA0) or isKeyDown(0xA1)
             local char = string.char(65 + i)
             if not shift then
                 char = char:lower()
             end
-            inputText = inputText .. char
+            inputText = inputText..char
             typeSound()
         end
     end
 
-    if wasKeyPressed(MGSA_KEY_SPACE) and #inputText < maxLength then
+    if wasKeyPressed(MGSA_KEY_SPACE) then
         inputText = inputText .. " "
         typeSound()
     end
+
 end
 
 local function __isCommandConsoleOpen() return MGSA_COMMAND_CONSOLE_OPEN end

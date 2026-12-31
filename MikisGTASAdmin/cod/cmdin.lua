@@ -291,7 +291,7 @@ local function __render()
         MGSARender.setColorOpacity(COLORS.header, CONSOLE_INFO.opacity)
     )
     renderFontDrawText(
-        MGSA_FONT,
+        MGSA_FONT_BOLD,
         MGSA_PROJECT_NAME,
         x + 16, y + 11,
         MGSARender.setColorOpacity(COLORS.title, CONSOLE_INFO.opacity)

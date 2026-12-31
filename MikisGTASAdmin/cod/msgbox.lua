@@ -174,7 +174,7 @@ local function __render()
         MGSARender.setColorOpacity(MGSA_STICKMAN_COLOR, MESSAGEBOX_INFO.opacity)
     )
     renderFontDrawText(--naslov
-        MGSA_FONT,
+        MGSA_FONT_BOLD,
         MGSA_PROJECT_NAME,
         x + 12, y + 3,
         MGSARender.setColorOpacity(COLORS.title, MESSAGEBOX_INFO.opacity)

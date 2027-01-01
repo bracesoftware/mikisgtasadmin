@@ -1,5 +1,6 @@
 local n = 0
-
+local KEY_JUMP = 14
+local KEY_SPRINT = 16
 local function __toggle()
     MGSA_SPRINTHOOK = not MGSA_SPRINTHOOK
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.SPRINTHOOK.id, MGSA_SPRINTHOOK)
@@ -25,15 +26,26 @@ local function __load()
     MGSA_LOADED_MODULE(MGSA_SYSTEM_MODULES.SPRINTHOOK)
 end
 
+local function allowbunnyhop()
+    if isCharOnFoot(PLAYER_PED) then
+        if isButtonPressed(PLAYER_HANDLE, KEY_JUMP) then
+            setGameKeyState(KEY_SPRINT, 0)
+        end
+    end
+end
+
 local function __loop()
     if not MGSA_SPRINTHOOK then
         setPlayerNeverGetsTired(PLAYER_HANDLE, false)
         return
     end
 
+    --allowing bh on anti bh servers
+    allowbunnyhop()
+    --infrun
     setPlayerNeverGetsTired(PLAYER_HANDLE, true)
-
-    if MGSA_SPRINTHOOK and isCharOnFoot(PLAYER_PED) then
+    --sprinthook
+    if isCharOnFoot(PLAYER_PED) then
         if isButtonPressed(PLAYER_HANDLE, 16) then
             local c = os.clock()
             if c >= n then

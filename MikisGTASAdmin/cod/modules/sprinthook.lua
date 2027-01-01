@@ -38,6 +38,7 @@ local function allowbunnyhop()
         ENABLE_SPRINT_TASK = MGSA_CHRONO.task(
             1.0, function (id)
                 DISABLE_SPRINT = false
+                ENABLE_SPRINT_TASK = nil
             end, false
         )
     end

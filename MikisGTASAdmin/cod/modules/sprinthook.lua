@@ -1,6 +1,8 @@
 local n = 0
 local KEY_JUMP = 14
 local KEY_SPRINT = 16
+local DISABLE_SPRINT = false
+local ENABLE_SPRINT_TASK = nil
 local function __toggle()
     MGSA_SPRINTHOOK = not MGSA_SPRINTHOOK
     MGSA_CONFIG.saveBoolean(MGSA_SYSTEM_MODULES.SPRINTHOOK.id, MGSA_SPRINTHOOK)
@@ -28,6 +30,18 @@ end
 
 local function allowbunnyhop()
     if isButtonPressed(PLAYER_HANDLE, KEY_JUMP) then
+        DISABLE_SPRINT = true
+        if ENABLE_SPRINT_TASK ~= nil then
+            MGSA_CHRONO.kill(ENABLE_SPRINT_TASK)
+            ENABLE_SPRINT_TASK = nil
+        end
+        ENABLE_SPRINT_TASK = MGSA_CHRONO.task(
+            1.0, function (id)
+                DISABLE_SPRINT = false
+            end, false
+        )
+    end
+    if DISABLE_SPRINT then
         setGameKeyState(KEY_SPRINT, 0)
     end
 end

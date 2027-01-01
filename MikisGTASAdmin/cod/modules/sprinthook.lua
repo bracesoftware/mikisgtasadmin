@@ -27,10 +27,8 @@ local function __load()
 end
 
 local function allowbunnyhop()
-    if isCharOnFoot(PLAYER_PED) then
-        if isButtonPressed(PLAYER_HANDLE, KEY_JUMP) then
-            setGameKeyState(KEY_SPRINT, 0)
-        end
+    if isButtonPressed(PLAYER_HANDLE, KEY_JUMP) then
+        setGameKeyState(KEY_SPRINT, 0)
     end
 end
 
@@ -39,21 +37,22 @@ local function __loop()
         setPlayerNeverGetsTired(PLAYER_HANDLE, false)
         return
     end
+    if not isCharOnFoot(PLAYER_PED) then
+        return
+    end
 
     --allowing bh on anti bh servers
     allowbunnyhop()
     --infrun
     setPlayerNeverGetsTired(PLAYER_HANDLE, true)
     --sprinthook
-    if isCharOnFoot(PLAYER_PED) then
-        if isButtonPressed(PLAYER_HANDLE, 16) then
-            local c = os.clock()
-            if c >= n then
-                setGameKeyState(16, 255)
-                n = c + 0.04
-            else
-                setGameKeyState(16, 0)
-            end
+    if isButtonPressed(PLAYER_HANDLE, KEY_SPRINT) then
+        local c = os.clock()
+        if c >= n then
+            setGameKeyState(KEY_SPRINT, 255)
+            n = c + 0.04
+        else
+            setGameKeyState(KEY_SPRINT, 0)
         end
     end
 end

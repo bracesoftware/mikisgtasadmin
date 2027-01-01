@@ -142,7 +142,7 @@ local function __bikeJump__()
     local veh = MGSA_API.gtasaGetPlayerVehiclePointer(ped)
     if veh == nil or veh == 0 then return end
     ---------------------
-    local lalt = isKeyDown(MGSA_KEY_LALT)
+    local lalt = isButtonPressed(PLAYER_HANDLE, MGSA_GAME_KEY_CODES.INVEH.BIKEJUMP)--isKeyDown(MGSA_KEY_LALT)
     if lalt then
         if not (getCharHeightAboveGround(PLAYER_PED) >= 1.5) and MGSA_CHARGE < MGSA_BIKEJUMP_MAXCHARGE then
             MGSA_CHARGE = MGSA_CHARGE + 1

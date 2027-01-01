@@ -218,7 +218,7 @@ MGSA_SYSTEM_MODULES = {
         name = "Bike Tweaks",
         desc = "Omogucava razne hackove vezane za biciklo."
         ..'\n'..MGSA_TAB..MGSA_TAB.."- R za automatski sprint."
-        ..'\n'..MGSA_TAB..MGSA_TAB.."- LALT za visoki skok/bike bunnyhop.",
+        ..'\n'..MGSA_TAB..MGSA_TAB.."- Drzite postavljeni taster za skok na biciklu za visoki skok/bike bunnyhop.",
         id = "biketweaks"
     },
     DIALOG = {
@@ -253,9 +253,9 @@ MGSA_SYSTEM_MODULES = {
         id = "spechack"
     },
     SPRINTHOOK = {
-        name = "Sprinthook",
+        name = "BetterSprint",
         desc = "Pruza automatsko brzo trcanje pri cemu se ne mozete umoriti.",
-        id = "sprinthook"
+        id = "bsprint"
     },
     WH = {
         name = "Wallhack",

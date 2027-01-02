@@ -120,6 +120,9 @@ function MGSA_Update(githubinf,roooooot,downfunc)
         FINALIZE_UPDATE(githubinf,roooooot,downfunc,"nil")
         return false
     end
+
+    local lmaoxd = MGSA_SAMP_API.GetSAMPVersionIdentifier()
+
     MGSA_CNetGame = MGSA_SAMP_API.require("CNetGame", true)
     MGSA_CInput = MGSA_SAMP_API.require("CInput", true)
     MGSA_CRemotePlayer = MGSA_SAMP_API.require("CRemotePlayer", true)
@@ -133,6 +136,7 @@ function MGSA_Update(githubinf,roooooot,downfunc)
 
     print("[MGSA] PROVJERAVAM AZURIRANJA...")
     MGSA_SAMPMSG("Provjeravam azuriranja...")
+    MGSA_SAMPMSG("Detektirana SAMP verzija: "..lmaoxd)
 
     local VERSION_NOW = "-"
     local VERSION_ON_SERVER = "--"

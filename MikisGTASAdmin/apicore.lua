@@ -14,7 +14,7 @@ end
 state = { status = 'loading', cache = {}, loading = {} }
 rawset(_G, REGISTRY_KEY, state)
 
-local MODULES = {}
+MGSA_SAMPAPICORE_MODULES = {}
 local CACHE = state.cache
 
 local REAL_REQUIRE = require
@@ -56,14 +56,14 @@ local function __resolve_key(name)
 
     name = name:gsub('/', '.')
 
-    if MODULES[name] then return name end
+    if MGSA_SAMPAPICORE_MODULES[name] then return name end
 
     local api = state.api
     if api and api.GetSAMPVersion then
         local ver = VERSION_MAP[api.GetSAMPVersion()]
         if ver then
             local candidate = ver .. '.' .. name
-            if MODULES[candidate] then return candidate end
+            if MGSA_SAMPAPICORE_MODULES[candidate] then return candidate end
         end
     end
 
@@ -121,7 +121,7 @@ __bundle_require = function(key)
         error('[MGSA SAMPAPI] Circular dependency: ' .. tostring(key), 0)
     end
 
-    local loader = MODULES[key]
+    local loader = MGSA_SAMPAPICORE_MODULES[key]
 
     if not loader then
         local msg = '[MGSA SAMPAPI] MODULE NOT INCLUDED IN BUNDLE: ' .. tostring(key)
@@ -196,7 +196,7 @@ __bundle_require = function(key)
     return result
 end
 
-MODULES['metatype'] = function()
+MGSA_SAMPAPICORE_MODULES['metatype'] = function()
     -- SOURCE MODULE: metatype
     --[[
     	Project: SA Memory (Available from https://blast.hk/)
@@ -301,7 +301,7 @@ MODULES['metatype'] = function()
     return module
 end
 
-MODULES['shared'] = function()
+MGSA_SAMPAPICORE_MODULES['shared'] = function()
     -- SOURCE MODULE: shared
     --[[
     	Project: SA Memory (Available from https://blast.hk/)
@@ -369,7 +369,7 @@ MODULES['shared'] = function()
     return module
 end
 
-MODULES['CPoint'] = function()
+MGSA_SAMPAPICORE_MODULES['CPoint'] = function()
     -- SOURCE MODULE: CPoint
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -392,7 +392,7 @@ MODULES['CPoint'] = function()
     ]]
 end
 
-MODULES['sha'] = (
+MGSA_SAMPAPICORE_MODULES['sha'] = (
     function()
         --------------------------------------------------------------------------------------------------------------------------
         -- sha2.lua
@@ -6018,7 +6018,7 @@ MODULES['sha'] = (
         end
 )
 
-MODULES['uuid'] = (
+MGSA_SAMPAPICORE_MODULES['uuid'] = (
     function()
         ---------------------------------------------------------------------------------------
         -- Copyright 2012 Rackspace (original), 2013-2021 Thijs Schreijer (modifications)
@@ -6239,7 +6239,7 @@ MODULES['uuid'] = (
     end
 )
 
-MODULES['CVector'] = function()
+MGSA_SAMPAPICORE_MODULES['CVector'] = function()
     -- SOURCE MODULE: CVector
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6264,7 +6264,7 @@ MODULES['CVector'] = function()
     ]]
 end
 
-MODULES['CRect'] = function()
+MGSA_SAMPAPICORE_MODULES['CRect'] = function()
     -- SOURCE MODULE: CRect
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6290,7 +6290,7 @@ MODULES['CRect'] = function()
     ]]
 end
 
-MODULES['CMatrix'] = function()
+MGSA_SAMPAPICORE_MODULES['CMatrix'] = function()
     -- SOURCE MODULE: CMatrix
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6322,7 +6322,7 @@ MODULES['CMatrix'] = function()
     ]]
 end
 
-MODULES['init'] = function()
+MGSA_SAMPAPICORE_MODULES['init'] = function()
     -- SOURCE MODULE: init
     --[[
         Project: SAMP-API.lua <https://github.com/imring/SAMP-API.lua>
@@ -6449,6 +6449,13 @@ MODULES['init'] = function()
         end
         return shared.require(mod)
     end
+    function module.GetSAMPVersionIdentifier()
+        local v = module.GetSAMPVersion()
+        if versionPaths[v] ~= nil then
+            return versionPaths[v]
+        end
+        return 'nil'
+    end
     
     module.GetSAMPVersion()
     function module.GetSAMPVersionName()
@@ -6459,7 +6466,7 @@ MODULES['init'] = function()
     return module
 end
 
-MODULES['v037r1.AimStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.AimStuff'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.AimStuff
     --[[
@@ -6548,7 +6555,7 @@ MODULES['v037r1.AimStuff'] = function()
     }
 end
 
-MODULES['v037r1.Animation'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.Animation'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.Animation
     --[[
@@ -6588,7 +6595,7 @@ MODULES['v037r1.Animation'] = function()
     
 end
 
-MODULES['v037r1.CActor'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CActor'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CActor
     --[[
@@ -6652,7 +6659,7 @@ MODULES['v037r1.CActor'] = function()
     }
 end
 
-MODULES['v037r1.CActorPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CActorPool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CActorPool
     --[[
@@ -6729,7 +6736,7 @@ MODULES['v037r1.CActorPool'] = function()
     }
 end
 
-MODULES['v037r1.CAudio'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CAudio'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CAudio
     --[[
@@ -6770,7 +6777,7 @@ MODULES['v037r1.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MODULES['v037r1.CAudioStream'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CAudioStream'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CAudioStream
     --[[
@@ -6846,7 +6853,7 @@ MODULES['v037r1.CAudioStream'] = function()
     }
 end
 
-MODULES['v037r1.CCamera'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CCamera'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CCamera
     --[[
@@ -6907,7 +6914,7 @@ MODULES['v037r1.CCamera'] = function()
     }
 end
 
-MODULES['v037r1.CChat'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CChat'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CChat
     --[[
@@ -7039,7 +7046,7 @@ MODULES['v037r1.CChat'] = function()
     }
 end
 
-MODULES['v037r1.CChatBubble'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CChatBubble'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CChatBubble
     --[[
@@ -7101,7 +7108,7 @@ MODULES['v037r1.CChatBubble'] = function()
     }
 end
 
-MODULES['v037r1.CConfig'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CConfig'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CConfig
     --[[
@@ -7194,7 +7201,7 @@ MODULES['v037r1.CConfig'] = function()
     }
 end
 
-MODULES['v037r1.CDeathWindow'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CDeathWindow'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CDeathWindow
     --[[
@@ -7274,7 +7281,7 @@ MODULES['v037r1.CDeathWindow'] = function()
     }
 end
 
-MODULES['v037r1.CDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CDialog'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CDialog
     --[[
@@ -7353,7 +7360,7 @@ MODULES['v037r1.CDialog'] = function()
     }
 end
 
-MODULES['v037r1.CEntity'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CEntity'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CEntity
     --[[
@@ -7435,7 +7442,7 @@ MODULES['v037r1.CEntity'] = function()
     }
 end
 
-MODULES['v037r1.CFonts'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CFonts'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CFonts
     --[[
@@ -7502,7 +7509,7 @@ MODULES['v037r1.CFonts'] = function()
     }
 end
 
-MODULES['v037r1.CGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CGame'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CGame
     --[[
@@ -7670,7 +7677,7 @@ MODULES['v037r1.CGame'] = function()
     }
 end
 
-MODULES['v037r1.CGangZonePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CGangZonePool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CGangZonePool
     --[[
@@ -7739,7 +7746,7 @@ MODULES['v037r1.CGangZonePool'] = function()
     }
 end
 
-MODULES['v037r1.CHelpDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CHelpDialog'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CHelpDialog
     --[[
@@ -7786,7 +7793,7 @@ MODULES['v037r1.CHelpDialog'] = function()
     }
 end
 
-MODULES['v037r1.CHttpClient'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CHttpClient'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CHttpClient
     --[[
@@ -7897,7 +7904,7 @@ MODULES['v037r1.CHttpClient'] = function()
     }
 end
 
-MODULES['v037r1.CInput'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CInput'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CInput
     --[[
@@ -7981,7 +7988,7 @@ MODULES['v037r1.CInput'] = function()
     }
 end
 
-MODULES['v037r1.CLabel'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CLabel'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CLabel
     --[[
@@ -8037,7 +8044,7 @@ MODULES['v037r1.CLabel'] = function()
     }
 end
 
-MODULES['v037r1.CLabelPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CLabelPool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CLabelPool
     --[[
@@ -8105,7 +8112,7 @@ MODULES['v037r1.CLabelPool'] = function()
     }
 end
 
-MODULES['v037r1.CLicensePlate'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CLicensePlate'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CLicensePlate
     --[[
@@ -8165,7 +8172,7 @@ MODULES['v037r1.CLicensePlate'] = function()
     }
 end
 
-MODULES['v037r1.CLocalPlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CLocalPlayer'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CLocalPlayer
     --[[
@@ -8417,7 +8424,7 @@ MODULES['v037r1.CLocalPlayer'] = function()
     }
 end
 
-MODULES['v037r1.CMenu'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CMenu'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CMenu
     --[[
@@ -8495,7 +8502,7 @@ MODULES['v037r1.CMenu'] = function()
     }
 end
 
-MODULES['v037r1.CMenuPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CMenuPool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CMenuPool
     --[[
@@ -8554,7 +8561,7 @@ MODULES['v037r1.CMenuPool'] = function()
     }
 end
 
-MODULES['v037r1.CNetGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CNetGame'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CNetGame
     --[[
@@ -8771,7 +8778,7 @@ MODULES['v037r1.CNetGame'] = function()
     }
 end
 
-MODULES['v037r1.CNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CNetStats'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CNetStats
     --[[
@@ -8823,7 +8830,7 @@ MODULES['v037r1.CNetStats'] = function()
     }
 end
 
-MODULES['v037r1.CObject'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CObject'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CObject
     --[[
@@ -8978,7 +8985,7 @@ MODULES['v037r1.CObject'] = function()
     }
 end
 
-MODULES['v037r1.CObjectEdit'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CObjectEdit'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CObjectEdit
     --[[
@@ -9105,7 +9112,7 @@ MODULES['v037r1.CObjectEdit'] = function()
     }
 end
 
-MODULES['v037r1.CObjectMaterialText'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CObjectMaterialText'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CObjectMaterialText
     --[[
@@ -9157,7 +9164,7 @@ MODULES['v037r1.CObjectMaterialText'] = function()
     }
 end
 
-MODULES['v037r1.CObjectPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CObjectPool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CObjectPool
     --[[
@@ -9228,7 +9235,7 @@ MODULES['v037r1.CObjectPool'] = function()
     }
 end
 
-MODULES['v037r1.CObjectSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CObjectSelection'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CObjectSelection
     --[[
@@ -9281,7 +9288,7 @@ MODULES['v037r1.CObjectSelection'] = function()
     }
 end
 
-MODULES['v037r1.CPed'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CPed'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CPed
     --[[
@@ -9491,7 +9498,7 @@ MODULES['v037r1.CPed'] = function()
     }
 end
 
-MODULES['v037r1.CPickupPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CPickupPool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CPickupPool
     --[[
@@ -9572,7 +9579,7 @@ MODULES['v037r1.CPickupPool'] = function()
     }
 end
 
-MODULES['v037r1.CPlayerInfo'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CPlayerInfo'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CPlayerInfo
     --[[
@@ -9635,7 +9642,7 @@ MODULES['v037r1.CPlayerInfo'] = function()
     }
 end
 
-MODULES['v037r1.CPlayerPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CPlayerPool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CPlayerPool
     --[[
@@ -9740,7 +9747,7 @@ MODULES['v037r1.CPlayerPool'] = function()
     }
 end
 
-MODULES['v037r1.CPlayerTags'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CPlayerTags'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CPlayerTags
     --[[
@@ -9799,7 +9806,7 @@ MODULES['v037r1.CPlayerTags'] = function()
     }
 end
 
-MODULES['v037r1.CRemotePlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CRemotePlayer'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CRemotePlayer
     --[[
@@ -9971,7 +9978,7 @@ MODULES['v037r1.CRemotePlayer'] = function()
     }
 end
 
-MODULES['v037r1.CScoreboard'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CScoreboard'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CScoreboard
     --[[
@@ -10037,7 +10044,7 @@ MODULES['v037r1.CScoreboard'] = function()
     }
 end
 
-MODULES['v037r1.CSpawnScreen'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CSpawnScreen'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CSpawnScreen
     --[[
@@ -10097,7 +10104,7 @@ MODULES['v037r1.CSpawnScreen'] = function()
     }
 end
 
-MODULES['v037r1.CSrvNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CSrvNetStats'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CSrvNetStats
     --[[
@@ -10149,7 +10156,7 @@ MODULES['v037r1.CSrvNetStats'] = function()
     }
 end
 
-MODULES['v037r1.CTextDraw'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CTextDraw'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CTextDraw
     --[[
@@ -10276,7 +10283,7 @@ MODULES['v037r1.CTextDraw'] = function()
     }
 end
 
-MODULES['v037r1.CTextDrawPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CTextDrawPool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CTextDrawPool
     --[[
@@ -10332,7 +10339,7 @@ MODULES['v037r1.CTextDrawPool'] = function()
     }
 end
 
-MODULES['v037r1.CTextDrawSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CTextDrawSelection'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CTextDrawSelection
     --[[
@@ -10379,7 +10386,7 @@ MODULES['v037r1.CTextDrawSelection'] = function()
     }
 end
 
-MODULES['v037r1.CVehicle'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CVehicle'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CVehicle
     --[[
@@ -10511,7 +10518,7 @@ MODULES['v037r1.CVehicle'] = function()
     }
 end
 
-MODULES['v037r1.CVehiclePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.CVehiclePool'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.CVehiclePool
     --[[
@@ -10618,7 +10625,7 @@ MODULES['v037r1.CVehiclePool'] = function()
     }
 end
 
-MODULES['v037r1.Commands'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.Commands'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.Commands
     --[[
@@ -10687,7 +10694,7 @@ MODULES['v037r1.Commands'] = function()
     }
 end
 
-MODULES['v037r1.ControllerState'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.ControllerState'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.ControllerState
     --[[
@@ -10737,7 +10744,7 @@ MODULES['v037r1.ControllerState'] = function()
     
 end
 
-MODULES['v037r1.Debug'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.Debug'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.Debug
     --[[
@@ -10774,7 +10781,7 @@ MODULES['v037r1.Debug'] = function()
     }
 end
 
-MODULES['v037r1.DebugScript'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.DebugScript'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.DebugScript
     --[[
@@ -10822,7 +10829,7 @@ MODULES['v037r1.DebugScript'] = function()
     }
 end
 
-MODULES['v037r1.Exception'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.Exception'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.Exception
     --[[
@@ -10865,7 +10872,7 @@ MODULES['v037r1.Exception'] = function()
     }
 end
 
-MODULES['v037r1.GUI'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.GUI'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.GUI
     --[[
@@ -10914,7 +10921,7 @@ MODULES['v037r1.GUI'] = function()
     }
 end
 
-MODULES['v037r1.InputHandler'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.InputHandler'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.InputHandler
     --[[
@@ -10955,7 +10962,7 @@ MODULES['v037r1.InputHandler'] = function()
     }
 end
 
-MODULES['v037r1.KeyStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.KeyStuff'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.KeyStuff
     --[[
@@ -11010,7 +11017,7 @@ MODULES['v037r1.KeyStuff'] = function()
     }
 end
 
-MODULES['v037r1.RPC'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.RPC'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.RPC
     --[[
@@ -11157,7 +11164,7 @@ MODULES['v037r1.RPC'] = function()
     }
 end
 
-MODULES['v037r1.Scripting'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.Scripting'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.Scripting
     --[[
@@ -11207,7 +11214,7 @@ MODULES['v037r1.Scripting'] = function()
     }
 end
 
-MODULES['v037r1.Settings'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.Settings'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.Settings
     --[[
@@ -11259,7 +11266,7 @@ MODULES['v037r1.Settings'] = function()
     }
 end
 
-MODULES['v037r1.SpecialAction'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.SpecialAction'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.SpecialAction
     --[[
@@ -11303,7 +11310,7 @@ MODULES['v037r1.SpecialAction'] = function()
     
 end
 
-MODULES['v037r1.Synchronization'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.Synchronization'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.Synchronization
     --[[
@@ -11467,7 +11474,7 @@ MODULES['v037r1.Synchronization'] = function()
     -- DecompressCameraExtZoom = ...
 end
 
-MODULES['v037r1.VehicleSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r1.VehicleSelection'] = function()
     local __ver = 'v037r1'
     -- SOURCE MODULE: v037r1.VehicleSelection
     --[[
@@ -11511,7 +11518,7 @@ MODULES['v037r1.VehicleSelection'] = function()
     }
 end
 
-MODULES['v037r3.AimStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.AimStuff'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.AimStuff
     --[[
@@ -11602,7 +11609,7 @@ MODULES['v037r3.AimStuff'] = function()
     }
 end
 
-MODULES['v037r3.Animation'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.Animation'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.Animation
     --[[
@@ -11642,7 +11649,7 @@ MODULES['v037r3.Animation'] = function()
     
 end
 
-MODULES['v037r3.CActor'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CActor'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CActor
     --[[
@@ -11699,7 +11706,7 @@ MODULES['v037r3.CActor'] = function()
     }
 end
 
-MODULES['v037r3.CActorPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CActorPool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CActorPool
     --[[
@@ -11776,7 +11783,7 @@ MODULES['v037r3.CActorPool'] = function()
     }
 end
 
-MODULES['v037r3.CAudio'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CAudio'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CAudio
     --[[
@@ -11825,7 +11832,7 @@ MODULES['v037r3.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MODULES['v037r3.CAudioStream'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CAudioStream'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CAudioStream
     --[[
@@ -11901,7 +11908,7 @@ MODULES['v037r3.CAudioStream'] = function()
     }
 end
 
-MODULES['v037r3.CCamera'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CCamera'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CCamera
     --[[
@@ -11963,7 +11970,7 @@ MODULES['v037r3.CCamera'] = function()
     }
 end
 
-MODULES['v037r3.CChat'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CChat'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CChat
     --[[
@@ -12094,7 +12101,7 @@ MODULES['v037r3.CChat'] = function()
     }
 end
 
-MODULES['v037r3.CChatBubble'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CChatBubble'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CChatBubble
     --[[
@@ -12156,7 +12163,7 @@ MODULES['v037r3.CChatBubble'] = function()
     }
 end
 
-MODULES['v037r3.CConfig'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CConfig'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CConfig
     --[[
@@ -12249,7 +12256,7 @@ MODULES['v037r3.CConfig'] = function()
     }
 end
 
-MODULES['v037r3.CDeathWindow'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CDeathWindow'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CDeathWindow
     --[[
@@ -12329,7 +12336,7 @@ MODULES['v037r3.CDeathWindow'] = function()
     }
 end
 
-MODULES['v037r3.CDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CDialog'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CDialog
     --[[
@@ -12408,7 +12415,7 @@ MODULES['v037r3.CDialog'] = function()
     }
 end
 
-MODULES['v037r3.CEntity'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CEntity'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CEntity
     --[[
@@ -12487,7 +12494,7 @@ MODULES['v037r3.CEntity'] = function()
     }
 end
 
-MODULES['v037r3.CFont'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CFont'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CFont
     --[[
@@ -12527,7 +12534,7 @@ MODULES['v037r3.CFont'] = function()
     }
 end
 
-MODULES['v037r3.CFonts'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CFonts'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CFonts
     --[[
@@ -12593,7 +12600,7 @@ MODULES['v037r3.CFonts'] = function()
     }
 end
 
-MODULES['v037r3.CGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CGame'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CGame
     --[[
@@ -12762,7 +12769,7 @@ MODULES['v037r3.CGame'] = function()
     }
 end
 
-MODULES['v037r3.CGangZonePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CGangZonePool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CGangZonePool
     --[[
@@ -12831,7 +12838,7 @@ MODULES['v037r3.CGangZonePool'] = function()
     }
 end
 
-MODULES['v037r3.CHelpDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CHelpDialog'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CHelpDialog
     --[[
@@ -12878,7 +12885,7 @@ MODULES['v037r3.CHelpDialog'] = function()
     }
 end
 
-MODULES['v037r3.CHttpClient'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CHttpClient'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CHttpClient
     --[[
@@ -12989,7 +12996,7 @@ MODULES['v037r3.CHttpClient'] = function()
     }
 end
 
-MODULES['v037r3.CInput'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CInput'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CInput
     --[[
@@ -13073,7 +13080,7 @@ MODULES['v037r3.CInput'] = function()
     }
 end
 
-MODULES['v037r3.CLabel'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CLabel'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CLabel
     --[[
@@ -13129,7 +13136,7 @@ MODULES['v037r3.CLabel'] = function()
     }
 end
 
-MODULES['v037r3.CLabelPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CLabelPool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CLabelPool
     --[[
@@ -13197,7 +13204,7 @@ MODULES['v037r3.CLabelPool'] = function()
     }
 end
 
-MODULES['v037r3.CLicensePlate'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CLicensePlate'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CLicensePlate
     --[[
@@ -13257,7 +13264,7 @@ MODULES['v037r3.CLicensePlate'] = function()
     }
 end
 
-MODULES['v037r3.CLocalPlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CLocalPlayer'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CLocalPlayer
     --[[
@@ -13502,7 +13509,7 @@ MODULES['v037r3.CLocalPlayer'] = function()
     }
 end
 
-MODULES['v037r3.CMenu'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CMenu'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CMenu
     --[[
@@ -13580,7 +13587,7 @@ MODULES['v037r3.CMenu'] = function()
     }
 end
 
-MODULES['v037r3.CMenuPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CMenuPool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CMenuPool
     --[[
@@ -13639,7 +13646,7 @@ MODULES['v037r3.CMenuPool'] = function()
     }
 end
 
-MODULES['v037r3.CNetGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CNetGame'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CNetGame
     --[[
@@ -13861,7 +13868,7 @@ MODULES['v037r3.CNetGame'] = function()
     }
 end
 
-MODULES['v037r3.CNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CNetStats'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CNetStats
     --[[
@@ -13913,7 +13920,7 @@ MODULES['v037r3.CNetStats'] = function()
     }
 end
 
-MODULES['v037r3.CObject'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CObject'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CObject
     --[[
@@ -14070,7 +14077,7 @@ MODULES['v037r3.CObject'] = function()
     }
 end
 
-MODULES['v037r3.CObjectEdit'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CObjectEdit'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CObjectEdit
     --[[
@@ -14196,7 +14203,7 @@ MODULES['v037r3.CObjectEdit'] = function()
     }
 end
 
-MODULES['v037r3.CObjectMaterialText'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CObjectMaterialText'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CObjectMaterialText
     --[[
@@ -14248,7 +14255,7 @@ MODULES['v037r3.CObjectMaterialText'] = function()
     }
 end
 
-MODULES['v037r3.CObjectPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CObjectPool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CObjectPool
     --[[
@@ -14315,7 +14322,7 @@ MODULES['v037r3.CObjectPool'] = function()
     }
 end
 
-MODULES['v037r3.CObjectSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CObjectSelection'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CObjectSelection
     --[[
@@ -14368,7 +14375,7 @@ MODULES['v037r3.CObjectSelection'] = function()
     }
 end
 
-MODULES['v037r3.CPed'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CPed'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CPed
     --[[
@@ -14578,7 +14585,7 @@ MODULES['v037r3.CPed'] = function()
     }
 end
 
-MODULES['v037r3.CPickupPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CPickupPool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CPickupPool
     --[[
@@ -14659,7 +14666,7 @@ MODULES['v037r3.CPickupPool'] = function()
     }
 end
 
-MODULES['v037r3.CPlayerInfo'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CPlayerInfo'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CPlayerInfo
     --[[
@@ -14721,7 +14728,7 @@ MODULES['v037r3.CPlayerInfo'] = function()
     }
 end
 
-MODULES['v037r3.CPlayerPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CPlayerPool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CPlayerPool
     --[[
@@ -14821,7 +14828,7 @@ MODULES['v037r3.CPlayerPool'] = function()
     }
 end
 
-MODULES['v037r3.CPlayerTags'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CPlayerTags'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CPlayerTags
     --[[
@@ -14880,7 +14887,7 @@ MODULES['v037r3.CPlayerTags'] = function()
     }
 end
 
-MODULES['v037r3.CRemotePlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CRemotePlayer'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CRemotePlayer
     --[[
@@ -15050,7 +15057,7 @@ MODULES['v037r3.CRemotePlayer'] = function()
     }
 end
 
-MODULES['v037r3.CScoreboard'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CScoreboard'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CScoreboard
     --[[
@@ -15116,7 +15123,7 @@ MODULES['v037r3.CScoreboard'] = function()
     }
 end
 
-MODULES['v037r3.CSpawnScreen'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CSpawnScreen'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CSpawnScreen
     --[[
@@ -15177,7 +15184,7 @@ MODULES['v037r3.CSpawnScreen'] = function()
     }
 end
 
-MODULES['v037r3.CSrvNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CSrvNetStats'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CSrvNetStats
     --[[
@@ -15229,7 +15236,7 @@ MODULES['v037r3.CSrvNetStats'] = function()
     }
 end
 
-MODULES['v037r3.CTextDraw'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CTextDraw'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CTextDraw
     --[[
@@ -15356,7 +15363,7 @@ MODULES['v037r3.CTextDraw'] = function()
     }
 end
 
-MODULES['v037r3.CTextDrawPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CTextDrawPool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CTextDrawPool
     --[[
@@ -15412,7 +15419,7 @@ MODULES['v037r3.CTextDrawPool'] = function()
     }
 end
 
-MODULES['v037r3.CTextDrawSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CTextDrawSelection'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CTextDrawSelection
     --[[
@@ -15459,7 +15466,7 @@ MODULES['v037r3.CTextDrawSelection'] = function()
     }
 end
 
-MODULES['v037r3.CVehicle'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CVehicle'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CVehicle
     --[[
@@ -15591,7 +15598,7 @@ MODULES['v037r3.CVehicle'] = function()
     }
 end
 
-MODULES['v037r3.CVehiclePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.CVehiclePool'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.CVehiclePool
     --[[
@@ -15698,7 +15705,7 @@ MODULES['v037r3.CVehiclePool'] = function()
     }
 end
 
-MODULES['v037r3.Commands'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.Commands'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.Commands
     --[[
@@ -15771,7 +15778,7 @@ MODULES['v037r3.Commands'] = function()
     }
 end
 
-MODULES['v037r3.ControllerState'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.ControllerState'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.ControllerState
     --[[
@@ -15821,7 +15828,7 @@ MODULES['v037r3.ControllerState'] = function()
     
 end
 
-MODULES['v037r3.DebugScript'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.DebugScript'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.DebugScript
     --[[
@@ -15869,7 +15876,7 @@ MODULES['v037r3.DebugScript'] = function()
     }
 end
 
-MODULES['v037r3.Exception'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.Exception'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.Exception
     --[[
@@ -15912,7 +15919,7 @@ MODULES['v037r3.Exception'] = function()
     }
 end
 
-MODULES['v037r3.GUI'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.GUI'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.GUI
     --[[
@@ -15961,7 +15968,7 @@ MODULES['v037r3.GUI'] = function()
     }
 end
 
-MODULES['v037r3.InputHandler'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.InputHandler'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.InputHandler
     --[[
@@ -16002,7 +16009,7 @@ MODULES['v037r3.InputHandler'] = function()
     }
 end
 
-MODULES['v037r3.KeyStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.KeyStuff'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.KeyStuff
     --[[
@@ -16057,7 +16064,7 @@ MODULES['v037r3.KeyStuff'] = function()
     }
 end
 
-MODULES['v037r3.RPCHandlers'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.RPCHandlers'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.RPCHandlers
     --[[
@@ -16344,7 +16351,7 @@ MODULES['v037r3.RPCHandlers'] = function()
     }
 end
 
-MODULES['v037r3.Scripting'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.Scripting'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.Scripting
     --[[
@@ -16394,7 +16401,7 @@ MODULES['v037r3.Scripting'] = function()
     }
 end
 
-MODULES['v037r3.Settings'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.Settings'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.Settings
     --[[
@@ -16446,7 +16453,7 @@ MODULES['v037r3.Settings'] = function()
     }
 end
 
-MODULES['v037r3.SpecialAction'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.SpecialAction'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.SpecialAction
     --[[
@@ -16490,7 +16497,7 @@ MODULES['v037r3.SpecialAction'] = function()
     
 end
 
-MODULES['v037r3.Synchronization'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r3.Synchronization'] = function()
     local __ver = 'v037r3'
     -- SOURCE MODULE: v037r3.Synchronization
     --[[
@@ -16654,7 +16661,7 @@ MODULES['v037r3.Synchronization'] = function()
     -- DecompressCameraExtZoom = ...
 end
 
-MODULES['v037r5.AimStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.AimStuff'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.AimStuff
     --[[
@@ -16745,7 +16752,7 @@ MODULES['v037r5.AimStuff'] = function()
     }
 end
 
-MODULES['v037r5.Animation'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.Animation'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.Animation
     --[[
@@ -16785,7 +16792,7 @@ MODULES['v037r5.Animation'] = function()
     
 end
 
-MODULES['v037r5.CActor'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CActor'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CActor
     --[[
@@ -16842,7 +16849,7 @@ MODULES['v037r5.CActor'] = function()
     }
 end
 
-MODULES['v037r5.CActorPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CActorPool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CActorPool
     --[[
@@ -16919,7 +16926,7 @@ MODULES['v037r5.CActorPool'] = function()
     }
 end
 
-MODULES['v037r5.CAudio'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CAudio'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CAudio
     --[[
@@ -16968,7 +16975,7 @@ MODULES['v037r5.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MODULES['v037r5.CAudioStream'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CAudioStream'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CAudioStream
     --[[
@@ -17044,7 +17051,7 @@ MODULES['v037r5.CAudioStream'] = function()
     }
 end
 
-MODULES['v037r5.CCamera'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CCamera'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CCamera
     --[[
@@ -17106,7 +17113,7 @@ MODULES['v037r5.CCamera'] = function()
     }
 end
 
-MODULES['v037r5.CChat'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CChat'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CChat
     --[[
@@ -17237,7 +17244,7 @@ MODULES['v037r5.CChat'] = function()
     }
 end
 
-MODULES['v037r5.CChatBubble'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CChatBubble'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CChatBubble
     --[[
@@ -17299,7 +17306,7 @@ MODULES['v037r5.CChatBubble'] = function()
     }
 end
 
-MODULES['v037r5.CConfig'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CConfig'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CConfig
     --[[
@@ -17392,7 +17399,7 @@ MODULES['v037r5.CConfig'] = function()
     }
 end
 
-MODULES['v037r5.CDeathWindow'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CDeathWindow'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CDeathWindow
     --[[
@@ -17472,7 +17479,7 @@ MODULES['v037r5.CDeathWindow'] = function()
     }
 end
 
-MODULES['v037r5.CDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CDialog'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CDialog
     --[[
@@ -17551,7 +17558,7 @@ MODULES['v037r5.CDialog'] = function()
     }
 end
 
-MODULES['v037r5.CEntity'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CEntity'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CEntity
     --[[
@@ -17630,7 +17637,7 @@ MODULES['v037r5.CEntity'] = function()
     }
 end
 
-MODULES['v037r5.CFont'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CFont'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CFont
     --[[
@@ -17670,7 +17677,7 @@ MODULES['v037r5.CFont'] = function()
     }
 end
 
-MODULES['v037r5.CFonts'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CFonts'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CFonts
     --[[
@@ -17736,7 +17743,7 @@ MODULES['v037r5.CFonts'] = function()
     }
 end
 
-MODULES['v037r5.CGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CGame'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CGame
     --[[
@@ -17905,7 +17912,7 @@ MODULES['v037r5.CGame'] = function()
     }
 end
 
-MODULES['v037r5.CGangZonePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CGangZonePool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CGangZonePool
     --[[
@@ -17974,7 +17981,7 @@ MODULES['v037r5.CGangZonePool'] = function()
     }
 end
 
-MODULES['v037r5.CHelpDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CHelpDialog'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CHelpDialog
     --[[
@@ -18021,7 +18028,7 @@ MODULES['v037r5.CHelpDialog'] = function()
     }
 end
 
-MODULES['v037r5.CHttpClient'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CHttpClient'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CHttpClient
     --[[
@@ -18132,7 +18139,7 @@ MODULES['v037r5.CHttpClient'] = function()
     }
 end
 
-MODULES['v037r5.CInput'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CInput'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CInput
     --[[
@@ -18216,7 +18223,7 @@ MODULES['v037r5.CInput'] = function()
     }
 end
 
-MODULES['v037r5.CLabel'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CLabel'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CLabel
     --[[
@@ -18272,7 +18279,7 @@ MODULES['v037r5.CLabel'] = function()
     }
 end
 
-MODULES['v037r5.CLabelPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CLabelPool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CLabelPool
     --[[
@@ -18340,7 +18347,7 @@ MODULES['v037r5.CLabelPool'] = function()
     }
 end
 
-MODULES['v037r5.CLicensePlate'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CLicensePlate'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CLicensePlate
     --[[
@@ -18400,7 +18407,7 @@ MODULES['v037r5.CLicensePlate'] = function()
     }
 end
 
-MODULES['v037r5.CLocalPlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CLocalPlayer'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CLocalPlayer
     --[[
@@ -18645,7 +18652,7 @@ MODULES['v037r5.CLocalPlayer'] = function()
     }
 end
 
-MODULES['v037r5.CMenu'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CMenu'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CMenu
     --[[
@@ -18724,7 +18731,7 @@ MODULES['v037r5.CMenu'] = function()
     }
 end
 
-MODULES['v037r5.CMenuPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CMenuPool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CMenuPool
     --[[
@@ -18783,7 +18790,7 @@ MODULES['v037r5.CMenuPool'] = function()
     }
 end
 
-MODULES['v037r5.CNetGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CNetGame'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CNetGame
     --[[
@@ -19005,7 +19012,7 @@ MODULES['v037r5.CNetGame'] = function()
     }
 end
 
-MODULES['v037r5.CNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CNetStats'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CNetStats
     --[[
@@ -19057,7 +19064,7 @@ MODULES['v037r5.CNetStats'] = function()
     }
 end
 
-MODULES['v037r5.CObject'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CObject'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CObject
     --[[
@@ -19214,7 +19221,7 @@ MODULES['v037r5.CObject'] = function()
     }
 end
 
-MODULES['v037r5.CObjectEdit'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CObjectEdit'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CObjectEdit
     --[[
@@ -19340,7 +19347,7 @@ MODULES['v037r5.CObjectEdit'] = function()
     }
 end
 
-MODULES['v037r5.CObjectMaterialText'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CObjectMaterialText'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CObjectMaterialText
     --[[
@@ -19392,7 +19399,7 @@ MODULES['v037r5.CObjectMaterialText'] = function()
     }
 end
 
-MODULES['v037r5.CObjectPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CObjectPool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CObjectPool
     --[[
@@ -19459,7 +19466,7 @@ MODULES['v037r5.CObjectPool'] = function()
     }
 end
 
-MODULES['v037r5.CObjectSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CObjectSelection'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CObjectSelection
     --[[
@@ -19512,7 +19519,7 @@ MODULES['v037r5.CObjectSelection'] = function()
     }
 end
 
-MODULES['v037r5.CPed'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CPed'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CPed
     --[[
@@ -19722,7 +19729,7 @@ MODULES['v037r5.CPed'] = function()
     }
 end
 
-MODULES['v037r5.CPickupPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CPickupPool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CPickupPool
     --[[
@@ -19803,7 +19810,7 @@ MODULES['v037r5.CPickupPool'] = function()
     }
 end
 
-MODULES['v037r5.CPlayerInfo'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CPlayerInfo'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CPlayerInfo
     --[[
@@ -19866,7 +19873,7 @@ MODULES['v037r5.CPlayerInfo'] = function()
     }
 end
 
-MODULES['v037r5.CPlayerPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CPlayerPool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CPlayerPool
     --[[
@@ -19966,7 +19973,7 @@ MODULES['v037r5.CPlayerPool'] = function()
     }
 end
 
-MODULES['v037r5.CPlayerTags'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CPlayerTags'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CPlayerTags
     --[[
@@ -20025,7 +20032,7 @@ MODULES['v037r5.CPlayerTags'] = function()
     }
 end
 
-MODULES['v037r5.CRemotePlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CRemotePlayer'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CRemotePlayer
     --[[
@@ -20195,7 +20202,7 @@ MODULES['v037r5.CRemotePlayer'] = function()
     }
 end
 
-MODULES['v037r5.CScoreboard'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CScoreboard'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CScoreboard
     --[[
@@ -20261,7 +20268,7 @@ MODULES['v037r5.CScoreboard'] = function()
     }
 end
 
-MODULES['v037r5.CSpawnScreen'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CSpawnScreen'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CSpawnScreen
     --[[
@@ -20322,7 +20329,7 @@ MODULES['v037r5.CSpawnScreen'] = function()
     }
 end
 
-MODULES['v037r5.CSrvNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CSrvNetStats'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CSrvNetStats
     --[[
@@ -20374,7 +20381,7 @@ MODULES['v037r5.CSrvNetStats'] = function()
     }
 end
 
-MODULES['v037r5.CTextDraw'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CTextDraw'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CTextDraw
     --[[
@@ -20501,7 +20508,7 @@ MODULES['v037r5.CTextDraw'] = function()
     }
 end
 
-MODULES['v037r5.CTextDrawPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CTextDrawPool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CTextDrawPool
     --[[
@@ -20557,7 +20564,7 @@ MODULES['v037r5.CTextDrawPool'] = function()
     }
 end
 
-MODULES['v037r5.CTextDrawSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CTextDrawSelection'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CTextDrawSelection
     --[[
@@ -20604,7 +20611,7 @@ MODULES['v037r5.CTextDrawSelection'] = function()
     }
 end
 
-MODULES['v037r5.CVehicle'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CVehicle'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CVehicle
     --[[
@@ -20736,7 +20743,7 @@ MODULES['v037r5.CVehicle'] = function()
     }
 end
 
-MODULES['v037r5.CVehiclePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.CVehiclePool'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.CVehiclePool
     --[[
@@ -20843,7 +20850,7 @@ MODULES['v037r5.CVehiclePool'] = function()
     }
 end
 
-MODULES['v037r5.Commands'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.Commands'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.Commands
     --[[
@@ -20916,7 +20923,7 @@ MODULES['v037r5.Commands'] = function()
     }
 end
 
-MODULES['v037r5.ControllerState'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.ControllerState'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.ControllerState
     --[[
@@ -20966,7 +20973,7 @@ MODULES['v037r5.ControllerState'] = function()
     
 end
 
-MODULES['v037r5.DebugScript'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.DebugScript'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.DebugScript
     --[[
@@ -21014,7 +21021,7 @@ MODULES['v037r5.DebugScript'] = function()
     }
 end
 
-MODULES['v037r5.Exception'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.Exception'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.Exception
     --[[
@@ -21057,7 +21064,7 @@ MODULES['v037r5.Exception'] = function()
     }
 end
 
-MODULES['v037r5.GUI'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.GUI'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.GUI
     --[[
@@ -21106,7 +21113,7 @@ MODULES['v037r5.GUI'] = function()
     }
 end
 
-MODULES['v037r5.InputHandler'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.InputHandler'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.InputHandler
     --[[
@@ -21147,7 +21154,7 @@ MODULES['v037r5.InputHandler'] = function()
     }
 end
 
-MODULES['v037r5.KeyStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.KeyStuff'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.KeyStuff
     --[[
@@ -21202,7 +21209,7 @@ MODULES['v037r5.KeyStuff'] = function()
     }
 end
 
-MODULES['v037r5.RPCHandlers'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.RPCHandlers'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.RPCHandlers
     --[[
@@ -21489,7 +21496,7 @@ MODULES['v037r5.RPCHandlers'] = function()
     }
 end
 
-MODULES['v037r5.Scripting'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.Scripting'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.Scripting
     --[[
@@ -21539,7 +21546,7 @@ MODULES['v037r5.Scripting'] = function()
     }
 end
 
-MODULES['v037r5.Settings'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.Settings'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.Settings
     --[[
@@ -21591,7 +21598,7 @@ MODULES['v037r5.Settings'] = function()
     }
 end
 
-MODULES['v037r5.SpecialAction'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.SpecialAction'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.SpecialAction
     --[[
@@ -21635,7 +21642,7 @@ MODULES['v037r5.SpecialAction'] = function()
     
 end
 
-MODULES['v037r5.Synchronization'] = function()
+MGSA_SAMPAPICORE_MODULES['v037r5.Synchronization'] = function()
     local __ver = 'v037r5'
     -- SOURCE MODULE: v037r5.Synchronization
     --[[
@@ -21799,7 +21806,7 @@ MODULES['v037r5.Synchronization'] = function()
     -- DecompressCameraExtZoom = ...
 end
 
-MODULES['v03dl.AimStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.AimStuff'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.AimStuff
     
@@ -21969,7 +21976,7 @@ MODULES['v03dl.AimStuff'] = function()
     }
 end
 
-MODULES['v03dl.Animation'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.Animation'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.Animation
     
@@ -22010,7 +22017,7 @@ MODULES['v03dl.Animation'] = function()
     return {}
 end
 
-MODULES['v03dl.CActor'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CActor'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CActor
     
@@ -22101,7 +22108,7 @@ MODULES['v03dl.CActor'] = function()
     }
 end
 
-MODULES['v03dl.CActorPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CActorPool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CActorPool
     
@@ -22224,7 +22231,7 @@ MODULES['v03dl.CActorPool'] = function()
     }
 end
 
-MODULES['v03dl.CAudio'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CAudio'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CAudio
     
@@ -22304,7 +22311,7 @@ MODULES['v03dl.CAudio'] = function()
     mt.set_handler('struct SCAudio', '__index', SCAudio_mt)
 end
 
-MODULES['v03dl.CAudioStream'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CAudioStream'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CAudioStream
     
@@ -22450,7 +22457,7 @@ MODULES['v03dl.CAudioStream'] = function()
     }
 end
 
-MODULES['v03dl.CCamera'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CCamera'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CCamera
     
@@ -22571,7 +22578,7 @@ MODULES['v03dl.CCamera'] = function()
     }
 end
 
-MODULES['v03dl.CChat'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CChat'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CChat
     
@@ -22795,7 +22802,7 @@ MODULES['v03dl.CChat'] = function()
     }
 end
 
-MODULES['v03dl.CChatBubble'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CChatBubble'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CChatBubble
     
@@ -22874,7 +22881,7 @@ MODULES['v03dl.CChatBubble'] = function()
     }
 end
 
-MODULES['v03dl.CConfig'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CConfig'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CConfig
     
@@ -23048,7 +23055,7 @@ MODULES['v03dl.CConfig'] = function()
     }
 end
 
-MODULES['v03dl.CDeathWindow'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CDeathWindow'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CDeathWindow
     
@@ -23189,7 +23196,7 @@ MODULES['v03dl.CDeathWindow'] = function()
     }
 end
 
-MODULES['v03dl.CDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CDialog'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CDialog
     
@@ -23301,7 +23308,7 @@ MODULES['v03dl.CDialog'] = function()
     }
 end
 
-MODULES['v03dl.CEntity'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CEntity'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CEntity
     
@@ -23499,7 +23506,7 @@ MODULES['v03dl.CEntity'] = function()
     }
 end
 
-MODULES['v03dl.CFont'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CFont'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CFont
     
@@ -23552,7 +23559,7 @@ MODULES['v03dl.CFont'] = function()
     }
 end
 
-MODULES['v03dl.CFonts'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CFonts'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CFonts
     
@@ -23662,7 +23669,7 @@ MODULES['v03dl.CFonts'] = function()
     }
 end
 
-MODULES['v03dl.CGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CGame'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CGame
     
@@ -24123,7 +24130,7 @@ MODULES['v03dl.CGame'] = function()
     }
 end
 
-MODULES['v03dl.CGangZonePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CGangZonePool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CGangZonePool
     
@@ -24216,7 +24223,7 @@ MODULES['v03dl.CGangZonePool'] = function()
     }
 end
 
-MODULES['v03dl.CHelpDialog'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CHelpDialog'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CHelpDialog
     
@@ -24274,7 +24281,7 @@ MODULES['v03dl.CHelpDialog'] = function()
     }
 end
 
-MODULES['v03dl.CHttpClient'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CHttpClient'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CHttpClient
     
@@ -24429,7 +24436,7 @@ MODULES['v03dl.CHttpClient'] = function()
     }
 end
 
-MODULES['v03dl.CInput'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CInput'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CInput
     
@@ -24572,7 +24579,7 @@ MODULES['v03dl.CInput'] = function()
     }
 end
 
-MODULES['v03dl.CLabel'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CLabel'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CLabel
     
@@ -24666,7 +24673,7 @@ MODULES['v03dl.CLabel'] = function()
     }
 end
 
-MODULES['v03dl.CLabelPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CLabelPool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CLabelPool
     
@@ -24756,7 +24763,7 @@ MODULES['v03dl.CLabelPool'] = function()
     }
 end
 
-MODULES['v03dl.CLicensePlate'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CLicensePlate'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CLicensePlate
     
@@ -24842,7 +24849,7 @@ MODULES['v03dl.CLicensePlate'] = function()
     }
 end
 
-MODULES['v03dl.CLocalPlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CLocalPlayer'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CLocalPlayer
     
@@ -25337,7 +25344,7 @@ MODULES['v03dl.CLocalPlayer'] = function()
     }
 end
 
-MODULES['v03dl.CMenu'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CMenu'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CMenu
     
@@ -25457,7 +25464,7 @@ MODULES['v03dl.CMenu'] = function()
     }
 end
 
-MODULES['v03dl.CMenuPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CMenuPool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CMenuPool
     
@@ -25550,7 +25557,7 @@ MODULES['v03dl.CMenuPool'] = function()
     }
 end
 
-MODULES['v03dl.CNetGame'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CNetGame'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CNetGame
     
@@ -25974,7 +25981,7 @@ MODULES['v03dl.CNetGame'] = function()
     }
 end
 
-MODULES['v03dl.CNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CNetStats'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CNetStats
     
@@ -26034,7 +26041,7 @@ MODULES['v03dl.CNetStats'] = function()
     }
 end
 
-MODULES['v03dl.CObject'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CObject'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CObject
     
@@ -26263,7 +26270,7 @@ MODULES['v03dl.CObject'] = function()
     }
 end
 
-MODULES['v03dl.CObjectEdit'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CObjectEdit'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CObjectEdit
     
@@ -26473,7 +26480,7 @@ MODULES['v03dl.CObjectEdit'] = function()
     }
 end
 
-MODULES['v03dl.CObjectMaterialText'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CObjectMaterialText'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CObjectMaterialText
     
@@ -26551,7 +26558,7 @@ MODULES['v03dl.CObjectMaterialText'] = function()
     }
 end
 
-MODULES['v03dl.CObjectPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CObjectPool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CObjectPool
     
@@ -26666,7 +26673,7 @@ MODULES['v03dl.CObjectPool'] = function()
     }
 end
 
-MODULES['v03dl.CObjectSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CObjectSelection'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CObjectSelection
     
@@ -26749,7 +26756,7 @@ MODULES['v03dl.CObjectSelection'] = function()
     }
 end
 
-MODULES['v03dl.CPed'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CPed'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CPed
     
@@ -27104,7 +27111,7 @@ MODULES['v03dl.CPed'] = function()
     }
 end
 
-MODULES['v03dl.CPickupPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CPickupPool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CPickupPool
     
@@ -27221,7 +27228,7 @@ MODULES['v03dl.CPickupPool'] = function()
     }
 end
 
-MODULES['v03dl.CPlayerInfo'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CPlayerInfo'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CPlayerInfo
     
@@ -27276,7 +27283,7 @@ MODULES['v03dl.CPlayerInfo'] = function()
     }
 end
 
-MODULES['v03dl.CPlayerPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CPlayerPool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CPlayerPool
     
@@ -27459,7 +27466,7 @@ MODULES['v03dl.CPlayerPool'] = function()
     }
 end
 
-MODULES['v03dl.CPlayerTags'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CPlayerTags'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CPlayerTags
     
@@ -27568,7 +27575,7 @@ MODULES['v03dl.CPlayerTags'] = function()
     }
 end
 
-MODULES['v03dl.CRemotePlayer'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CRemotePlayer'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CRemotePlayer
     
@@ -27908,7 +27915,7 @@ MODULES['v03dl.CRemotePlayer'] = function()
     }
 end
 
-MODULES['v03dl.CScoreboard'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CScoreboard'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CScoreboard
     
@@ -28017,7 +28024,7 @@ MODULES['v03dl.CScoreboard'] = function()
     }
 end
 
-MODULES['v03dl.CSpawnScreen'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CSpawnScreen'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CSpawnScreen
     
@@ -28111,7 +28118,7 @@ MODULES['v03dl.CSpawnScreen'] = function()
     }
 end
 
-MODULES['v03dl.CSrvNetStats'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CSrvNetStats'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CSrvNetStats
     
@@ -28176,7 +28183,7 @@ MODULES['v03dl.CSrvNetStats'] = function()
     }
 end
 
-MODULES['v03dl.CTextDraw'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CTextDraw'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CTextDraw
     
@@ -28320,7 +28327,7 @@ MODULES['v03dl.CTextDraw'] = function()
     }
 end
 
-MODULES['v03dl.CTextDrawPool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CTextDrawPool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CTextDrawPool
     
@@ -28397,7 +28404,7 @@ MODULES['v03dl.CTextDrawPool'] = function()
     }
 end
 
-MODULES['v03dl.CTextDrawSelection'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CTextDrawSelection'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CTextDrawSelection
     
@@ -28484,7 +28491,7 @@ MODULES['v03dl.CTextDrawSelection'] = function()
     }
 end
 
-MODULES['v03dl.CVehicle'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CVehicle'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CVehicle
     
@@ -28862,7 +28869,7 @@ MODULES['v03dl.CVehicle'] = function()
     }
 end
 
-MODULES['v03dl.CVehiclePool'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.CVehiclePool'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.CVehiclePool
     
@@ -29042,7 +29049,7 @@ MODULES['v03dl.CVehiclePool'] = function()
     }
 end
 
-MODULES['v03dl.Commands'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.Commands'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.Commands
     
@@ -29113,7 +29120,7 @@ MODULES['v03dl.Commands'] = function()
     }
 end
 
-MODULES['v03dl.ControllerState'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.ControllerState'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.ControllerState
     
@@ -29159,7 +29166,7 @@ MODULES['v03dl.ControllerState'] = function()
     return {}
 end
 
-MODULES['v03dl.DebugScript'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.DebugScript'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.DebugScript
     
@@ -29237,7 +29244,7 @@ MODULES['v03dl.DebugScript'] = function()
     }
 end
 
-MODULES['v03dl.Exception'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.Exception'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.Exception
     
@@ -29310,7 +29317,7 @@ MODULES['v03dl.Exception'] = function()
     }
 end
 
-MODULES['v03dl.GUI'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.GUI'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.GUI
     
@@ -29430,7 +29437,7 @@ MODULES['v03dl.GUI'] = function()
     }
 end
 
-MODULES['v03dl.InputHandler'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.InputHandler'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.InputHandler
     
@@ -29494,7 +29501,7 @@ MODULES['v03dl.InputHandler'] = function()
     }
 end
 
-MODULES['v03dl.KeyStuff'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.KeyStuff'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.KeyStuff
     
@@ -29631,7 +29638,7 @@ MODULES['v03dl.KeyStuff'] = function()
     }
 end
 
-MODULES['v03dl.RPCHandlers'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.RPCHandlers'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.RPCHandlers
     
@@ -29791,7 +29798,7 @@ MODULES['v03dl.RPCHandlers'] = function()
     return RPCHandlers
 end
 
-MODULES['v03dl.Scripting'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.Scripting'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.Scripting
     
@@ -29861,7 +29868,7 @@ MODULES['v03dl.Scripting'] = function()
     }
 end
 
-MODULES['v03dl.Settings'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.Settings'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.Settings
     
@@ -29911,7 +29918,7 @@ MODULES['v03dl.Settings'] = function()
     }
 end
 
-MODULES['v03dl.SpecialAction'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.SpecialAction'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.SpecialAction
     
@@ -29947,7 +29954,7 @@ MODULES['v03dl.SpecialAction'] = function()
     return {}
 end
 
-MODULES['v03dl.Synchronization'] = function()
+MGSA_SAMPAPICORE_MODULES['v03dl.Synchronization'] = function()
     local __ver = 'v03dl'
     -- SOURCE MODULE: v03dl.Synchronization
     
@@ -30153,11 +30160,11 @@ api.require = function(mod, addVersion)
             error('[MGSA SAMPAPI] Unknown SA-MP version', 2)
         end
         key = ver .. '.' .. key
-    elseif not MODULES[key] and ver and MODULES[ver .. '.' .. key] then
+    elseif not MGSA_SAMPAPICORE_MODULES[key] and ver and MGSA_SAMPAPICORE_MODULES[ver .. '.' .. key] then
         key = ver .. '.' .. key
     end
 
-    if not MODULES[key] then
+    if not MGSA_SAMPAPICORE_MODULES[key] then
         local msg = '[MGSA SAMPAPI] Refusing external fallback. Missing module: ' .. key
         print(msg)
         print(debug.traceback())

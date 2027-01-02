@@ -385,15 +385,19 @@ local function drawRadar()
             cx, cy, radiusPx
         )
         if canFitIntoRadar(sx, sy, rx, ry, rw, rh) then
-            local bx = sx - half - 1
-            local by = sy - half - 1
-            local size = radar.dotSize + 2
+            local innerSize = math.floor(radar.dotSize)
+            local x0 = math.floor(sx - innerSize * 0.5)
+            local y0 = math.floor(sy - innerSize * 0.5)
+            local x1 = x0 + innerSize
+            local y1 = y0 + innerSize
 
-            renderDrawBox(bx, by, size, size, MGSA_STICKMAN_COLOR)
-            renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, YELLOW)
+            renderDrawBox(x0 - 1, y0 - 1, innerSize + 2, innerSize + 2, MGSA_STICKMAN_COLOR)
+            renderDrawBox(x0, y0, innerSize, innerSize, CRVENA)
 
-            renderDrawLine(bx, by, bx + size, by + size, 1.2, MGSA_STICKMAN_COLOR)
-            renderDrawLine(bx + size, by, bx, by + size, 1.2, MGSA_STICKMAN_COLOR)
+            local pad = 1
+            local w = 1.0
+            renderDrawLine(x0 + pad, y0 + pad, x1 - pad, y1 - pad, w, MGSA_STICKMAN_COLOR)
+            renderDrawLine(x1 - pad, y0 + pad, x0 + pad, y1 - pad, w, MGSA_STICKMAN_COLOR)
         end
     end
 

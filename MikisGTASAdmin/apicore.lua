@@ -23729,12 +23729,7 @@ MODULES['v03dl.CGame'] = function()
     
     shared.validate_size('struct SCGame', 0x142)
     
-    local function RefGame()
-        return ffi.cast(
-            'SCGame**',
-            sampapi.GetAddress(0x2ACA3C)
-        )
-    end
+    local function RefGame() return ffi.cast('SCGame**', sampapi.GetAddress(0x2ACA3C)) end
     
     local function RefGameTextMessage()
         return ffi.cast(

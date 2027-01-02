@@ -1886,7 +1886,7 @@ local function __sampGetCheckpointCoordinates()
         return nil,nil,nil
     end
     if not cgame.m_checkpoint.m_bEnabled then
-        return 0,0,0
+        return nil,nil,nil
     end
     local vec = cgame.m_checkpoint.m_position
     return vec.x, vec.y, vec.z

@@ -1878,10 +1878,13 @@ end
 local function __sampGetCheckpointCoordinates()
     if MGSA_CGame == nil then
         print("KRITICAN WARNING-> CGame je nil !!!!!!")
-        return 0,0,0
+        return nil,nil,nil
     end
     local cgame = MGSA_GetRefObject(MGSA_CGame.RefGame)
     if not MGSA_IsValidPointer(cgame) then
+        return nil,nil,nil
+    end
+    if not cgame.m_checkpoint.m_bEnabled then
         return 0,0,0
     end
     local vec = cgame.m_checkpoint.m_position

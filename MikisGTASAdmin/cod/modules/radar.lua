@@ -378,22 +378,22 @@ local function drawRadar()
 
     x, y = MGSA_API.sampGetCheckpointCoordinates()
     if x ~= nil and y ~= nil then
-        local sx,sy = worldToRadarRelativeForPoints(x,y,MGSA_LOCAL_PLAYER_DATA.pos.x,MGSA_LOCAL_PLAYER_DATA.pos.y,cx,cy,radiusPx)
-        if canFitIntoRadar(sx,sy,rx,ry,rw,rh) then
-            renderDrawBox(sx - half - 1, sy - half - 1, radar.dotSize + 2, radar.dotSize + 2, MGSA_STICKMAN_COLOR)
-            renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, TAMNO_CRVENA)
-            renderDrawLine(
-                sx - half - 1, sy - half - 1,
-                sx - half - 1 + radar.dotSize + 2,
-                sy - half - 1 + radar.dotSize + 2,
-                0.5, MGSA_STICKMAN_COLOR
-            )
-            renderDrawLine(
-                sx - half - 1 + radar.dotSize + 2, sy - half - 1,
-                sx - half - 1,
-                sy - half - 1 + radar.dotSize + 2,
-                0.5, MGSA_STICKMAN_COLOR
-            )
+        local sx, sy = worldToRadarRelativeForPoints(
+            x, y,
+            MGSA_LOCAL_PLAYER_DATA.pos.x,
+            MGSA_LOCAL_PLAYER_DATA.pos.y,
+            cx, cy, radiusPx
+        )
+        if canFitIntoRadar(sx, sy, rx, ry, rw, rh) then
+            local bx = sx - half - 1
+            local by = sy - half - 1
+            local size = radar.dotSize + 2
+
+            renderDrawBox(bx, by, size, size, MGSA_STICKMAN_COLOR)
+            renderDrawBox(sx - half, sy - half, radar.dotSize, radar.dotSize, YELLOW)
+
+            renderDrawLine(bx, by, bx + size, by + size, 1.2, MGSA_STICKMAN_COLOR)
+            renderDrawLine(bx + size, by, bx, by + size, 1.2, MGSA_STICKMAN_COLOR)
         end
     end
 

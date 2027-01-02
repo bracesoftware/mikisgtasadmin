@@ -30147,6 +30147,8 @@ api.require = function(mod, addVersion)
         error('[MGSA SAMPAPI] Module name must be a string', 2)
     end
 
+    print("[MGSA SAMP API] Trying to include: "..mod.." -> "..tostring(addVersion))
+
     local key = mod:gsub('/', '.')
     local version = api.GetSAMPVersion()
     local ver = VERSION_MAP[version]

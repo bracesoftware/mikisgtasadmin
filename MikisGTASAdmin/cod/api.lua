@@ -1409,7 +1409,6 @@ local function __sampGetLocalPlayerId()
     end
     return tonumber(playerPool.m_nLocalPlayerId)
 end
-
 ----------------------------TESTZ--------------------------------
 
 
@@ -1876,7 +1875,21 @@ function onScriptTerminate(script, quitGame)
     end
 end
 
+local function __sampGetCheckpointCoordinates()
+    if MGSA_CGame == nil then
+        print("KRITICAN WARNING-> CGame je nil !!!!!!")
+        return 0,0,0
+    end
+    local cgame = MGSA_GetRefObject(MGSA_CGame.RefGame)
+    if not MGSA_IsValidPointer(cgame) then
+        return 0,0,0
+    end
+    local vec = cgame.m_checkpoint.m_position
+    return vec.x, vec.y, vec.z
+end
+
 return {
+    sampGetCheckpointCoordinates = __sampGetCheckpointCoordinates,
     registerFontFile = __registerFontFile,
     gtasaIsCharGettingIntoAVehicle = __gtasaIsCharGettingIntoAVehicle,
     gtasaIsCharInAnyVehicle = __gtasaIsCharInAnyVeh,

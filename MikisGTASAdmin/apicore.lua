@@ -6437,14 +6437,14 @@ MODULES['init'] = function()
     }
     local versionNames = {
         [ffi.C.SAMP_VERSION_037R1] = '0.3.7-R1',
-        [ffi.C.SAMP_VERSION_037R3_1] = '0.3.7-R3',
+        [ffi.C.SAMP_VERSION_037R3_1] = '0.3.7-R3-1',
         [ffi.C.SAMP_VERSION_037R5_1] = '0.3.7-R5',
         [ffi.C.SAMP_VERSION_03DL] = '0.3-DL',
     }
     function module.require(mod, addVersion)
         if addVersion then
             local version = module.GetSAMPVersion()
-            assert(version ~= ffi.C.SAMP_VERSION_UNKNOWN, 'Unknown version of SA-MP.')
+            assert(version ~= ffi.C.SAMP_VERSION_UNKNOWN, 'Nepoznata verzija SAMP klijenta.')
             mod = versionPaths[version] .. '.' .. mod
         end
         return shared.require(mod)
@@ -6453,7 +6453,7 @@ MODULES['init'] = function()
     module.GetSAMPVersion()
     function module.GetSAMPVersionName()
         local ver = module.GetSAMPVersion()
-        assert(ver ~= ffi.C.SAMP_VERSION_UNKNOWN, "Unknown version of SA-MP.")
+        assert(ver ~= ffi.C.SAMP_VERSION_UNKNOWN, "Nepoznata verzija SAMP klijenta.")
         return versionNames[ver]
     end
     return module

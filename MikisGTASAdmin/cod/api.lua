@@ -1885,10 +1885,11 @@ local function __sampGetCheckpointCoordinates()
         print("Ne valjani CGame POINTER !!!!!!!!!!!!!")
         return nil,nil,nil
     end
-    if not cgame.m_checkpoint.m_bEnabled then
+    local vec = cgame.m_checkpoint.m_position
+    if vec == nil then
+        print("Vector pointer nije valjan!!!")
         return nil,nil,nil
     end
-    local vec = cgame.m_checkpoint.m_position
     return vec.x, vec.y, vec.z
 end
 
